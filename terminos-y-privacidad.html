@@ -112,11 +112,19 @@
   </script>
 
   <style>
+    html {
+      overflow-x: hidden;
+      overflow-x: clip;
+      max-width: 100%;
+    }
     body {
       font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
       background-color: #FAFAFA;
       color: #09090B;
       -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+      overflow-x: clip;
+      max-width: 100%;
     }
     ::selection {
       background-color: #09090B;
@@ -245,9 +253,11 @@
 </head>
 <body class="bg-zinc-50 dark:bg-black text-zinc-900 dark:text-zinc-100 min-h-screen flex flex-col antialiased transition-colors duration-200 relative overflow-x-hidden">
 
-  <!-- Orbes de luz atmosféricos monocromáticos -->
-  <div class="blob-ambient w-[500px] h-[500px] bg-gradient-to-tr from-zinc-400/20 to-zinc-600/10 -top-32 -left-32"></div>
-  <div class="blob-ambient w-[600px] h-[600px] bg-gradient-to-bl from-zinc-300/20 to-zinc-500/10 top-60 -right-40"></div>
+  <!-- Orbes de luz atmosféricos monocromáticos (Contenidos sin desbordamiento horizontal) -->
+  <div aria-hidden="true" class="fixed inset-0 overflow-hidden pointer-events-none z-0">
+    <div class="blob-ambient w-[380px] h-[380px] sm:w-[500px] sm:h-[500px] bg-gradient-to-tr from-zinc-400/20 to-zinc-600/10 -top-32 -left-32"></div>
+    <div class="blob-ambient w-[420px] h-[420px] sm:w-[600px] sm:h-[600px] bg-gradient-to-bl from-zinc-300/20 to-zinc-500/10 top-60 -right-40"></div>
+  </div>
 
   <!-- ========================================================================= -->
   <!-- NAVBAR FULL-WIDTH FIJA EN EL BORDE SUPERIOR (MONOCHROME)                  -->

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'oficios-ahome-v6.2';
+const CACHE_NAME = 'oficios-ahome-v6.3';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -33,7 +33,7 @@ self.addEventListener('install', (event) => {
   self.skipWaiting();
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
-      console.log('[SW] Precaching core assets for Oficios Ahome (v6.2)');
+      console.log('[SW] Precaching core assets for Oficios Ahome (v6.3)');
       return cache.addAll(STATIC_ASSETS);
     })
   );
