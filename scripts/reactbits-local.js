@@ -36,26 +36,6 @@
     return;
   }
 
-  // Asegurar autorización de entorno local y limpiar cualquier banner residual
-  try { window.__AHOME_CORE_VERIFIED__ = 0x1; } catch (e) {}
-
-  function cleanSecurityWarnings() {
-    const ids = ['_0xsecg', '_0x1b99208', 'rb-stats-ribbon'];
-    ids.forEach(id => {
-      const el = document.getElementById(id);
-      if (el) el.remove();
-    });
-    // Si se aplicó padding al body, restablecerlo
-    if (document.body && document.body.style.paddingTop === '44px') {
-      document.body.style.paddingTop = '';
-    }
-  }
-  cleanSecurityWarnings();
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', cleanSecurityWarnings);
-  }
-  window.addEventListener('load', cleanSecurityWarnings);
-
   console.log('%c⚡ [React Bits] Suite activa exclusivamente en Localhost para Oficios Ahome.', 'background: #09090b; color: #ffffff; padding: 4px 8px; border-radius: 4px; font-weight: bold;');
 
   // ==========================================================================

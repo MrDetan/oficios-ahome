@@ -1,0 +1,6 @@
+Contact: mailto:polylablm@gmail.com
+Contact: https://github.com/MrDetan/oficios-ahome/security/advisories
+Expires: 2027-12-01T00:00:00.000Z
+Preferred-Languages: es, en
+Canonical: https://oficiosahome.online/.well-known/security.txt
+Policy: https://github.com/MrDetan/oficios-ahome/blob/main/SECURITY.md
