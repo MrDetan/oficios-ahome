@@ -21,6 +21,7 @@
 
   <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <link rel="manifest" href="./manifest.json">
 
   <!-- Google Fonts: Corporate Trust & Modern Studio (Plus Jakarta Sans, Inter, JetBrains Mono) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -30,6 +31,19 @@
   <!-- Tailwind CSS CDN con configuración personalizada Monochrome (Blanco y Negro) -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
+    // Inicialización inmediata del tema para evitar destello (FOUC)
+    (function() {
+      try {
+        var savedTheme = localStorage.getItem('ahome_theme') || localStorage.getItem('theme');
+        var systemPrefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (savedTheme === 'dark' || (!savedTheme && systemPrefersDark)) {
+          document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
+        }
+      } catch (e) {}
+    })();
+
     // Core Runtime Origin Guard
     (function(){
       var _k=0x5c,_d=function(a){var r='';for(var i=0;i<a.length;i++)r+=String.fromCharCode(a[i]^_k);return r;};
@@ -211,6 +225,16 @@
       text-transform: uppercase;
       font-weight: 700;
     }
+    button, a {
+      touch-action: manipulation;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
   </style>
 </head>
 <body class="bg-zinc-50 dark:bg-[#09090B] text-zinc-900 dark:text-zinc-100 antialiased min-h-screen flex flex-col selection:bg-black selection:text-white dark:selection:bg-white dark:selection:text-black transition-colors duration-200 relative overflow-x-hidden">
@@ -288,6 +312,24 @@
       </div>
 
     </div>
+
+    <!-- Barra de Navegación Rápida para Teléfonos (< md) -->
+    <nav aria-label="Navegación móvil" class="md:hidden border-t border-zinc-200/70 dark:border-zinc-800/80 bg-zinc-50/90 dark:bg-zinc-900/80 px-3 py-1.5 overflow-x-auto no-scrollbar">
+      <div class="flex items-center justify-start gap-1.5 min-w-max mx-auto">
+        <a href="./index.html#directorio" class="px-3 py-1.5 rounded-lg text-zinc-700 dark:text-zinc-300 hover:bg-white dark:hover:bg-zinc-800 text-xs font-bold transition whitespace-nowrap">
+          ⚡ Directorio
+        </a>
+        <a href="./index.html#seccion-mapa-central" class="px-3 py-1.5 rounded-lg text-zinc-700 dark:text-zinc-300 hover:bg-white dark:hover:bg-zinc-800 text-xs font-bold transition whitespace-nowrap">
+          🗺️ Mapa en Vivo
+        </a>
+        <a href="./sobre-nosotros.html" class="px-3 py-1.5 rounded-lg bg-white dark:bg-zinc-950 text-black dark:text-white border border-zinc-200/80 dark:border-zinc-800 shadow-2xs text-xs font-bold transition whitespace-nowrap">
+          🏛️ Sobre Nosotros
+        </a>
+        <a href="./terminos-y-privacidad.html" class="px-3 py-1.5 rounded-lg text-zinc-700 dark:text-zinc-300 hover:bg-white dark:hover:bg-zinc-800 text-xs font-bold transition whitespace-nowrap">
+          ⚖️ Términos
+        </a>
+      </div>
+    </nav>
   </header>
 
   <!-- ========================================================================= -->
@@ -593,7 +635,12 @@
       document.querySelectorAll('.theme-icon').forEach(el => el.textContent = isDark ? '☀️' : '🌙');
     }
 
-    document.addEventListener('DOMContentLoaded', initThemeStudio);
+    document.addEventListener('DOMContentLoaded', () => {
+      initThemeStudio();
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+    });
   </script>
 
 </body>

@@ -2,14 +2,15 @@
 <html lang="es-MX" class="scroll-smooth">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
   <meta http-equiv="X-UA-Compatible" content="ie=edge">
   
   <title>Términos Cívicos y Aviso de Privacidad | Oficios Ahome</title>
   <meta name="description" content="Marco legal cívico, deslinde de responsabilidad, términos de uso y aviso de privacidad (LFPDPPP) del directorio comunitario Oficios Ahome en lenguaje claro y formal.">
-  <meta name="theme-color" content="#4F46E5">
+  <meta name="theme-color" content="#09090B">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://oficiosahome.online/terminos-y-privacidad.html">
+  <link rel="manifest" href="./manifest.json">
 
   <!-- Open Graph & Twitter Cards -->
   <meta property="og:type" content="website">
@@ -30,6 +31,19 @@
   <!-- Tailwind CSS CDN con configuración personalizada Monochrome High-Contrast -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
+    // Inicialización inmediata del tema para evitar destello (FOUC)
+    (function() {
+      try {
+        var savedTheme = localStorage.getItem('ahome_theme') || localStorage.getItem('theme');
+        var systemPrefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (savedTheme === 'dark' || (!savedTheme && systemPrefersDark)) {
+          document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
+        }
+      } catch (e) {}
+    })();
+
     // Core Runtime Origin Guard
     (function(){
       var _k=0x5c,_d=function(a){var r='';for(var i=0;i<a.length;i++)r+=String.fromCharCode(a[i]^_k);return r;};
@@ -156,21 +170,64 @@
     .animate-fadeIn {
       animation: fadeInQuick 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
-    /* Navegador curvo: letras blancas y sección seleccionada sin opacidad (100% visible) */
+    /* Navegador curvo: adaptativo a modo claro y oscuro (100% visible en ambos temas) */
     .option-wheel {
       background: transparent !important;
       border: none !important;
       box-shadow: none !important;
     }
     .option-wheel__item {
-      color: rgba(255, 255, 255, 0.45) !important;
+      color: rgba(9, 9, 11, 0.45) !important;
     }
     .option-wheel__item--selected {
+      color: #09090B !important;
+      opacity: 1 !important;
+      filter: none !important;
+      font-weight: 800 !important;
+      background: rgba(9, 9, 11, 0.08) !important;
+    }
+    .dark .option-wheel__item {
+      color: rgba(255, 255, 255, 0.45) !important;
+    }
+    .dark .option-wheel__item--selected {
       color: #ffffff !important;
       opacity: 1 !important;
       filter: none !important;
       font-weight: 800 !important;
       background: rgba(255, 255, 255, 0.08) !important;
+    }
+    /* JellyRadio adaptativo en modo claro y oscuro */
+    html:not(.dark) .jelly-radio-container,
+    html:not(.dark) .jelly-radio {
+      --jr-chip: #e4e4e7 !important;
+      --jr-active: #09090b !important;
+      --jr-text: #27272a !important;
+      --jr-active-text: #ffffff !important;
+      --jr-chip-color: #e4e4e7 !important;
+      --jr-active-color: #09090b !important;
+      --jr-text-color: #27272a !important;
+      --jr-active-text-color: #ffffff !important;
+    }
+    html.dark .jelly-radio-container,
+    html.dark .jelly-radio {
+      --jr-chip: #27272a !important;
+      --jr-active: #f5f5f5 !important;
+      --jr-text: #f5f5f5 !important;
+      --jr-active-text: #18181b !important;
+      --jr-chip-color: #27272a !important;
+      --jr-active-color: #f5f5f5 !important;
+      --jr-text-color: #f5f5f5 !important;
+      --jr-active-text-color: #18181b !important;
+    }
+    button, a {
+      touch-action: manipulation;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
     }
     @media print {
       .no-print {
@@ -260,6 +317,24 @@
       </div>
 
     </div>
+
+    <!-- Barra de Navegación Rápida para Teléfonos (< md) -->
+    <nav aria-label="Navegación móvil" class="md:hidden border-t border-zinc-200/70 dark:border-zinc-800/80 bg-zinc-50/90 dark:bg-zinc-900/80 px-3 py-1.5 overflow-x-auto no-scrollbar">
+      <div class="flex items-center justify-start gap-1.5 min-w-max mx-auto">
+        <a href="./index.html#directorio" class="px-3 py-1.5 rounded-lg text-zinc-700 dark:text-zinc-300 hover:bg-white dark:hover:bg-zinc-800 text-xs font-bold transition whitespace-nowrap">
+          ⚡ Directorio
+        </a>
+        <a href="./index.html#seccion-mapa-central" class="px-3 py-1.5 rounded-lg text-zinc-700 dark:text-zinc-300 hover:bg-white dark:hover:bg-zinc-800 text-xs font-bold transition whitespace-nowrap">
+          🗺️ Mapa en Vivo
+        </a>
+        <a href="./sobre-nosotros.html" class="px-3 py-1.5 rounded-lg text-zinc-700 dark:text-zinc-300 hover:bg-white dark:hover:bg-zinc-800 text-xs font-bold transition whitespace-nowrap">
+          🏛️ Sobre Nosotros
+        </a>
+        <a href="./terminos-y-privacidad.html" class="px-3 py-1.5 rounded-lg bg-white dark:bg-zinc-950 text-black dark:text-white border border-zinc-200/80 dark:border-zinc-800 shadow-2xs text-xs font-bold transition whitespace-nowrap">
+          ⚖️ Términos
+        </a>
+      </div>
+    </nav>
   </header>
 
   <!-- ========================================================================= -->
@@ -881,7 +956,11 @@
     // Toggle de tema claro / oscuro sincronizado con la aplicación
     window.toggleTheme = function() {
       const isDark = document.documentElement.classList.toggle('dark');
-      localStorage.setItem('theme', isDark ? 'dark' : 'light');
+      const nextTheme = isDark ? 'dark' : 'light';
+      try {
+        localStorage.setItem('ahome_theme', nextTheme);
+        localStorage.setItem('theme', nextTheme);
+      } catch (e) {}
       updateThemeIcons(isDark);
     };
 
@@ -896,13 +975,18 @@
       const savedMode = localStorage.getItem('oficios_legal_mode') || 'formal';
       setLanguageMode(savedMode);
 
-      const isDark = localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      const savedTheme = localStorage.getItem('ahome_theme') || localStorage.getItem('theme');
+      const isDark = savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches);
       if (isDark) {
         document.documentElement.classList.add('dark');
       } else {
         document.documentElement.classList.remove('dark');
       }
       updateThemeIcons(isDark);
+
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
     });
   </script>
 
@@ -921,6 +1005,15 @@
 
       let isSyncing = false;
 
+      function getSectionIndexFromHash() {
+        const rawHash = (window.location.hash || '').replace(/^#/, '').trim().toLowerCase();
+        if (!rawHash) return 0;
+        const idx = SECTIONS.findIndex(s => s.id === rawHash);
+        return idx >= 0 ? idx : 0;
+      }
+
+      const initialIndex = getSectionIndexFromHash();
+
       function showSection(index, smoothScroll = false) {
         if (index < 0 || index >= SECTIONS.length) return;
 
@@ -936,6 +1029,10 @@
             el.classList.remove('animate-fadeIn');
           }
         });
+
+        try {
+          history.replaceState(null, '', '#' + SECTIONS[index].id);
+        } catch (e) {}
 
         // 2. Scroll suave al inicio del contenido si la pantalla quedó muy desplazada abajo
         if (smoothScroll) {
@@ -960,7 +1057,7 @@
             label: s.label,
             icon: s.icon
           })),
-          defaultValue: 'civica',
+          defaultValue: SECTIONS[initialIndex].id,
           onChange: (value, index) => {
             showSection(index, true);
             if (!isSyncing && wheel) {
@@ -992,7 +1089,7 @@
       if (wheelContainer && typeof OptionWheel === 'function') {
         wheel = new OptionWheel(wheelContainer, {
           items: SECTIONS.map(s => s.wheelLabel),
-          defaultSelected: 0,
+          defaultSelected: initialIndex,
           side: 'left',
           textColor: 'rgba(255, 255, 255, 0.45)',
           activeColor: '#ffffff',
@@ -1020,8 +1117,19 @@
         });
       }
 
-      // Asegurar que al cargar la página solo se muestre la Sección 1
-      showSection(0, false);
+      // Asegurar que al cargar la página se muestre la sección correspondiente al hash (o Sección 1 por defecto)
+      showSection(initialIndex, false);
+
+      window.addEventListener('hashchange', () => {
+        const targetIdx = getSectionIndexFromHash();
+        showSection(targetIdx, true);
+        if (!isSyncing) {
+          isSyncing = true;
+          if (jellyNav) jellyNav.setIndex(targetIdx, false);
+          if (wheel) wheel.setSelectedIndex(targetIdx, true, false);
+          isSyncing = false;
+        }
+      });
     });
   </script>
 

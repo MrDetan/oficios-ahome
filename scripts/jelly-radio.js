@@ -145,6 +145,21 @@
       }
     }
 
+    @media (max-width: 390px) {
+      .jelly-radio-container {
+        --jr-gap: 2px !important;
+        --jr-pad-y: 2px !important;
+        --jr-pad-x: 2px !important;
+      }
+      .jelly-radio__content {
+        --jr-h: 28px !important;
+        --jr-font: 10.5px !important;
+        --jr-px: 7px !important;
+        --jr-radius: 10px !important;
+        gap: 0.25em !important;
+      }
+    }
+
     @media (min-width: 640px) {
       .jelly-radio-container {
         --jr-gap: 8px !important;
@@ -157,6 +172,17 @@
         --jr-px: 15px !important;
         --jr-radius: 16px !important;
         gap: 0.5em !important;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .jelly-radio-container {
+        --jr-gap: 10px !important;
+      }
+      .jelly-radio__content {
+        --jr-h: 42px !important;
+        --jr-font: 14px !important;
+        --jr-px: 18px !important;
       }
     }
 

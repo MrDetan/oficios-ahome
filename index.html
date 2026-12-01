@@ -2,12 +2,12 @@
 <html lang="es-MX" class="scroll-smooth">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
   <meta http-equiv="X-UA-Compatible" content="ie=edge">
   
   <title>Oficios Ahome | Directorio Comunitario y Mapa Cívico</title>
   <meta name="description" content="Directorio cívico de oficios y servicios locales en Los Mochis, Topolobampo, sindicaturas y ejidos de Ahome. Mapa interactivo, fotos de trabajos y contacto directo a WhatsApp.">
-  <meta name="theme-color" content="#0f172a">
+  <meta name="theme-color" content="#09090B">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://oficiosahome.online/">
 
@@ -73,7 +73,7 @@
     // Inicialización inmediata del tema (Sincronizado con el sistema del dispositivo por defecto)
     (function() {
       try {
-        var savedTheme = localStorage.getItem('ahome_theme');
+        var savedTheme = localStorage.getItem('ahome_theme') || localStorage.getItem('theme');
         var systemPrefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
         if (savedTheme === 'dark' || (!savedTheme && systemPrefersDark)) {
           document.documentElement.classList.add('dark');
@@ -289,19 +289,25 @@
       z-index: 0;
     }
 
-    /* Imagen Hero Difuminada para extenderse a los extremos sin cortes secos */
+    /* Imagen Hero Difuminada adaptativa para teléfonos, tablets y escritorio */
     .hero-diffused-wrapper {
       position: relative;
       display: flex;
       align-items: center;
-      justify-content: flex-end;
+      justify-content: center;
       width: 100%;
       height: 100%;
+    }
+    @media (min-width: 1024px) {
+      .hero-diffused-wrapper {
+        justify-content: flex-end;
+      }
     }
     .hero-diffused-img-container {
       position: relative;
       width: 100%;
-      height: 380px;
+      height: 220px;
+      border-radius: 1.25rem;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -309,12 +315,14 @@
     }
     @media (min-width: 640px) {
       .hero-diffused-img-container {
-        height: 440px;
+        height: 300px;
+        border-radius: 1.5rem;
       }
     }
     @media (min-width: 1024px) {
       .hero-diffused-img-container {
         height: 500px;
+        border-radius: 0;
       }
     }
     @media (min-width: 1280px) {
@@ -331,24 +339,67 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-      object-position: center right;
-      /* Mascara elíptica y lineal combinada para extenderse al borde derecho y difuminarse hacia el centro/izquierda */
-      mask-image: 
-        radial-gradient(ellipse 95% 90% at 70% 50%, rgba(0, 0, 0, 1) 35%, rgba(0, 0, 0, 0.75) 60%, rgba(0, 0, 0, 0) 100%),
-        linear-gradient(to right, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.4) 10%, rgba(0, 0, 0, 1) 30%, rgba(0, 0, 0, 1) 90%, rgba(0, 0, 0, 0) 100%);
-      -webkit-mask-image: 
-        radial-gradient(ellipse 95% 90% at 70% 50%, rgba(0, 0, 0, 1) 35%, rgba(0, 0, 0, 0.75) 60%, rgba(0, 0, 0, 0) 100%),
-        linear-gradient(to right, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.4) 10%, rgba(0, 0, 0, 1) 30%, rgba(0, 0, 0, 1) 90%, rgba(0, 0, 0, 0) 100%);
-      mask-composite: intersect;
-      -webkit-mask-composite: source-in;
+      object-position: center center;
+      mask-image: radial-gradient(ellipse 96% 92% at 50% 50%, rgba(0, 0, 0, 1) 55%, rgba(0, 0, 0, 0.8) 80%, rgba(0, 0, 0, 0) 100%);
+      -webkit-mask-image: radial-gradient(ellipse 96% 92% at 50% 50%, rgba(0, 0, 0, 1) 55%, rgba(0, 0, 0, 0.8) 80%, rgba(0, 0, 0, 0) 100%);
       filter: contrast(1.06) brightness(0.96);
       transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.5s ease-in-out;
+    }
+    @media (min-width: 1024px) {
+      .hero-diffused-img {
+        object-position: center right;
+        /* Mascara elíptica y lineal combinada para extenderse al borde derecho y difuminarse hacia el centro/izquierda en desktop */
+        mask-image: 
+          radial-gradient(ellipse 95% 90% at 70% 50%, rgba(0, 0, 0, 1) 35%, rgba(0, 0, 0, 0.75) 60%, rgba(0, 0, 0, 0) 100%),
+          linear-gradient(to right, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.4) 10%, rgba(0, 0, 0, 1) 30%, rgba(0, 0, 0, 1) 90%, rgba(0, 0, 0, 0) 100%);
+        -webkit-mask-image: 
+          radial-gradient(ellipse 95% 90% at 70% 50%, rgba(0, 0, 0, 1) 35%, rgba(0, 0, 0, 0.75) 60%, rgba(0, 0, 0, 0) 100%),
+          linear-gradient(to right, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.4) 10%, rgba(0, 0, 0, 1) 30%, rgba(0, 0, 0, 1) 90%, rgba(0, 0, 0, 0) 100%);
+        mask-composite: intersect;
+        -webkit-mask-composite: source-in;
+      }
     }
     .dark .hero-diffused-img {
       filter: contrast(1.1) brightness(0.92);
     }
-    .hero-diffused-img-container:hover .hero-diffused-img {
-      transform: scale(1.03);
+    @media (hover: hover) {
+      .hero-diffused-img-container:hover .hero-diffused-img {
+        transform: scale(1.03);
+      }
+    }
+
+    /* Optimizaciones táctiles y responsivas para Teléfonos y Tablets */
+    button, a, select, input, label {
+      touch-action: manipulation;
+    }
+    @media (max-width: 768px) {
+      /* Prevenir auto-zoom forzado en iOS Safari y navegadores móviles al enfocar campos */
+      input[type="text"],
+      input[type="tel"],
+      input[type="url"],
+      input[type="search"],
+      select,
+      textarea {
+        font-size: 16px !important;
+      }
+      .blob-ambient {
+        filter: blur(50px);
+        opacity: 0.1;
+      }
+    }
+    @media (hover: none) {
+      .card-transition:hover {
+        transform: none;
+      }
+    }
+    .safe-bottom {
+      padding-bottom: max(1rem, env(safe-area-inset-bottom));
+    }
+    .modal-panel-responsive {
+      max-height: 92vh;
+      max-height: 92dvh;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
     }
 
     /* Estilos de pines personalizados en Leaflet Blanco y Negro */
@@ -614,6 +665,24 @@
       </div>
 
     </div>
+
+    <!-- Barra de Navegación Rápida Táctil para Teléfonos y Tablets (< lg) -->
+    <nav aria-label="Navegación móvil y tablet" class="lg:hidden border-t border-zinc-200/70 dark:border-zinc-800/80 bg-zinc-50/90 dark:bg-zinc-900/80 px-3 py-1.5 overflow-x-auto no-scrollbar">
+      <div class="flex items-center justify-start sm:justify-center gap-1.5 min-w-max mx-auto">
+        <a href="#directorio" class="px-3 py-1.5 rounded-lg bg-white dark:bg-zinc-950 text-black dark:text-white border border-zinc-200/80 dark:border-zinc-800 shadow-2xs text-xs font-bold transition whitespace-nowrap">
+          ⚡ Directorio
+        </a>
+        <a href="#seccion-mapa-central" class="px-3 py-1.5 rounded-lg text-zinc-700 dark:text-zinc-300 hover:bg-white dark:hover:bg-zinc-800 hover:text-black dark:hover:text-white text-xs font-bold transition whitespace-nowrap">
+          🗺️ Mapa en Vivo
+        </a>
+        <a href="./sobre-nosotros.html" class="px-3 py-1.5 rounded-lg text-zinc-700 dark:text-zinc-300 hover:bg-white dark:hover:bg-zinc-800 hover:text-black dark:hover:text-white text-xs font-bold transition whitespace-nowrap">
+          🏛️ Sobre Nosotros
+        </a>
+        <a href="./terminos-y-privacidad.html" class="px-3 py-1.5 rounded-lg text-zinc-700 dark:text-zinc-300 hover:bg-white dark:hover:bg-zinc-800 hover:text-black dark:hover:text-white text-xs font-bold transition whitespace-nowrap">
+          ⚖️ Términos
+        </a>
+      </div>
+    </nav>
   </header>
 
   <!-- ========================================================================= -->
@@ -690,38 +759,38 @@
           <!-- =================================================================== -->
           <div class="pt-1">
             <div class="text-[11px] font-mono font-bold text-zinc-400 uppercase tracking-wider mb-2">Especialidades populares:</div>
-            <div class="flex flex-wrap items-center justify-start gap-2 max-w-2xl">
+            <div class="flex sm:flex-wrap items-center justify-start gap-2 max-w-2xl overflow-x-auto no-scrollbar pb-1 -mx-1 px-1">
               
-              <button type="button" onclick="window.filterByQuickCategory('Electricidad')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 text-xs font-bold border border-zinc-200 dark:border-zinc-800 hover:border-black dark:hover:border-white hover:text-black dark:hover:text-white shadow-2xs hover:shadow-soft transition cursor-pointer">
+              <button type="button" onclick="window.filterByQuickCategory('Electricidad')" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-xl bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 text-xs font-bold border border-zinc-200 dark:border-zinc-800 hover:border-black dark:hover:border-white hover:text-black dark:hover:text-white shadow-2xs hover:shadow-soft transition cursor-pointer">
                 <span>⚡</span> Electricista
               </button>
 
-              <button type="button" onclick="window.filterByQuickCategory('Plomería')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 text-xs font-bold border border-zinc-200 dark:border-zinc-800 hover:border-black dark:hover:border-white hover:text-black dark:hover:text-white shadow-2xs hover:shadow-soft transition cursor-pointer">
+              <button type="button" onclick="window.filterByQuickCategory('Plomería')" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-xl bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 text-xs font-bold border border-zinc-200 dark:border-zinc-800 hover:border-black dark:hover:border-white hover:text-black dark:hover:text-white shadow-2xs hover:shadow-soft transition cursor-pointer">
                 <span>🔧</span> Plomero
               </button>
 
-              <button type="button" onclick="window.filterByQuickCategory('Reparación de electrodomésticos')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 text-xs font-bold border border-zinc-200 dark:border-zinc-800 hover:border-black dark:hover:border-white hover:text-black dark:hover:text-white shadow-2xs hover:shadow-soft transition cursor-pointer">
+              <button type="button" onclick="window.filterByQuickCategory('Reparación de electrodomésticos')" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-xl bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 text-xs font-bold border border-zinc-200 dark:border-zinc-800 hover:border-black dark:hover:border-white hover:text-black dark:hover:text-white shadow-2xs hover:shadow-soft transition cursor-pointer">
                 <span>❄️</span> Climas & Minisplits
               </button>
 
-              <button type="button" onclick="window.filterByQuickCategory('Herrería')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 text-xs font-bold border border-zinc-200 dark:border-zinc-800 hover:border-black dark:hover:border-white hover:text-black dark:hover:text-white shadow-2xs hover:shadow-soft transition cursor-pointer">
+              <button type="button" onclick="window.filterByQuickCategory('Herrería')" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-xl bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 text-xs font-bold border border-zinc-200 dark:border-zinc-800 hover:border-black dark:hover:border-white hover:text-black dark:hover:text-white shadow-2xs hover:shadow-soft transition cursor-pointer">
                 <span>🛠️</span> Herrero
               </button>
 
-              <button type="button" onclick="window.filterByQuickCategory('Cerrajería')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 text-xs font-bold border border-zinc-200 dark:border-zinc-800 hover:border-black dark:hover:border-white hover:text-black dark:hover:text-white shadow-2xs hover:shadow-soft transition cursor-pointer">
+              <button type="button" onclick="window.filterByQuickCategory('Cerrajería')" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-xl bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 text-xs font-bold border border-zinc-200 dark:border-zinc-800 hover:border-black dark:hover:border-white hover:text-black dark:hover:text-white shadow-2xs hover:shadow-soft transition cursor-pointer">
                 <span>🔑</span> Cerrajero
               </button>
 
-              <button type="button" onclick="window.filterByQuickCategory('Albañilería')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 text-xs font-bold border border-zinc-200 dark:border-zinc-800 hover:border-black dark:hover:border-white hover:text-black dark:hover:text-white shadow-2xs hover:shadow-soft transition cursor-pointer">
+              <button type="button" onclick="window.filterByQuickCategory('Albañilería')" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-xl bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 text-xs font-bold border border-zinc-200 dark:border-zinc-800 hover:border-black dark:hover:border-white hover:text-black dark:hover:text-white shadow-2xs hover:shadow-soft transition cursor-pointer">
                 <span>🧱</span> Albañil
               </button>
 
-              <button type="button" onclick="window.filterByQuickCategory('Mecánica ligera')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 text-xs font-bold border border-zinc-200 dark:border-zinc-800 hover:border-black dark:hover:border-white hover:text-black dark:hover:text-white shadow-2xs hover:shadow-soft transition cursor-pointer">
+              <button type="button" onclick="window.filterByQuickCategory('Mecánica ligera')" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-xl bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 text-xs font-bold border border-zinc-200 dark:border-zinc-800 hover:border-black dark:hover:border-white hover:text-black dark:hover:text-white shadow-2xs hover:shadow-soft transition cursor-pointer">
                 <span>🚗</span> Mecánico
               </button>
 
               <!-- Botón Urgencias 24h Blanco y Negro -->
-              <button type="button" onclick="window.toggleAuxilioNocturno()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-950 text-xs font-extrabold border border-black dark:border-white shadow-2xs hover:opacity-90 transition cursor-pointer">
+              <button type="button" onclick="window.toggleAuxilioNocturno()" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-950 text-xs font-extrabold border border-black dark:border-white shadow-2xs hover:opacity-90 transition cursor-pointer">
                 <span>🚨</span> Urgencias 24h
               </button>
 
@@ -735,7 +804,7 @@
           
           <div class="hero-diffused-wrapper">
             <!-- Glow detrás de la imagen -->
-            <div class="absolute w-96 h-96 bg-zinc-400/20 dark:bg-zinc-600/15 rounded-full blur-3xl pointer-events-none -z-10"></div>
+            <div class="absolute w-72 sm:w-96 h-72 sm:h-96 bg-zinc-400/20 dark:bg-zinc-600/15 rounded-full blur-3xl pointer-events-none -z-10"></div>
             
             <div class="hero-diffused-img-container group">
               <img 
@@ -744,10 +813,12 @@
                 alt="Oficios en Los Mochis y Ahome" 
                 class="hero-diffused-img"
                 loading="eager"
+                decoding="async"
+                fetchpriority="high"
               />
               
               <!-- Etiqueta Flotante Difusa de Oficio -->
-              <div class="absolute bottom-6 right-6 px-4 py-2 rounded-full bg-black/80 dark:bg-zinc-900/90 backdrop-blur-md border border-white/20 dark:border-zinc-700 text-[11px] font-mono font-bold text-white shadow-lg flex items-center gap-2 pointer-events-none transition group-hover:bg-black/95">
+              <div class="absolute bottom-3 right-3 sm:bottom-6 sm:right-6 px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full bg-black/80 dark:bg-zinc-900/90 backdrop-blur-md border border-white/20 dark:border-zinc-700 text-[10px] sm:text-[11px] font-mono font-bold text-white shadow-lg flex items-center gap-2 pointer-events-none transition group-hover:bg-black/95">
                 <span class="w-2 h-2 rounded-full bg-white dark:bg-zinc-200 animate-pulse"></span>
                 <span id="hero-image-label">Mantenimiento & Mecánica</span>
               </div>
@@ -1120,7 +1191,7 @@
 
       <!-- Contenedor del Mapa Leaflet -->
       <div id="map-wrapper" class="relative">
-        <div id="map" class="w-full h-[360px] sm:h-[440px] rounded-2xl border border-zinc-200 dark:border-zinc-800 z-10 shadow-inner"></div>
+        <div id="map" class="w-full h-[300px] sm:h-[380px] lg:h-[440px] rounded-2xl border border-zinc-200 dark:border-zinc-800 z-10 shadow-inner"></div>
         <div id="map-empty-overlay" class="hidden absolute inset-0 bg-black/75 backdrop-blur-xs rounded-2xl flex items-center justify-center z-20 text-white text-xs font-semibold p-4 text-center">
           No hay trabajadores que coincidan con los filtros seleccionados en el mapa.
         </div>
@@ -1134,7 +1205,7 @@
     <section aria-label="Directorio de trabajadores y talleres" class="space-y-4">
       
       <!-- Contenedor Grid Dinámico -->
-      <div id="cards-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-start">
+      <div id="cards-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 items-start">
         <!-- Renderizado dinámico desde app.js -->
       </div>
 
@@ -1164,7 +1235,7 @@
   </main>
 
   <!-- Banner Flotante Fijo en Móviles para Registrar Oficio -->
-  <div class="md:hidden fixed bottom-5 right-5 z-30">
+  <div class="md:hidden fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-4 z-30">
     <button id="btn-float-add" class="flex items-center gap-2 px-5 py-3.5 btn-gradient-primary font-extrabold text-sm rounded-full shadow-hover transition transform active:scale-95 cursor-pointer">
       <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
       <span>Suma tu oficio</span>
@@ -1255,6 +1326,7 @@
             <img src="./images/polylab-logo.png" alt="Logo de Polylab" class="w-3.5 h-3.5 object-contain dark:invert shrink-0 opacity-80" width="14" height="14" />
             <span>Creación y desarrollo por <span class="font-semibold text-zinc-700 dark:text-zinc-300">POLYLAB (Ramsses García)</span></span>
           </p>
+        </div>
         <div class="flex flex-wrap items-center justify-center md:justify-end gap-3">
           <a href="./sobre-nosotros.html" class="hover:text-black dark:hover:text-white transition font-medium">Sobre nosotros</a>
           <span>•</span>
@@ -1311,16 +1383,16 @@
   <!-- ========================================================================= -->
   <!-- MODAL: FICHA COMPLETA DEL OFICIO (POP-UP CON FOTO, DETALLES Y CONTACTO)    -->
   <!-- ========================================================================= -->
-  <div id="modal-ficha" role="dialog" aria-modal="true" aria-label="Ficha de detalles del oficio" class="hidden fixed inset-0 z-50 overflow-y-auto bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
-    <div class="bg-white dark:bg-zinc-900 rounded-3xl sm:rounded-2xl max-w-lg w-full shadow-2xl border border-zinc-200 dark:border-zinc-800 relative overflow-hidden animate-in fade-in zoom-in-95 duration-150 max-h-[92vh] flex flex-col">
+  <div id="modal-ficha" role="dialog" aria-modal="true" aria-label="Ficha de detalles del oficio" class="hidden fixed inset-0 z-50 overflow-y-auto bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white dark:bg-zinc-900 rounded-t-3xl sm:rounded-2xl max-w-lg w-full shadow-2xl border border-zinc-200 dark:border-zinc-800 relative overflow-hidden animate-in fade-in zoom-in-95 duration-150 modal-panel-responsive flex flex-col">
       
       <!-- Botón de Cerrar Flotante -->
-      <button id="btn-close-ficha" class="absolute top-3.5 right-3.5 z-20 bg-zinc-900/80 hover:bg-black text-white p-2 rounded-full backdrop-blur-md transition shadow-md cursor-pointer" title="Cerrar ficha">
+      <button id="btn-close-ficha" class="absolute top-3.5 right-3.5 z-20 bg-zinc-900/80 hover:bg-black text-white p-2.5 sm:p-2 rounded-full backdrop-blur-md transition shadow-md cursor-pointer" title="Cerrar ficha">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
       </button>
 
       <!-- Contenedor dinámico de la Ficha Completa -->
-      <div id="ficha-content" class="overflow-y-auto flex-1">
+      <div id="ficha-content" class="overflow-y-auto flex-1 safe-bottom">
         <!-- Generado dinámicamente al hacer clic en "Ver ficha" -->
       </div>
       
@@ -1330,8 +1402,8 @@
   <!-- ========================================================================= -->
   <!-- MODAL: GENERADOR DE MENSAJE CLARO PARA COTIZACIÓN (WHATSAPP INTELIGENTE)   -->
   <!-- ========================================================================= -->
-  <div id="modal-quote" style="z-index: 70;" role="dialog" aria-modal="true" aria-label="Cotizar por WhatsApp" class="hidden fixed inset-0 z-[70] overflow-y-auto bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
-    <div class="bg-white dark:bg-zinc-900 rounded-3xl sm:rounded-2xl max-w-lg w-full shadow-2xl border border-zinc-200 dark:border-zinc-800 relative overflow-hidden animate-in fade-in zoom-in-95 duration-150 max-h-[94vh] flex flex-col">
+  <div id="modal-quote" style="z-index: 70;" role="dialog" aria-modal="true" aria-label="Cotizar por WhatsApp" class="hidden fixed inset-0 z-[70] overflow-y-auto bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white dark:bg-zinc-900 rounded-t-3xl sm:rounded-2xl max-w-lg w-full shadow-2xl border border-zinc-200 dark:border-zinc-800 relative overflow-hidden animate-in fade-in zoom-in-95 duration-150 modal-panel-responsive flex flex-col">
       
       <!-- Encabezado con datos del prestador -->
       <div class="bg-zinc-900 text-white p-5 relative shrink-0 border-b border-zinc-800">
@@ -1488,8 +1560,8 @@
   <!-- ========================================================================= -->
   <!-- MODAL: AUTO-REGISTRO "SUMA TU OFICIO" (CON SUBIDA DE FOTO)               -->
   <!-- ========================================================================= -->
-  <div id="modal-register" role="dialog" aria-modal="true" aria-label="Suma tu oficio gratis" class="hidden fixed inset-0 z-50 overflow-y-auto bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
-    <div class="bg-white dark:bg-zinc-900 rounded-3xl sm:rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 relative animate-in fade-in zoom-in-95 duration-150 max-h-[92vh] overflow-y-auto">
+  <div id="modal-register" role="dialog" aria-modal="true" aria-label="Suma tu oficio gratis" class="hidden fixed inset-0 z-50 overflow-y-auto bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white dark:bg-zinc-900 rounded-t-3xl sm:rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 relative animate-in fade-in zoom-in-95 duration-150 modal-panel-responsive overflow-y-auto safe-bottom">
       
       <!-- Botón de Cerrar -->
       <button id="btn-close-modal" class="absolute top-4 right-4 text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 p-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 transition cursor-pointer" title="Cerrar modal">
@@ -1732,7 +1804,6 @@
               <option value="Versalles">Versalles</option>
               <option value="Villa Fontana">Villa Fontana</option>
               <option value="Villas Centenario">Villas Centenario</option>
-              <option value="Villas del Sol">Villas del Sol</option>
               <option value="Villas del Sol">Villas del Sol</option>
               <option value="Viñedos">Viñedos</option>
               <option value="Virreyes">Virreyes</option>
@@ -2054,8 +2125,8 @@
   <!-- ========================================================================= -->
   <!-- MODAL: GENERADOR DE CARTEL COMUNITARIO CON QR IMPRIMIBLE (OPCIÓN 5)       -->
   <!-- ========================================================================= -->
-  <div id="modal-poster" role="dialog" aria-modal="true" aria-label="Cartel para taller o fachada" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-xl w-full shadow-2xl border border-slate-200 dark:border-slate-800 relative overflow-hidden animate-in fade-in zoom-in-95 duration-150 max-h-[94vh] flex flex-col">
+  <div id="modal-poster" style="z-index: 75;" role="dialog" aria-modal="true" aria-label="Cartel para taller o fachada" class="hidden fixed inset-0 z-[75] overflow-y-auto bg-slate-950/80 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-2xl max-w-xl w-full shadow-2xl border border-slate-200 dark:border-slate-800 relative overflow-hidden animate-in fade-in zoom-in-95 duration-150 modal-panel-responsive flex flex-col">
       
       <!-- Barra Superior de Control (No imprimible) -->
       <div class="no-print bg-slate-900 text-white p-4 flex items-center justify-between gap-3 border-b border-slate-800 shrink-0">
@@ -2540,7 +2611,7 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
   <!-- Script Principal de la Aplicación -->
-  <script src="./app.js?v=6.0"></script>
+  <script src="./app.js?v=6.2"></script>
   <!-- Experimentos React Bits (Activación Exclusiva en Localhost) -->
   <script src="./scripts/reactbits-local.js"></script>
 

@@ -15,7 +15,7 @@ const DEFAULT_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyKZGja4fVGI
 const STORAGE_KEY_DATA = 'oficios_ahome_data_v6'; // v6 para base de datos limpia y purga de caché
 const STORAGE_KEY_URL = 'oficios_ahome_script_url';
 const STORAGE_KEY_USER_COLONIA = 'oficios_ahome_user_colonia';
-const SW_CACHE_NAME = 'oficios-ahome-v6.1';
+const SW_CACHE_NAME = 'oficios-ahome-v6.2';
 const MAX_OFICIO_PHOTOS = 5; // Límite máximo de fotos por oficio al registrarse
 
 // Diccionario de coordenadas para todas las sindicaturas, colonias y ejidos de Ahome
@@ -696,7 +696,7 @@ function refreshElements() {
 }
 
 var toastTimer = null;
-function showToast(message, icon = '✓') {
+function showToast(message, icon = '✓', duration = 3500) {
   if (!elements || !elements.toast) return;
   if (elements.toastMessage) elements.toastMessage.textContent = message;
   if (elements.toastIcon) elements.toastIcon.textContent = icon;
@@ -705,9 +705,30 @@ function showToast(message, icon = '✓') {
   if (toastTimer) clearTimeout(toastTimer);
   toastTimer = setTimeout(() => {
     if (elements.toast) elements.toast.classList.add('hidden');
-  }, 3500);
+  }, duration);
 }
 window.showToast = showToast;
+
+function syncBodyScrollLock() {
+  const modalIds = [
+    'modal-ficha',
+    'modal-register',
+    'modal-lightbox',
+    'modal-whatsapp-quote',
+    'modal-poster',
+    'modal-settings',
+    'modal-privacy-terms',
+    'modal-about'
+  ];
+  const anyOpen = modalIds.some(id => {
+    const el = document.getElementById(id);
+    return el && !el.classList.contains('hidden');
+  });
+  if (!anyOpen) {
+    document.body.classList.remove('overflow-hidden');
+  }
+}
+window.syncBodyScrollLock = syncBodyScrollLock;
 
 function escapeHtml(string) {
   if (!string) return '';
@@ -833,6 +854,22 @@ function initMap() {
     if (elements.btnToggleMap) {
       elements.btnToggleMap.addEventListener('click', toggleMapVisibility);
     }
+
+    // Recalcular dimensiones del mapa al girar el teléfono/tablet o redimensionar ventana
+    let mapResizeTimer = null;
+    const handleViewportResize = () => {
+      if (mapResizeTimer) clearTimeout(mapResizeTimer);
+      mapResizeTimer = setTimeout(() => {
+        if (state.map && !state.mapCollapsed) {
+          state.map.invalidateSize({ animate: false });
+        }
+        if (state.pickerMap && elements.modalRegister && !elements.modalRegister.classList.contains('hidden')) {
+          state.pickerMap.invalidateSize({ animate: false });
+        }
+      }, 150);
+    };
+    window.addEventListener('resize', handleViewportResize, { passive: true });
+    window.addEventListener('orientationchange', handleViewportResize, { passive: true });
 
     // Si ya existen oficios cargados en memoria, colocar los pines de inmediato
     if (state.filteredOficios && state.filteredOficios.length > 0) {
@@ -1324,7 +1361,7 @@ function openFichaModal(workerId) {
             <button 
               type="button" 
               onclick="event.stopPropagation(); window.prevFichaModalPhoto('${escapeHtml(item.id)}')" 
-              class="absolute left-2.5 top-1/2 -tranzinc-y-1/2 w-11 h-11 rounded-full bg-black/75 hover:bg-black/95 active:scale-90 text-white flex items-center justify-center backdrop-blur-md border border-white/40 transition cursor-pointer shadow-xl z-20 hover:scale-105"
+              class="absolute left-2.5 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-black/75 hover:bg-black/95 active:scale-90 text-white flex items-center justify-center backdrop-blur-md border border-white/40 transition cursor-pointer shadow-xl z-20 hover:scale-105"
               title="Foto anterior"
               aria-label="Foto anterior"
             >
@@ -1333,7 +1370,7 @@ function openFichaModal(workerId) {
             <button 
               type="button" 
               onclick="event.stopPropagation(); window.nextFichaModalPhoto('${escapeHtml(item.id)}')" 
-              class="absolute right-2.5 top-1/2 -tranzinc-y-1/2 w-11 h-11 rounded-full bg-black/75 hover:bg-black/95 active:scale-90 text-white flex items-center justify-center backdrop-blur-md border border-white/40 transition cursor-pointer shadow-xl z-20 hover:scale-105"
+              class="absolute right-2.5 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-black/75 hover:bg-black/95 active:scale-90 text-white flex items-center justify-center backdrop-blur-md border border-white/40 transition cursor-pointer shadow-xl z-20 hover:scale-105"
               title="Siguiente foto"
               aria-label="Siguiente foto"
             >
@@ -1585,8 +1622,8 @@ function openFichaModal(workerId) {
             </a>
           </div>
 
-          <!-- Acciones secundarias: Guardar Contacto (Opción 3) -->
-          <div class="pt-1">
+          <!-- Acciones secundarias: Guardar Contacto (Opción 3) y Cartel QR (Opción 5) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
             <button 
               type="button" 
               onclick="window.downloadVCard('${escapeHtml(item.id)}')" 
@@ -1595,6 +1632,15 @@ function openFichaModal(workerId) {
             >
               <span class="text-sm">📇</span>
               <span>Guardar en contactos (.vcf)</span>
+            </button>
+            <button 
+              type="button" 
+              onclick="window.openPosterModal('${escapeHtml(item.id)}')" 
+              class="w-full py-2.5 px-3 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs font-bold rounded-xl flex items-center justify-center gap-2 transition cursor-pointer border border-zinc-200 dark:border-zinc-700 shadow-2xs font-mono"
+              title="Generar e imprimir cartel comunitario con código QR"
+            >
+              <span class="text-sm">🖨️</span>
+              <span>Cartel QR imprimible</span>
             </button>
           </div>
 
@@ -1694,13 +1740,7 @@ function initFichaModalTouchSwipe(workerId) {
 function closeFichaModal() {
   if (elements.modalFicha) {
     elements.modalFicha.classList.add('hidden');
-    if (!elements.modalLightbox || elements.modalLightbox.classList.contains('hidden')) {
-      if (!elements.modalRegister || elements.modalRegister.classList.contains('hidden')) {
-        if (!elements.modalQuote || elements.modalQuote.classList.contains('hidden')) {
-          document.body.classList.remove('overflow-hidden');
-        }
-      }
-    }
+    syncBodyScrollLock();
   }
 }
 
@@ -1785,9 +1825,12 @@ function openWhatsAppQuoteModal(workerId) {
   if (elements.modalQuote) {
     elements.modalQuote.classList.remove('hidden');
     document.body.classList.add('overflow-hidden');
-    setTimeout(() => {
-      if (elements.quoteTrabajo) elements.quoteTrabajo.focus();
-    }, 120);
+    // Enfocar automáticamente solo en computadoras de escritorio para no cubrir los chips con el teclado virtual en teléfonos/tablets
+    if (window.matchMedia && window.matchMedia('(min-width: 769px) and (hover: hover)').matches) {
+      setTimeout(() => {
+        if (elements.quoteTrabajo) elements.quoteTrabajo.focus();
+      }, 120);
+    }
   }
 }
 
@@ -2155,7 +2198,7 @@ function shareOficio(workerId) {
 // GESTIÓN DE TEMA / MODO OSCURO (OPCIÓN 8)
 // ============================================================================
 function initTheme() {
-  const savedTheme = localStorage.getItem('ahome_theme');
+  const savedTheme = localStorage.getItem('ahome_theme') || localStorage.getItem('theme');
   const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
   const isDark = savedTheme === 'dark' || (!savedTheme && prefersDark);
   
@@ -2170,7 +2213,7 @@ function initTheme() {
 
   if (window.matchMedia) {
     window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
-      if (!localStorage.getItem('ahome_theme')) {
+      if (!localStorage.getItem('ahome_theme') && !localStorage.getItem('theme')) {
         if (e.matches) {
           document.documentElement.classList.add('dark');
           state.theme = 'dark';
@@ -2197,6 +2240,7 @@ function toggleTheme() {
   state.theme = isDark ? 'dark' : 'light';
   try {
     localStorage.setItem('ahome_theme', state.theme);
+    localStorage.setItem('theme', state.theme);
   } catch (e) {}
   updateThemeIcons();
   showToast(isDark ? '🌙 Modo oscuro activado (Ahorro de batería)' : '☀️ Modo claro activado', isDark ? '🌙' : '☀️');
@@ -2411,7 +2455,7 @@ function closePosterModal() {
   const modalPoster = document.getElementById('modal-poster');
   if (modalPoster) {
     modalPoster.classList.add('hidden');
-    document.body.classList.remove('overflow-hidden');
+    syncBodyScrollLock();
   }
 }
 
@@ -3346,6 +3390,8 @@ function clearSingleFilter(type) {
   }
   applyFilters();
 }
+window.resetAllFilters = resetAllFilters;
+window.resetFilters = resetAllFilters;
 
 function applyQuickSearch(term) {
   state.searchQuery = term;
@@ -3357,7 +3403,7 @@ function applyQuickSearch(term) {
     elements.btnClearSearch.classList.remove('hidden');
   }
   applyFilters();
-  const cardsSec = document.getElementById('seccion-directorio');
+  const cardsSec = document.getElementById('directorio') || document.getElementById('cards-container');
   if (cardsSec) {
     cardsSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
@@ -3845,8 +3891,9 @@ function createCardElement(item) {
 // ============================================================================
 function initEventListeners() {
   
-  // Búsqueda en tiempo real
+  // Búsqueda en tiempo real con debounce ligero para fluidez en teclados móviles y tablets
   if (elements.searchInput) {
+    let searchDebounceTimer = null;
     elements.searchInput.addEventListener('input', (e) => {
       state.searchQuery = e.target.value;
       if (state.searchQuery) {
@@ -3854,7 +3901,24 @@ function initEventListeners() {
       } else {
         if (elements.btnClearSearch) elements.btnClearSearch.classList.add('hidden');
       }
-      applyFilters();
+      if (searchDebounceTimer) clearTimeout(searchDebounceTimer);
+      searchDebounceTimer = setTimeout(() => {
+        applyFilters();
+      }, 90);
+    });
+
+    elements.searchInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        if (searchDebounceTimer) clearTimeout(searchDebounceTimer);
+        applyFilters();
+        // En teléfonos y tablets, ocultar el teclado virtual al presionar Enter/Buscar
+        if (window.matchMedia && window.matchMedia('(max-width: 1024px)').matches) {
+          elements.searchInput.blur();
+          const dirSec = document.getElementById('directorio');
+          if (dirSec) dirSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }
     });
   }
 
@@ -4041,6 +4105,37 @@ function initEventListeners() {
         closeLightbox();
       }
     });
+
+    // Gestos táctiles Swipe (izq/der) en el visor de pantalla completa para teléfonos y tablets
+    let lbTouchStartX = 0;
+    let lbTouchStartY = 0;
+    let lbTouchEndX = 0;
+    let lbTouchEndY = 0;
+    elements.modalLightbox.addEventListener('touchstart', (e) => {
+      if (e.touches && e.touches.length === 1) {
+        lbTouchStartX = e.touches[0].clientX;
+        lbTouchStartY = e.touches[0].clientY;
+        lbTouchEndX = lbTouchStartX;
+        lbTouchEndY = lbTouchStartY;
+      }
+    }, { passive: true });
+    elements.modalLightbox.addEventListener('touchmove', (e) => {
+      if (e.touches && e.touches.length === 1) {
+        lbTouchEndX = e.touches[0].clientX;
+        lbTouchEndY = e.touches[0].clientY;
+      }
+    }, { passive: true });
+    elements.modalLightbox.addEventListener('touchend', () => {
+      const diffX = lbTouchEndX - lbTouchStartX;
+      const diffY = lbTouchEndY - lbTouchStartY;
+      if (Math.abs(diffX) > 45 && Math.abs(diffX) > Math.abs(diffY)) {
+        if (diffX < 0) {
+          nextLightboxPhoto();
+        } else {
+          prevLightboxPhoto();
+        }
+      }
+    }, { passive: true });
   }
 
   // Modal de Cotización por WhatsApp
@@ -4137,16 +4232,27 @@ function initEventListeners() {
     });
   });
 
-  // Teclado: Escape y Flechas para navegar por el visor de fotos
+  // Teclado: Escape (cerrando por jerarquía de capa) y Flechas para navegar por el visor de fotos
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
-      closeLightbox();
-      closeFichaModal();
-      closeWhatsAppQuoteModal();
-      closeRegisterModal();
-      closeSettingsModal();
-      closePrivacyTermsModal();
-      closeAboutModal();
+      const modalPoster = document.getElementById('modal-poster');
+      if (elements.modalLightbox && !elements.modalLightbox.classList.contains('hidden')) {
+        closeLightbox();
+      } else if (modalPoster && !modalPoster.classList.contains('hidden')) {
+        closePosterModal();
+      } else if (elements.modalQuote && !elements.modalQuote.classList.contains('hidden')) {
+        closeWhatsAppQuoteModal();
+      } else if (elements.modalFicha && !elements.modalFicha.classList.contains('hidden')) {
+        closeFichaModal();
+      } else if (elements.modalRegister && !elements.modalRegister.classList.contains('hidden')) {
+        closeRegisterModal();
+      } else if (elements.modalSettings && !elements.modalSettings.classList.contains('hidden')) {
+        closeSettingsModal();
+      } else if (elements.modalPrivacyTerms && !elements.modalPrivacyTerms.classList.contains('hidden')) {
+        closePrivacyTermsModal();
+      } else if (elements.modalAbout && !elements.modalAbout.classList.contains('hidden')) {
+        closeAboutModal();
+      }
     } else if (e.key === 'ArrowRight') {
       if (elements.modalLightbox && !elements.modalLightbox.classList.contains('hidden')) {
         nextLightboxPhoto();
@@ -4255,7 +4361,10 @@ function initOrUpdateRegisterPickerMap() {
 function openRegisterModal() {
   elements.modalRegister.classList.remove('hidden');
   document.body.classList.add('overflow-hidden');
-  document.getElementById('reg-nombre').focus();
+  if (window.matchMedia && window.matchMedia('(min-width: 769px) and (hover: hover)').matches) {
+    const regNombreEl = document.getElementById('reg-nombre');
+    if (regNombreEl) regNombreEl.focus();
+  }
 
   // Si hay una zona preseleccionada en el formulario o en filtros, usar sus coordenadas iniciales
   const currentZona = elements.regZona ? elements.regZona.value : '';
@@ -4276,7 +4385,7 @@ function openRegisterModal() {
 
 function closeRegisterModal() {
   elements.modalRegister.classList.add('hidden');
-  document.body.classList.remove('overflow-hidden');
+  syncBodyScrollLock();
 }
 
 async function handleRegisterSubmit(e) {
@@ -4422,7 +4531,7 @@ function openSettingsModal() {
 
 function closeSettingsModal() {
   elements.modalSettings.classList.add('hidden');
-  document.body.classList.remove('overflow-hidden');
+  syncBodyScrollLock();
 }
 
 function saveSettings() {
@@ -4455,7 +4564,7 @@ function openPrivacyTermsModal(targetTabId = 'tab-civica') {
 function closePrivacyTermsModal() {
   if (!elements.modalPrivacyTerms) return;
   elements.modalPrivacyTerms.classList.add('hidden');
-  document.body.classList.remove('overflow-hidden');
+  syncBodyScrollLock();
 }
 
 function switchLegalTab(targetTabId) {
@@ -4492,7 +4601,7 @@ function openAboutModal() {
 function closeAboutModal() {
   if (!elements.modalAbout) return;
   elements.modalAbout.classList.add('hidden');
-  document.body.classList.remove('overflow-hidden');
+  syncBodyScrollLock();
 }
 
 // ============================================================================
@@ -4547,80 +4656,12 @@ function filterByQuickCategory(categoryName) {
 
 window.filterByQuickCategory = filterByQuickCategory;
 
-function escapeHtml(string) {
-  if (!string) return '';
-  return String(string)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#039;');
-}
-
-window.escapeHtml = escapeHtml;
-
-function downloadVCard(id) {
-  const item = (state.oficios || []).find(o => String(o.id) === String(id));
-  if (!item) return;
-
-  const phone = String(item.telefono || '').replace(/\D/g, '');
-  const vcard = [
-    'BEGIN:VCARD',
-    'VERSION:3.0',
-    `FN:${item.nombre} - ${item.oficio}`,
-    `N:${item.oficio};${item.nombre};;;`,
-    `ORG:Oficios Ahome;${item.oficio}`,
-    `TITLE:${item.oficio}`,
-    `TEL;TYPE=CELL,VOICE:${phone}`,
-    `ADR;TYPE=WORK:;;${item.zona};Los Mochis;Sinaloa;;México`,
-    `NOTE:Contacto comunitario de Oficios Ahome. Servicios: ${item.descripcion || item.oficio}`,
-    `URL:https://oficiosahome.online/?id=${encodeURIComponent(item.id)}`,
-    'END:VCARD'
-  ].join('\r\n');
-
-  const blob = new Blob([vcard], { type: 'text/vcard;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `${item.nombre.replace(/[^a-zA-Z0-9]/g, '_')}_${item.oficio.replace(/[^a-zA-Z0-9]/g, '_')}.vcf`;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
-  showToast(`Contacto de ${item.nombre} descargado en formato .vcf`, '📇');
-}
-window.downloadVCard = downloadVCard;
-
-function shareOficioViaWhatsApp(id) {
-  const item = (state.oficios || []).find(o => String(o.id) === String(id));
-  if (!item) return;
-
-  const phone = String(item.telefono || '').replace(/\D/g, '');
-  const text = `🛠️ *${item.nombre}* (${item.oficio})\n📍 *Zona:* ${item.zona}\n📞 *WhatsApp:* https://wa.me/52${phone}\n\nEncontrado en el Directorio Cívico *Oficios Ahome*:\nhttps://oficiosahome.online/?id=${encodeURIComponent(item.id)}`;
-  const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
-  window.open(url, '_blank');
-}
-window.shareOficioViaWhatsApp = shareOficioViaWhatsApp;
-
 function reportOficioIssue(id, nombre) {
   const text = `Hola Ramsses, quiero reportar una novedad o número inactivo en la ficha [${id}] - ${nombre} de Oficios Ahome.`;
   const url = `https://wa.me/526683956301?text=${encodeURIComponent(text)}`;
   window.open(url, '_blank');
 }
 window.reportOficioIssue = reportOficioIssue;
-
-function calculateDistanceKm(lat1, lon1, lat2, lon2) {
-  const R = 6371;
-  const dLat = (lat2 - lat1) * Math.PI / 180;
-  const dLon = (lon2 - lon1) * Math.PI / 180;
-  const a = 
-    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-    Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * 
-    Math.sin(dLon / 2) * Math.sin(dLon / 2);
-  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-  return Number((R * c).toFixed(1));
-}
-window.calculateDistanceKm = calculateDistanceKm;
 
 // Atajo universal de teclado [/] para activar el buscador inteligente
 document.addEventListener('keydown', (e) => {

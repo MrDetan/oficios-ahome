@@ -1,4 +1,4 @@
-const CACHE_NAME = 'oficios-ahome-v6.1';
+const CACHE_NAME = 'oficios-ahome-v6.2';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -6,6 +6,9 @@ const STATIC_ASSETS = [
   './terminos-y-privacidad.html',
   './app.js',
   './qrcode.min.js',
+  './scripts/jelly-radio.js',
+  './scripts/option-wheel.js',
+  './scripts/reactbits-local.js',
   './oficios.json',
   './manifest.json',
   './icons/icon.svg',
@@ -18,12 +21,11 @@ const STATIC_ASSETS = [
   './images/hero_oficio_2.jpg',
   './images/hero_oficio_3.jpg',
   './images/hero_oficio_4.jpg',
-  './images/juan_referencia.png',
-  './images/herreria_porton.jpg',
-  './images/herreria_taller.jpg',
-  './images/plomeria_instalacion.jpg',
-  './images/climas_minisplit.jpg',
-  './images/polylab-logo.png'
+  './images/logo-dark.png',
+  './images/logo-light.png',
+  './images/polylab-logo.png',
+  './images/polylab-logo-dark.png',
+  './images/polylab-logo-light.png'
 ];
 
 // Install event - precache core static assets and activate immediately
@@ -31,7 +33,7 @@ self.addEventListener('install', (event) => {
   self.skipWaiting();
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
-      console.log('[SW] Precaching core assets for Oficios Ahome (v6.0)');
+      console.log('[SW] Precaching core assets for Oficios Ahome (v6.2)');
       return cache.addAll(STATIC_ASSETS);
     })
   );
@@ -128,10 +130,13 @@ self.addEventListener('fetch', (event) => {
       }).catch(() => {
         return caches.match(event.request).then((cachedResponse) => {
           if (cachedResponse) return cachedResponse;
-          if (event.request.mode === 'navigate') {
-            return caches.match('./index.html').then(res => res || caches.match('./'));
-          }
-          return new Response('Sin conexión', { status: 503, statusText: 'Offline' });
+          return caches.match(event.request, { ignoreSearch: true }).then((ignoredSearchRes) => {
+            if (ignoredSearchRes) return ignoredSearchRes;
+            if (event.request.mode === 'navigate') {
+              return caches.match('./index.html').then(res => res || caches.match('./'));
+            }
+            return new Response('Sin conexión', { status: 503, statusText: 'Offline' });
+          });
         });
       })
     );

@@ -12,20 +12,37 @@ const MIME_TYPES = {
   '.css': 'text/css; charset=UTF-8',
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
   '.svg': 'image/svg+xml',
   '.ico': 'image/x-icon',
+  '.woff2': 'font/woff2',
+  '.vcf': 'text/vcard; charset=UTF-8',
   '.webmanifest': 'application/manifest+json',
+  '.xml': 'application/xml; charset=UTF-8',
   '.txt': 'text/plain; charset=UTF-8'
 };
 
 const server = http.createServer((req, res) => {
-  // Manejar URL limpia
-  let reqPath = req.url.split('?')[0];
+  // Manejar URL limpia y decodificar caracteres especiales de forma segura
+  let reqPath = '/';
+  try {
+    reqPath = decodeURIComponent((req.url || '/').split('?')[0]);
+  } catch (e) {
+    reqPath = '/';
+  }
   if (reqPath === '/' || reqPath === '') {
     reqPath = '/index.html';
   }
 
-  const filePath = path.join(PUBLIC_DIR, reqPath);
+  // Prevenir vulnerabilidad de Path Traversal
+  const safeSuffix = path.normalize(reqPath).replace(/^(\.\.(\/|\\|$))+/, '');
+  const filePath = path.join(PUBLIC_DIR, safeSuffix);
+  if (!filePath.startsWith(PUBLIC_DIR)) {
+    res.writeHead(403, { 'Content-Type': 'text/plain; charset=UTF-8' });
+    res.end('403 Acceso denegado');
+    return;
+  }
   const ext = path.extname(filePath).toLowerCase();
   const contentType = MIME_TYPES[ext] || 'application/octet-stream';
 

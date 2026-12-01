@@ -271,6 +271,20 @@ function doGet(e) {
           ? palabrasRaw.split(',').map(s => s.trim().toLowerCase()).filter(Boolean)
           : [];
         
+        const rawFotoField = String(row[6] || '').trim();
+        let fotosList = [];
+        if (rawFotoField.startsWith('[')) {
+          try {
+            const parsed = JSON.parse(rawFotoField);
+            if (Array.isArray(parsed)) fotosList = parsed.map(s => String(s || '').trim()).filter(Boolean);
+          } catch (e) {}
+        } else if (rawFotoField.indexOf('||') !== -1) {
+          fotosList = rawFotoField.split('||').map(s => s.trim()).filter(Boolean);
+        } else if (rawFotoField) {
+          fotosList = [rawFotoField];
+        }
+        const primaryFoto = fotosList.length > 0 ? fotosList[0] : '';
+
         data.push({
           id: String(row[0] || 'ahome-' + i),
           fechaRegistro: row[1] ? new Date(row[1]).toISOString() : new Date().toISOString(),
@@ -279,7 +293,8 @@ function doGet(e) {
           zona: String(row[4] || '').trim(),
           cobertura: String(row[4] || 'Ahome y sindicaturas').trim(),
           telefono: String(row[5] || '').replace(/\D/g, '').slice(-10),
-          foto: String(row[6] || '').trim(),
+          foto: primaryFoto,
+          fotos: fotosList,
           enlaceTrabajos: String(row[7] || '').trim(),
           descripcion: String(row[8] || '').trim(),
           palabrasClave: palabrasClave,
@@ -329,7 +344,13 @@ function doPost(e) {
     const oficio = sanitize(body.oficio);
     const zona = sanitize(body.zona);
     const rawPhone = sanitize(body.telefono).replace(/\D/g, '').slice(-10);
-    const foto = body.foto ? String(body.foto).substring(0, 150000) : '';
+    let foto = '';
+    if (Array.isArray(body.fotos) && body.fotos.length > 0) {
+      const cleanFotos = body.fotos.slice(0, 5).map(f => String(f || '').trim()).filter(Boolean);
+      foto = (cleanFotos.length > 1 ? cleanFotos.join('||') : (cleanFotos[0] || '')).substring(0, 48000);
+    } else if (body.foto) {
+      foto = String(body.foto).substring(0, 48000);
+    }
     const enlaceTrabajos = sanitize(body.enlaceTrabajos || '');
     const descripcion = sanitize(body.descripcion);
     const palabrasClave = sanitize(Array.isArray(body.palabrasClave) ? body.palabrasClave.join(', ') : (body.palabrasClave || ''));

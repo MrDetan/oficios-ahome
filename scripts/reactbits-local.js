@@ -388,6 +388,7 @@
     card.classList.add('rb-spotlight-card');
 
     function onPointerMove(e) {
+      if (e.pointerType === 'touch') return;
       const rect = card.getBoundingClientRect();
       const x = e.clientX - rect.left;
       const y = e.clientY - rect.top;
@@ -590,13 +591,14 @@
     // Interceptar la función global original showToast de app.js
     const originalShowToast = window.showToast;
 
-    window.showToast = function (message, icon = '✓') {
+    window.showToast = function (message, icon = '✓', duration = 3500) {
       const existing = document.querySelector('.rb-swipe-toast');
       if (existing) existing.remove();
 
+      const safeDuration = (typeof duration === 'number' && duration > 0) ? duration : 3500;
       const toast = document.createElement('div');
       toast.className = 'rb-swipe-toast';
-      toast.style.setProperty('--rb-fuse-duration', '3.5s');
+      toast.style.setProperty('--rb-fuse-duration', `${(safeDuration / 1000).toFixed(2)}s`);
 
       toast.innerHTML = `
         <div class="rb-swipe-toast-content">
@@ -612,7 +614,7 @@
       // Auto-eliminación tras el temporizador de la mecha
       const autoDismissTimeout = setTimeout(() => {
         dismissToast(toast);
-      }, 3500);
+      }, safeDuration);
 
       // Soporte de arrastre táctil / mouse para descartar (Swipe to Dismiss)
       let startX = 0;
@@ -722,6 +724,10 @@
   // COMPONENTE 10: DOT GRID / TOPOGRAPHY INTERACTIVE CANVAS
   // ==========================================================================
   function setupHeroBackgroundCanvas() {
+    // En teléfonos y tablets táctiles sin cursor de ratón, omitir el bucle 60fps de canvas para ahorrar batería y GPU
+    if (window.matchMedia && window.matchMedia('(hover: none), (pointer: coarse)').matches) {
+      return;
+    }
     const heroSection = document.querySelector('section.w-full.relative.overflow-hidden');
     if (!heroSection || document.getElementById('rb-bg-canvas')) return;
 
