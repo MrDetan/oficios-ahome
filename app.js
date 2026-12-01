@@ -15,7 +15,7 @@ const DEFAULT_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyKZGja4fVGI
 const STORAGE_KEY_DATA = 'oficios_ahome_data_v6'; // v6 para base de datos limpia y purga de caché
 const STORAGE_KEY_URL = 'oficios_ahome_script_url';
 const STORAGE_KEY_USER_COLONIA = 'oficios_ahome_user_colonia';
-const SW_CACHE_NAME = 'oficios-ahome-v6.3';
+const SW_CACHE_NAME = 'oficios-ahome-v6.4';
 const MAX_OFICIO_PHOTOS = 5; // Límite máximo de fotos por oficio al registrarse
 
 // Diccionario de coordenadas para todas las sindicaturas, colonias y ejidos de Ahome
@@ -2964,31 +2964,43 @@ function showPwaUpdateBanner(worker) {
 }
 
 function initPwaInstall() {
+  const installTab = document.getElementById('pwa-install-tab');
+  const isStandalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+
+  if (isStandalone && installTab) {
+    installTab.classList.add('hidden');
+  }
+
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     state.deferredPrompt = e;
-    if (elements.btnInstallPwa) {
-      elements.btnInstallPwa.classList.remove('hidden');
-      elements.btnInstallPwa.classList.add('inline-flex');
-    }
+    if (installTab) installTab.classList.remove('hidden');
   });
 
   if (elements.btnInstallPwa) {
     elements.btnInstallPwa.addEventListener('click', async () => {
-      if (!state.deferredPrompt) return;
-      state.deferredPrompt.prompt();
-      const choiceResult = await state.deferredPrompt.userChoice;
-      if (choiceResult.outcome === 'accepted') {
-        showToast('¡Gracias por instalar Oficios Ahome!', '⭐');
+      if (state.deferredPrompt) {
+        state.deferredPrompt.prompt();
+        const choiceResult = await state.deferredPrompt.userChoice;
+        if (choiceResult.outcome === 'accepted') {
+          showToast('¡Gracias por instalar Oficios Ahome!', '⭐');
+          if (installTab) installTab.classList.add('hidden');
+        }
+        state.deferredPrompt = null;
+      } else {
+        const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+        if (isIOS) {
+          showToast('En Safari toca Compartir (⬆️) y luego "Agregar a inicio"', '📱', 6000);
+        } else {
+          showToast('Abre el menú de tu navegador (⋮) y toca "Instalar aplicación" o "Agregar a pantalla principal"', '📱', 6000);
+        }
       }
-      state.deferredPrompt = null;
-      elements.btnInstallPwa.classList.add('hidden');
     });
   }
 
   window.addEventListener('appinstalled', () => {
     console.log('[PWA] Oficios Ahome fue instalada en el dispositivo.');
-    if (elements.btnInstallPwa) elements.btnInstallPwa.classList.add('hidden');
+    if (installTab) installTab.classList.add('hidden');
     showToast('Aplicación instalada en tu pantalla principal', '📱');
   });
 }

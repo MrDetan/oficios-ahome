@@ -400,9 +400,10 @@ assert.ok(appJs.includes('function initTheme'), 'app.js must define initTheme');
 assert.ok(appJs.includes('function toggleTheme'), 'app.js must define toggleTheme');
 assert.ok(appJs.includes('ahome_theme'), 'app.js must store theme preference in localStorage under ahome_theme');
 assert.ok(indexHtml.includes('.dark .leaflet-tile'), 'index.html must style Leaflet tiles with dark invert filter');
-assert.ok(indexHtml.includes('id="btn-toggle-theme"'), 'index.html must include btn-toggle-theme');
-assert.ok(indexHtml.includes('id="btn-toggle-theme-mobile"'), 'index.html must include btn-toggle-theme-mobile');
-console.log('✓ 🌙 Modo Oscuro y Ahorro de Batería (Opción 8): Toggle sol/luna, persistencia y mapa nocturno verificados');
+assert.ok(!indexHtml.includes('id="btn-toggle-theme"'), 'btn-toggle-theme must be removed from header');
+assert.ok(indexHtml.includes('id="pwa-install-tab"'), 'index.html must include pwa-install-tab at bottom of page');
+assert.ok(indexHtml.includes('id="btn-install-pwa"'), 'index.html must include btn-install-pwa inside bottom tab');
+console.log('✓ 🌙 Modo Oscuro automático y Pestaña inferior de descarga PWA verificados');
 
 // 23. Test 💡 Sobre Nosotros (Página dedicada PolyLab Studio Aesthetic)
 assert.ok(fs.existsSync(path.join(__dirname, 'sobre-nosotros.html')), 'sobre-nosotros.html must exist as a dedicated standalone page');

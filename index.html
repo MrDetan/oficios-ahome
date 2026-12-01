@@ -641,30 +641,8 @@
         </a>
       </nav>
 
-      <!-- Botones de Acción y Tema -->
+      <!-- Botón de Acción Principal -->
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        
-        <!-- Botón Modo Oscuro -->
-        <button 
-          id="btn-toggle-theme" 
-          type="button" 
-          onclick="window.toggleTheme()" 
-          class="inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-xl text-zinc-800 dark:text-zinc-200 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 border border-zinc-200 dark:border-zinc-700 shadow-2xs hover:border-black dark:hover:border-white transition cursor-pointer shrink-0" 
-          title="Alternar entre modo claro y modo oscuro" 
-          aria-label="Cambiar tema"
-        >
-          <span class="theme-icon text-sm">🌙</span>
-        </button>
-
-        <!-- Botón Móvil Tema Oculto para sincronizar -->
-        <button id="btn-toggle-theme-mobile" type="button" onclick="window.toggleTheme()" class="hidden"></button>
-
-        <!-- Botón Instalar PWA -->
-        <button id="btn-install-pwa" class="hidden items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-xs font-bold text-zinc-800 dark:text-zinc-200 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 border border-zinc-200 dark:border-zinc-700 shadow-2xs transition shrink-0">
-          <svg class="w-4 h-4 text-black dark:text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-          <span class="hidden sm:inline">Instalar</span>
-        </button>
-
         <!-- Botón Principal "Sumar Oficio" -->
         <button id="btn-open-register" class="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-4 py-2 sm:py-2.5 rounded-xl text-[11px] sm:text-xs font-extrabold text-white dark:text-black btn-gradient-primary shadow-btn transition cursor-pointer hover:scale-[1.02] active:scale-[0.98] whitespace-nowrap shrink-0">
           <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
@@ -1349,6 +1327,24 @@
         </div>
       </div>
 
+    </div>
+
+    <!-- Pestaña Inferior para Descargar / Instalar Aplicación (PWA) -->
+    <div id="pwa-install-tab" class="max-w-7xl mx-auto px-4 sm:px-6 mt-8 -mb-10 flex justify-center">
+      <button
+        id="btn-install-pwa"
+        type="button"
+        class="group inline-flex items-center gap-3 px-5 sm:px-6 py-3 rounded-t-2xl bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 border border-b-0 border-zinc-800 dark:border-zinc-200 shadow-hover hover:bg-zinc-800 dark:hover:bg-zinc-200 transition cursor-pointer active:scale-[0.99]"
+        title="Descargar e instalar Oficios Ahome en tu dispositivo"
+      >
+        <span class="w-8 h-8 rounded-xl bg-white/15 dark:bg-zinc-950/10 flex items-center justify-center shrink-0">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+        </span>
+        <span class="text-left leading-tight">
+          <span class="block text-xs sm:text-sm font-extrabold tracking-tight">Descargar App Oficios Ahome</span>
+          <span class="block text-[10px] sm:text-[11px] opacity-75 font-medium">Instálala gratis y úsala incluso sin internet</span>
+        </span>
+      </button>
     </div>
   </footer>
 
@@ -2622,7 +2618,7 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
   <!-- Script Principal de la Aplicación -->
-  <script src="./app.js?v=6.3"></script>
+  <script src="./app.js?v=6.4"></script>
   <!-- Experimentos React Bits (Activación Exclusiva en Localhost) -->
   <script src="./scripts/reactbits-local.js"></script>
 
