@@ -7,7 +7,8 @@
   
   <title>Oficios Ahome | Directorio Comunitario y Mapa Cívico</title>
   <meta name="description" content="Directorio cívico de oficios y servicios locales en Los Mochis, Topolobampo, sindicaturas y ejidos de Ahome. Mapa interactivo, fotos de trabajos y contacto directo a WhatsApp.">
-  <meta name="theme-color" content="#09090B">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#FAFAFA">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#09090B">
   <meta name="robots" content="index, follow">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="gridinsoft-key" content="5akci48arte1nyhphd4r5czn1c72janoozpghn50gtalausqcbnzzd4hem7rriwb" />
@@ -510,13 +511,22 @@
       color: #000000;
     }
 
+    /* Animación suave de entrada para modales (reemplazo compatible Tailwind v3) */
+    @keyframes modalEnter {
+      from { opacity: 0; transform: scale(0.96) translateY(6px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-enter {
+      animation: modalEnter 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
     /* Modo Oscuro para Leaflet */
     .dark body {
       background-color: #09090B;
       color: #FAFAFA;
     }
     .dark .leaflet-tile {
-      filter: grayscale(1) brightness(0.7) invert(1) contrast(2.5);
+      filter: grayscale(1) invert(0.95) brightness(0.88) contrast(1.15);
     }
     .dark .leaflet-container {
       background: #09090B;
@@ -604,7 +614,7 @@
             <img src="./icons/logo-light.png" alt="Oficios Ahome" class="w-full h-full object-contain block dark:hidden" width="28" height="28" />
             <img src="./icons/logo-dark.png" alt="Oficios Ahome" class="w-full h-full object-contain hidden dark:block" width="28" height="28" />
           </div>
-          <div class="w-8 h-8 sm:w-10 sm:h-10 bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl flex items-center justify-center shadow-2xs p-1.5 sm:p-2 group-hover:border-black dark:group-hover:border-white transition duration-200" title="PolyLab">
+          <div class="w-8 h-8 sm:w-10 sm:h-10 bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl flex items-center justify-center shadow-sm p-1.5 sm:p-2 group-hover:border-black dark:group-hover:border-white transition duration-200" title="PolyLab">
             <img src="./images/polylab-logo.png" alt="PolyLab" class="w-full h-full object-contain dark:invert transition" width="24" height="24" />
           </div>
         </div>
@@ -623,7 +633,7 @@
 
       <!-- Navegación Central (Desktop) -->
       <nav class="hidden lg:flex items-center gap-1 bg-zinc-100/80 dark:bg-zinc-800/80 p-1 rounded-xl border border-zinc-200 dark:border-zinc-700 text-xs font-bold text-zinc-600 dark:text-zinc-300">
-        <a href="#directorio" class="px-3.5 py-1.5 rounded-lg bg-white dark:bg-zinc-950 text-black dark:text-white shadow-2xs transition font-semibold">
+        <a href="#directorio" aria-current="page" class="px-3.5 py-1.5 rounded-lg bg-white dark:bg-zinc-950 text-black dark:text-white shadow-sm transition font-semibold">
           ⚡ Directorio
         </a>
         <a href="#seccion-mapa-central" class="px-3.5 py-1.5 rounded-lg hover:text-black dark:hover:text-white transition">
@@ -640,13 +650,13 @@
       <!-- Botón de Acción Principal -->
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
         <!-- Botón Principal "Sumar Oficio" -->
-        <button id="btn-open-register" class="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-4 py-2 sm:py-2.5 rounded-xl text-[11px] sm:text-xs font-extrabold text-white dark:text-black btn-gradient-primary shadow-btn transition cursor-pointer hover:scale-[1.02] active:scale-[0.98] whitespace-nowrap shrink-0">
+        <button id="btn-open-register" type="button" class="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-4 py-2 sm:py-2.5 rounded-xl text-[11px] sm:text-xs font-extrabold text-white dark:text-black btn-gradient-primary shadow-btn transition cursor-pointer hover:scale-[1.02] active:scale-[0.98] whitespace-nowrap shrink-0">
           <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
           <span>Sumar oficio</span>
         </button>
 
         <!-- Botones móviles auxiliares ocultos para mantener compatibilidad JS -->
-        <button id="btn-quick-add-mobile" class="hidden"></button>
+        <button id="btn-quick-add-mobile" type="button" aria-hidden="true" tabindex="-1" class="hidden"></button>
       </div>
 
     </div>
@@ -654,7 +664,7 @@
     <!-- Barra de Navegación Rápida Táctil para Teléfonos y Tablets (< lg) -->
     <nav aria-label="Navegación móvil y tablet" class="lg:hidden border-t border-zinc-200/70 dark:border-zinc-800/80 bg-zinc-50/90 dark:bg-zinc-900/80 px-3 py-1.5 overflow-x-auto no-scrollbar">
       <div class="flex items-center justify-start sm:justify-center gap-1.5 min-w-max mx-auto">
-        <a href="#directorio" class="px-3 py-1.5 rounded-lg bg-white dark:bg-zinc-950 text-black dark:text-white border border-zinc-200/80 dark:border-zinc-800 shadow-2xs text-xs font-bold transition whitespace-nowrap">
+        <a href="#directorio" class="px-3 py-1.5 rounded-lg bg-white dark:bg-zinc-950 text-black dark:text-white border border-zinc-200/80 dark:border-zinc-800 shadow-sm text-xs font-bold transition whitespace-nowrap">
           ⚡ Directorio
         </a>
         <a href="#seccion-mapa-central" class="px-3 py-1.5 rounded-lg text-zinc-700 dark:text-zinc-300 hover:bg-white dark:hover:bg-zinc-800 hover:text-black dark:hover:text-white text-xs font-bold transition whitespace-nowrap">
@@ -687,7 +697,7 @@
         <div class="lg:col-span-7 xl:col-span-6 2xl:col-span-6 text-left space-y-5 sm:space-y-6 min-w-0 w-full">
           
           <!-- Badge de Contexto Cívico -->
-          <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full text-xs font-mono font-bold bg-zinc-100/90 dark:bg-zinc-800/90 text-zinc-900 dark:text-zinc-100 border border-zinc-300 dark:border-zinc-700 shadow-xs backdrop-blur-md">
+          <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full text-xs font-mono font-bold bg-zinc-100/90 dark:bg-zinc-800/90 text-zinc-900 dark:text-zinc-100 border border-zinc-300 dark:border-zinc-700 shadow-sm backdrop-blur-md">
             <span class="w-2.5 h-2.5 rounded-full bg-black dark:bg-white animate-pulse"></span>
             <span>DIRECTORIO CIUDADANO • AHOME, SINALOA</span>
           </div>
@@ -716,6 +726,7 @@
               <input 
                 type="text" 
                 id="search-input" 
+                aria-label="Buscar oficio, trabajo o colonia"
                 placeholder="Escribe un oficio, trabajo o colonia (ej. plomero, fuga, Álamos)..." 
                 class="w-full py-1.5 px-1 text-sm sm:text-base bg-transparent border-0 text-zinc-950 dark:text-white placeholder-zinc-400 dark:placeholder-zinc-500 focus:outline-none focus:ring-0 font-medium"
                 autocomplete="off"
@@ -727,13 +738,14 @@
                 type="button" 
                 class="hidden p-2 text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition cursor-pointer"
                 title="Borrar búsqueda"
+                aria-label="Borrar búsqueda"
               >
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
               </button>
 
               <!-- Atajo de Teclado -->
               <div class="hidden sm:flex items-center gap-1 pr-2 text-zinc-400 text-xs font-mono select-none">
-                <kbd class="px-2.5 py-1 bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-lg shadow-2xs font-bold text-zinc-700 dark:text-zinc-300">/</kbd>
+                <kbd class="px-2.5 py-1 bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-lg shadow-sm font-bold text-zinc-700 dark:text-zinc-300">/</kbd>
               </div>
 
             </div>
@@ -746,36 +758,36 @@
             <div class="text-[11px] font-mono font-bold text-zinc-400 uppercase tracking-wider mb-2">Especialidades populares:</div>
             <div class="flex sm:flex-wrap items-center justify-start gap-2 w-full max-w-2xl overflow-x-auto no-scrollbar pb-1">
               
-              <button type="button" onclick="window.filterByQuickCategory('Electricidad')" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-xl bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 text-xs font-bold border border-zinc-200 dark:border-zinc-800 hover:border-black dark:hover:border-white hover:text-black dark:hover:text-white shadow-2xs hover:shadow-soft transition cursor-pointer">
+              <button type="button" onclick="window.filterByQuickCategory('Electricidad')" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-xl bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 text-xs font-bold border border-zinc-200 dark:border-zinc-800 hover:border-black dark:hover:border-white hover:text-black dark:hover:text-white shadow-sm hover:shadow-soft transition cursor-pointer">
                 <span>⚡</span> Electricista
               </button>
 
-              <button type="button" onclick="window.filterByQuickCategory('Plomería')" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-xl bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 text-xs font-bold border border-zinc-200 dark:border-zinc-800 hover:border-black dark:hover:border-white hover:text-black dark:hover:text-white shadow-2xs hover:shadow-soft transition cursor-pointer">
+              <button type="button" onclick="window.filterByQuickCategory('Plomería')" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-xl bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 text-xs font-bold border border-zinc-200 dark:border-zinc-800 hover:border-black dark:hover:border-white hover:text-black dark:hover:text-white shadow-sm hover:shadow-soft transition cursor-pointer">
                 <span>🔧</span> Plomero
               </button>
 
-              <button type="button" onclick="window.filterByQuickCategory('Reparación de electrodomésticos')" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-xl bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 text-xs font-bold border border-zinc-200 dark:border-zinc-800 hover:border-black dark:hover:border-white hover:text-black dark:hover:text-white shadow-2xs hover:shadow-soft transition cursor-pointer">
+              <button type="button" onclick="window.filterByQuickCategory('Reparación de electrodomésticos')" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-xl bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 text-xs font-bold border border-zinc-200 dark:border-zinc-800 hover:border-black dark:hover:border-white hover:text-black dark:hover:text-white shadow-sm hover:shadow-soft transition cursor-pointer">
                 <span>❄️</span> Climas & Minisplits
               </button>
 
-              <button type="button" onclick="window.filterByQuickCategory('Herrería')" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-xl bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 text-xs font-bold border border-zinc-200 dark:border-zinc-800 hover:border-black dark:hover:border-white hover:text-black dark:hover:text-white shadow-2xs hover:shadow-soft transition cursor-pointer">
+              <button type="button" onclick="window.filterByQuickCategory('Herrería')" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-xl bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 text-xs font-bold border border-zinc-200 dark:border-zinc-800 hover:border-black dark:hover:border-white hover:text-black dark:hover:text-white shadow-sm hover:shadow-soft transition cursor-pointer">
                 <span>🛠️</span> Herrero
               </button>
 
-              <button type="button" onclick="window.filterByQuickCategory('Cerrajería')" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-xl bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 text-xs font-bold border border-zinc-200 dark:border-zinc-800 hover:border-black dark:hover:border-white hover:text-black dark:hover:text-white shadow-2xs hover:shadow-soft transition cursor-pointer">
+              <button type="button" onclick="window.filterByQuickCategory('Cerrajería')" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-xl bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 text-xs font-bold border border-zinc-200 dark:border-zinc-800 hover:border-black dark:hover:border-white hover:text-black dark:hover:text-white shadow-sm hover:shadow-soft transition cursor-pointer">
                 <span>🔑</span> Cerrajero
               </button>
 
-              <button type="button" onclick="window.filterByQuickCategory('Albañilería')" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-xl bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 text-xs font-bold border border-zinc-200 dark:border-zinc-800 hover:border-black dark:hover:border-white hover:text-black dark:hover:text-white shadow-2xs hover:shadow-soft transition cursor-pointer">
+              <button type="button" onclick="window.filterByQuickCategory('Albañilería')" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-xl bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 text-xs font-bold border border-zinc-200 dark:border-zinc-800 hover:border-black dark:hover:border-white hover:text-black dark:hover:text-white shadow-sm hover:shadow-soft transition cursor-pointer">
                 <span>🧱</span> Albañil
               </button>
 
-              <button type="button" onclick="window.filterByQuickCategory('Mecánica ligera')" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-xl bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 text-xs font-bold border border-zinc-200 dark:border-zinc-800 hover:border-black dark:hover:border-white hover:text-black dark:hover:text-white shadow-2xs hover:shadow-soft transition cursor-pointer">
+              <button type="button" onclick="window.filterByQuickCategory('Mecánica ligera')" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-xl bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 text-xs font-bold border border-zinc-200 dark:border-zinc-800 hover:border-black dark:hover:border-white hover:text-black dark:hover:text-white shadow-sm hover:shadow-soft transition cursor-pointer">
                 <span>🚗</span> Mecánico
               </button>
 
               <!-- Botón Urgencias 24h Blanco y Negro -->
-              <button type="button" onclick="window.toggleAuxilioNocturno()" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-950 text-xs font-extrabold border border-black dark:border-white shadow-2xs hover:opacity-90 transition cursor-pointer">
+              <button type="button" onclick="window.toggleAuxilioNocturno()" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-950 text-xs font-extrabold border border-black dark:border-white shadow-sm hover:opacity-90 transition cursor-pointer">
                 <span>🚨</span> Urgencias 24h
               </button>
 
@@ -892,7 +904,7 @@
     <!-- ======================================================================= -->
     <!-- BARRA DE CONTROL DE EXPLORACIÓN: FILTROS AVANZADOS Y VISTAS             -->
     <!-- ======================================================================= -->
-    <section id="directorio" class="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 p-4 sm:p-5 shadow-soft space-y-4">
+    <section id="directorio" class="scroll-mt-28 lg:scroll-mt-20 bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 p-4 sm:p-5 shadow-soft space-y-4">
       
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         
@@ -1050,7 +1062,6 @@
                 <option value="Tabachines">Tabachines</option>
                 <option value="Tepeca">Tepeca</option>
                 <option value="Texas">Texas</option>
-                <option value="Toledo Corro">Antonio Toledo Corro</option>
                 <option value="Urbi Paseo de los Cedros">Urbi Paseo de los Cedros</option>
                 <option value="Urbi Villa del Bosque">Urbi Villa del Bosque</option>
                 <option value="Urbi Villa del Rey">Urbi Villa del Rey</option>
@@ -1103,11 +1114,11 @@
             id="btn-filter-favorites"
             type="button" 
             onclick="window.toggleFavoritesFilter()" 
-            class="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 text-xs font-bold border border-zinc-300 dark:border-zinc-700 shadow-2xs hover:bg-zinc-200 dark:hover:bg-zinc-700 transition cursor-pointer"
+            class="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 text-xs font-bold border border-zinc-300 dark:border-zinc-700 shadow-sm hover:bg-zinc-200 dark:hover:bg-zinc-700 transition cursor-pointer"
           >
             <span>⭐</span>
             <span>Guardados</span>
-            <span id="favorites-count-badge" class="px-1.5 py-0.2 rounded-full bg-zinc-200 dark:bg-zinc-700 text-[10px] font-mono font-bold">0</span>
+            <span id="favorites-count-badge" class="px-1.5 py-0.5 rounded-full bg-zinc-200 dark:bg-zinc-700 text-[10px] font-mono font-bold">0</span>
           </button>
 
           <!-- Checkbox Emergencias 24h -->
@@ -1122,10 +1133,10 @@
 
       <!-- Barra de Estado y Resultados -->
       <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-zinc-100 dark:border-zinc-800 text-xs">
-        <div id="results-count" class="font-mono text-xs font-bold text-zinc-700 dark:text-zinc-300">
+        <div id="results-count" aria-live="polite" class="font-mono text-xs font-bold text-zinc-700 dark:text-zinc-300">
           Cargando directorio comunitario...
         </div>
-        <button id="btn-reset-filters" class="hidden text-black dark:text-white font-bold hover:underline cursor-pointer">
+        <button id="btn-reset-filters" type="button" class="hidden text-black dark:text-white font-bold hover:underline cursor-pointer">
           Restablecer todos los filtros
         </button>
       </div>
@@ -1141,7 +1152,7 @@
     <!-- ======================================================================= -->
     <!-- MAPA COMUNITARIO CENTRAL DE OFICIOS EN AHOME (LEAFLET)                  -->
     <!-- ======================================================================= -->
-    <section id="seccion-mapa-central" class="bg-white dark:bg-zinc-900 rounded-3xl p-5 sm:p-6 border border-zinc-200 dark:border-zinc-800 shadow-soft space-y-4">
+    <section id="seccion-mapa-central" class="scroll-mt-28 lg:scroll-mt-20 bg-white dark:bg-zinc-900 rounded-3xl p-5 sm:p-6 border border-zinc-200 dark:border-zinc-800 shadow-soft space-y-4">
       
       <!-- Encabezado del Mapa -->
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-zinc-100 dark:border-zinc-800">
@@ -1162,13 +1173,13 @@
 
         <div class="flex items-center gap-2">
           <!-- Botón Re-centrar -->
-          <button id="btn-recenter-map" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-zinc-700 dark:text-zinc-200 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 rounded-xl border border-zinc-200 dark:border-zinc-700 transition cursor-pointer shadow-2xs" title="Re-centrar mapa en Ahome">
+          <button id="btn-recenter-map" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-zinc-700 dark:text-zinc-200 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 rounded-xl border border-zinc-200 dark:border-zinc-700 transition cursor-pointer shadow-sm" title="Re-centrar mapa en Ahome">
             <svg class="w-4 h-4 text-black dark:text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
             <span>Centrar Ahome</span>
           </button>
           
           <!-- Botón Minimizar/Expandir Mapa -->
-          <button id="btn-toggle-map" class="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold text-zinc-700 dark:text-zinc-200 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 rounded-xl border border-zinc-200 dark:border-zinc-700 transition cursor-pointer shadow-2xs">
+          <button id="btn-toggle-map" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold text-zinc-700 dark:text-zinc-200 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 rounded-xl border border-zinc-200 dark:border-zinc-700 transition cursor-pointer shadow-sm">
             <span id="toggle-map-text">Ocultar</span>
           </button>
         </div>
@@ -1177,7 +1188,7 @@
       <!-- Contenedor del Mapa Leaflet -->
       <div id="map-wrapper" class="relative">
         <div id="map" class="w-full h-[300px] sm:h-[380px] lg:h-[440px] rounded-2xl border border-zinc-200 dark:border-zinc-800 z-10 shadow-inner"></div>
-        <div id="map-empty-overlay" class="hidden absolute inset-0 bg-black/75 backdrop-blur-xs rounded-2xl flex items-center justify-center z-20 text-white text-xs font-semibold p-4 text-center">
+        <div id="map-empty-overlay" class="hidden absolute inset-0 bg-black/75 backdrop-blur-sm rounded-2xl flex items-center justify-center z-20 text-white text-xs font-semibold p-4 text-center">
           No hay trabajadores que coincidan con los filtros seleccionados en el mapa.
         </div>
       </div>
@@ -1196,7 +1207,7 @@
 
       <!-- Estado Vacío (Zero Results) -->
       <div id="empty-state" class="hidden bg-white dark:bg-zinc-900 border border-dashed border-zinc-300 dark:border-zinc-700 rounded-3xl p-8 text-center max-w-lg mx-auto my-8 space-y-4 shadow-soft">
-        <div class="w-16 h-16 bg-zinc-100 dark:bg-zinc-800 text-black dark:text-white rounded-2xl mx-auto flex items-center justify-center shadow-xs">
+        <div class="w-16 h-16 bg-zinc-100 dark:bg-zinc-800 text-black dark:text-white rounded-2xl mx-auto flex items-center justify-center shadow-sm">
           <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
         </div>
         <div>
@@ -1206,10 +1217,10 @@
           </p>
         </div>
         <div class="flex flex-wrap justify-center gap-2.5 pt-2">
-          <button id="btn-empty-reset" class="px-4 py-2.5 text-xs font-bold bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 rounded-xl transition cursor-pointer border border-zinc-200 dark:border-zinc-700">
+          <button id="btn-empty-reset" type="button" class="px-4 py-2.5 text-xs font-bold bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 rounded-xl transition cursor-pointer border border-zinc-200 dark:border-zinc-700">
             Limpiar filtros
           </button>
-          <button id="btn-empty-register" class="px-5 py-2.5 text-xs font-extrabold btn-gradient-primary text-white dark:text-black rounded-xl shadow-btn transition cursor-pointer">
+          <button id="btn-empty-register" type="button" class="px-5 py-2.5 text-xs font-extrabold btn-gradient-primary text-white dark:text-black rounded-xl shadow-btn transition cursor-pointer">
             Registrar este oficio gratis
           </button>
         </div>
@@ -1221,7 +1232,7 @@
 
   <!-- Banner Flotante Fijo en Móviles para Registrar Oficio -->
   <div class="md:hidden fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-4 z-30">
-    <button id="btn-float-add" class="flex items-center gap-2 px-5 py-3.5 btn-gradient-primary font-extrabold text-sm rounded-full shadow-hover transition transform active:scale-95 cursor-pointer">
+    <button id="btn-float-add" type="button" class="flex items-center gap-2 px-5 py-3.5 btn-gradient-primary font-extrabold text-sm rounded-full shadow-hover transition transform active:scale-95 cursor-pointer">
       <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
       <span>Suma tu oficio</span>
     </button>
@@ -1229,7 +1240,7 @@
 
 
   <!-- Pie de Página Cívico Blanco y Negro -->
-  <footer class="bg-white dark:bg-[#09090B] border-t border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 text-xs py-10 mt-16 transition-colors duration-200 relative z-10">
+  <footer class="bg-white dark:bg-[#09090B] border-t border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 text-xs pt-10 pb-24 md:py-10 mt-16 transition-colors duration-200 relative z-10">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 space-y-10">
       
       <!-- Canal Directo de WhatsApp: Bajas, Modificaciones y Soporte -->
@@ -1237,7 +1248,7 @@
         
         <div class="flex flex-col md:flex-row items-center justify-between gap-6 relative z-10">
           <div class="space-y-2.5 text-center md:text-left">
-            <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-zinc-900 text-zinc-200 font-mono font-bold text-xs border border-zinc-800 shadow-xs">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-zinc-900 text-zinc-200 font-mono font-bold text-xs border border-zinc-800 shadow-sm">
               <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
               <span>Canal Directo de WhatsApp • Atención y Soporte Ciudadano</span>
             </div>
@@ -1264,7 +1275,7 @@
       </div>
 
       <!-- Deslinde Cívico Destacado -->
-      <div class="p-4 bg-zinc-100 dark:bg-zinc-800/80 rounded-2xl border border-zinc-200 dark:border-zinc-700/80 text-xs text-zinc-600 dark:text-zinc-300 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-2xs">
+      <div class="p-4 bg-zinc-100 dark:bg-zinc-800/80 rounded-2xl border border-zinc-200 dark:border-zinc-700/80 text-xs text-zinc-600 dark:text-zinc-300 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-sm">
         <div class="flex items-center gap-2.5">
           <span class="text-xl">🏛️</span>
           <span class="font-medium"><strong class="font-bold text-zinc-900 dark:text-white">Iniciativa Ciudadana Independiente:</strong> Plataforma comunitaria y de software libre sin fines de lucro. No pertenece ni representa a ninguna dependencia gubernamental.</span>
@@ -1326,7 +1337,7 @@
     </div>
 
     <!-- Pestaña Inferior para Descargar / Instalar Aplicación (PWA) -->
-    <div id="pwa-install-tab" class="max-w-7xl mx-auto px-4 sm:px-6 mt-8 -mb-10 flex justify-center">
+    <div id="pwa-install-tab" class="max-w-7xl mx-auto px-4 sm:px-6 mt-8 md:-mb-10 flex justify-center">
       <button
         id="btn-install-pwa"
         type="button"
@@ -1348,15 +1359,15 @@
   <!-- ========================================================================= -->
   <!-- MODAL: VISOR DE FOTOS EN PANTALLA COMPLETA (LIGHTBOX)                     -->
   <!-- ========================================================================= -->
-  <div id="modal-lightbox" style="z-index: 9999;" class="hidden fixed inset-0 z-[9999] bg-black/95 backdrop-blur-md flex flex-col items-center justify-between p-2 sm:p-4 select-none">
+  <div id="modal-lightbox" role="dialog" aria-modal="true" aria-label="Visor de fotos en pantalla completa" style="z-index: 9999;" class="hidden fixed inset-0 z-[9999] bg-black/95 backdrop-blur-md flex flex-col items-center justify-between p-2 sm:p-4 select-none">
     
     <!-- Barra Superior -->
     <div class="w-full max-w-4xl flex items-center justify-between text-white p-2 sm:p-3 z-30">
       <div class="flex items-center gap-2">
         <span id="lightbox-counter" class="text-xs font-mono font-bold bg-white/15 px-2.5 py-1 rounded-full">1 / 1</span>
-        <span id="lightbox-title" class="text-xs sm:text-sm font-semibold text-slate-200 truncate max-w-[200px] sm:max-w-md"></span>
+        <span id="lightbox-title" class="text-xs sm:text-sm font-semibold text-zinc-200 truncate max-w-[200px] sm:max-w-md"></span>
       </div>
-      <button id="btn-close-lightbox" class="bg-white/10 hover:bg-white/25 text-white p-2 rounded-full transition cursor-pointer" title="Cerrar visor de fotos">
+      <button id="btn-close-lightbox" type="button" aria-label="Cerrar visor de fotos" class="bg-white/10 hover:bg-white/25 text-white p-2 rounded-full transition cursor-pointer" title="Cerrar visor de fotos">
         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
       </button>
     </div>
@@ -1364,15 +1375,15 @@
     <!-- Contenedor de la Imagen con Flechas de Navegación -->
     <div class="relative w-full max-w-4xl flex-1 flex items-center justify-center p-2">
       <!-- Flecha Anterior -->
-      <button id="btn-prev-lightbox" class="absolute left-2 sm:left-4 z-30 bg-black/60 hover:bg-black/90 text-white p-3 rounded-full transition cursor-pointer flex items-center justify-center shadow-lg" title="Foto anterior">
+      <button id="btn-prev-lightbox" type="button" aria-label="Foto anterior" class="absolute left-2 sm:left-4 z-30 bg-black/60 hover:bg-black/90 text-white p-3 rounded-full transition cursor-pointer flex items-center justify-center shadow-lg" title="Foto anterior">
         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg>
       </button>
 
       <!-- Imagen activa -->
-      <img id="lightbox-img" src="" alt="Foto ampliada" class="max-h-[75vh] sm:max-h-[80vh] max-w-full object-contain rounded-xl shadow-2xl transition duration-200">
+      <img id="lightbox-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Foto ampliada" class="max-h-[75vh] sm:max-h-[80vh] max-w-full object-contain rounded-xl shadow-2xl transition duration-200">
 
       <!-- Flecha Siguiente -->
-      <button id="btn-next-lightbox" class="absolute right-2 sm:right-4 z-30 bg-black/60 hover:bg-black/90 text-white p-3 rounded-full transition cursor-pointer flex items-center justify-center shadow-lg" title="Siguiente foto">
+      <button id="btn-next-lightbox" type="button" aria-label="Siguiente foto" class="absolute right-2 sm:right-4 z-30 bg-black/60 hover:bg-black/90 text-white p-3 rounded-full transition cursor-pointer flex items-center justify-center shadow-lg" title="Siguiente foto">
         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
       </button>
     </div>
@@ -1387,10 +1398,10 @@
   <!-- MODAL: FICHA COMPLETA DEL OFICIO (POP-UP CON FOTO, DETALLES Y CONTACTO)    -->
   <!-- ========================================================================= -->
   <div id="modal-ficha" role="dialog" aria-modal="true" aria-label="Ficha de detalles del oficio" class="hidden fixed inset-0 z-50 overflow-y-auto bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white dark:bg-zinc-900 rounded-t-3xl sm:rounded-2xl max-w-lg w-full shadow-2xl border border-zinc-200 dark:border-zinc-800 relative overflow-hidden animate-in fade-in zoom-in-95 duration-150 modal-panel-responsive flex flex-col">
+    <div class="bg-white dark:bg-zinc-900 rounded-t-3xl sm:rounded-2xl max-w-lg w-full shadow-2xl border border-zinc-200 dark:border-zinc-800 relative overflow-hidden modal-enter modal-panel-responsive flex flex-col">
       
       <!-- Botón de Cerrar Flotante -->
-      <button id="btn-close-ficha" class="absolute top-3.5 right-3.5 z-20 bg-zinc-900/80 hover:bg-black text-white p-2.5 sm:p-2 rounded-full backdrop-blur-md transition shadow-md cursor-pointer" title="Cerrar ficha">
+      <button id="btn-close-ficha" type="button" aria-label="Cerrar ficha" class="absolute top-3.5 right-3.5 z-20 bg-zinc-900/80 hover:bg-black text-white p-2.5 sm:p-2 rounded-full backdrop-blur-md transition shadow-md cursor-pointer" title="Cerrar ficha">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
       </button>
 
@@ -1406,15 +1417,15 @@
   <!-- MODAL: GENERADOR DE MENSAJE CLARO PARA COTIZACIÓN (WHATSAPP INTELIGENTE)   -->
   <!-- ========================================================================= -->
   <div id="modal-quote" style="z-index: 70;" role="dialog" aria-modal="true" aria-label="Cotizar por WhatsApp" class="hidden fixed inset-0 z-[70] overflow-y-auto bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white dark:bg-zinc-900 rounded-t-3xl sm:rounded-2xl max-w-lg w-full shadow-2xl border border-zinc-200 dark:border-zinc-800 relative overflow-hidden animate-in fade-in zoom-in-95 duration-150 modal-panel-responsive flex flex-col">
+    <div class="bg-white dark:bg-zinc-900 rounded-t-3xl sm:rounded-2xl max-w-lg w-full shadow-2xl border border-zinc-200 dark:border-zinc-800 relative overflow-hidden modal-enter modal-panel-responsive flex flex-col">
       
       <!-- Encabezado con datos del prestador -->
       <div class="bg-zinc-900 text-white p-5 relative shrink-0 border-b border-zinc-800">
-        <button id="btn-close-quote" type="button" class="absolute top-4 right-4 bg-white/10 hover:bg-white/20 text-white p-2 rounded-full transition cursor-pointer" title="Cerrar generador de mensaje">
+        <button id="btn-close-quote" type="button" aria-label="Cerrar generador de mensaje" class="absolute top-4 right-4 bg-white/10 hover:bg-white/20 text-white p-2 rounded-full transition cursor-pointer" title="Cerrar generador de mensaje">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
         <div class="flex items-center gap-2 mb-1">
-          <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-zinc-800 text-zinc-200 border border-zinc-700 shadow-xs">
+          <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-zinc-800 text-zinc-200 border border-zinc-700 shadow-sm">
             <span>💬</span> Mensaje Claro para Cotización
           </span>
           <span id="quote-worker-badge" class="text-[11px] font-semibold text-zinc-400"></span>
@@ -1513,7 +1524,7 @@
             </span>
             <span class="text-[10px] text-emerald-700 dark:text-emerald-300 font-mono font-bold bg-emerald-50 dark:bg-emerald-950/80 px-1.5 py-0.5 rounded border border-emerald-200 dark:border-emerald-800">WhatsApp</span>
           </div>
-          <div class="bg-white dark:bg-zinc-900 p-3 rounded-lg border border-zinc-200 dark:border-zinc-700 text-xs text-zinc-800 dark:text-zinc-200 leading-relaxed font-sans shadow-2xs relative">
+          <div class="bg-white dark:bg-zinc-900 p-3 rounded-lg border border-zinc-200 dark:border-zinc-700 text-xs text-zinc-800 dark:text-zinc-200 leading-relaxed font-sans shadow-sm relative">
             <p id="quote-preview-text" class="text-zinc-800 dark:text-zinc-200 select-all"></p>
           </div>
         </div>
@@ -1564,10 +1575,10 @@
   <!-- MODAL: AUTO-REGISTRO "SUMA TU OFICIO" (CON SUBIDA DE FOTO)               -->
   <!-- ========================================================================= -->
   <div id="modal-register" role="dialog" aria-modal="true" aria-label="Suma tu oficio gratis" class="hidden fixed inset-0 z-50 overflow-y-auto bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white dark:bg-zinc-900 rounded-t-3xl sm:rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 relative animate-in fade-in zoom-in-95 duration-150 modal-panel-responsive overflow-y-auto safe-bottom">
+    <div class="bg-white dark:bg-zinc-900 rounded-t-3xl sm:rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 relative modal-enter modal-panel-responsive overflow-y-auto safe-bottom">
       
       <!-- Botón de Cerrar -->
-      <button id="btn-close-modal" class="absolute top-4 right-4 text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 p-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 transition cursor-pointer" title="Cerrar modal">
+      <button id="btn-close-modal" type="button" aria-label="Cerrar formulario de registro" class="absolute top-4 right-4 text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 p-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 transition cursor-pointer" title="Cerrar modal">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
       </button>
 
@@ -1613,7 +1624,7 @@
             href="https://wa.me/526683956301?text=Hola,%20quiero%20registrar%20mi%20oficio%20en%20Oficios%20Ahome:%0A-%20Nombre%20o%20Taller:%20%0A-%20Oficio%20Principal:%20%0A-%20Sindicatura%20o%20Colonia:%20%0A-%20Teléfono%20de%20contacto:%20%0A-%20¿Atiendes%20urgencias%2024h?%20(Sí/No):%20%0A-%20Descripción%20breve:"
             target="_blank" 
             rel="noopener noreferrer"
-            class="shrink-0 px-3.5 py-2 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold rounded-xl transition text-center shadow-xs"
+            class="shrink-0 px-3.5 py-2 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold rounded-xl transition text-center shadow-sm"
           >
             Registrar por WhatsApp
           </a>
@@ -1798,7 +1809,6 @@
               <option value="Tabachines">Tabachines</option>
               <option value="Tepeca">Tepeca</option>
               <option value="Texas">Texas</option>
-              <option value="Toledo Corro">Antonio Toledo Corro</option>
               <option value="Urbi Paseo de los Cedros">Urbi Paseo de los Cedros</option>
               <option value="Urbi Villa del Bosque">Urbi Villa del Bosque</option>
               <option value="Urbi Villa del Rey">Urbi Villa del Rey</option>
@@ -1848,7 +1858,7 @@
               <button 
                 type="button" 
                 id="btn-reg-use-gps" 
-                class="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-mono font-bold text-zinc-800 dark:text-zinc-200 bg-white dark:bg-zinc-700 hover:bg-zinc-200 dark:hover:bg-zinc-600 border border-zinc-300 dark:border-zinc-600 rounded-lg transition shadow-2xs cursor-pointer active:scale-95"
+                class="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-mono font-bold text-zinc-800 dark:text-zinc-200 bg-white dark:bg-zinc-700 hover:bg-zinc-200 dark:hover:bg-zinc-600 border border-zinc-300 dark:border-zinc-600 rounded-lg transition shadow-sm cursor-pointer active:scale-95"
                 title="Detectar ubicación exacta con el GPS de tu celular o computadora"
               >
                 <span>🎯</span> Usar mi GPS
@@ -1882,7 +1892,7 @@
             <label class="block text-xs font-bold text-zinc-800 dark:text-zinc-200">
               Fotos de tus trabajos o taller <span class="text-xs font-normal text-zinc-400">(Opcional)</span>
             </label>
-            <span class="text-[11px] font-mono font-bold text-zinc-800 dark:text-zinc-200 bg-zinc-100 dark:bg-zinc-800 px-2.5 py-0.5 rounded-full border border-zinc-300 dark:border-zinc-700 flex items-center gap-1 shadow-2xs">
+            <span class="text-[11px] font-mono font-bold text-zinc-800 dark:text-zinc-200 bg-zinc-100 dark:bg-zinc-800 px-2.5 py-0.5 rounded-full border border-zinc-300 dark:border-zinc-700 flex items-center gap-1 shadow-sm">
               <span>📸</span> Hasta 5 fotos
             </span>
           </div>
@@ -1890,7 +1900,7 @@
           <div class="space-y-2">
             <!-- Zona de subida de archivo -->
             <div class="flex items-center gap-2">
-              <label for="reg-foto-file" id="label-reg-foto-file" class="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2.5 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs font-bold rounded-xl border border-zinc-300 dark:border-zinc-700 transition shadow-2xs">
+              <label for="reg-foto-file" id="label-reg-foto-file" class="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2.5 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs font-bold rounded-xl border border-zinc-300 dark:border-zinc-700 transition shadow-sm">
                 <svg class="w-4 h-4 text-zinc-700 dark:text-zinc-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
                 <span id="label-foto-btn-text">Seleccionar fotos (hasta 5)</span>
               </label>
@@ -2025,7 +2035,7 @@
               <span>⚠️</span> ¿Saldrás de la ciudad, te saturaste de trabajo o no puedes atender?
             </p>
             <p>
-              Es tu responsabilidad solicitar la <strong>baja temporal o permanente</strong> de tu ficha mandando mensaje de WhatsApp al <a href="https://wa.me/526683956301?text=Hola,%20solicito%20la%20baja%20de%20mi%20oficio%20en%20Oficios%20Ahome" target="_blank" class="font-bold text-zinc-950 dark:text-white underline font-mono">668 395 6301</a>.
+              Es tu responsabilidad solicitar la <strong>baja temporal o permanente</strong> de tu ficha mandando mensaje de WhatsApp al <a href="https://wa.me/526683956301?text=Hola,%20solicito%20la%20baja%20de%20mi%20oficio%20en%20Oficios%20Ahome" target="_blank" rel="noopener noreferrer" class="font-bold text-zinc-950 dark:text-white underline font-mono">668 395 6301</a>.
             </p>
             <p class="text-zinc-500 dark:text-zinc-400 italic text-[11px]">
               Así evitas que los vecinos busquen tu servicio sin respuesta, protegiendo tu buena reputación profesional y la confianza comunitaria.
@@ -2081,7 +2091,7 @@
   <!-- ========================================================================= -->
   <div id="modal-settings" role="dialog" aria-modal="true" aria-label="Configuración de conexión cívica" class="hidden fixed inset-0 z-50 overflow-y-auto bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white dark:bg-zinc-900 rounded-3xl sm:rounded-2xl max-w-md w-full p-6 shadow-2xl border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 relative">
-      <button id="btn-close-settings" class="absolute top-4 right-4 text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 p-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 transition cursor-pointer">
+      <button id="btn-close-settings" type="button" aria-label="Cerrar configuración" class="absolute top-4 right-4 text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 p-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 transition cursor-pointer">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
       </button>
 
@@ -2128,16 +2138,16 @@
   <!-- ========================================================================= -->
   <!-- MODAL: GENERADOR DE CARTEL COMUNITARIO CON QR IMPRIMIBLE (OPCIÓN 5)       -->
   <!-- ========================================================================= -->
-  <div id="modal-poster" style="z-index: 75;" role="dialog" aria-modal="true" aria-label="Cartel para taller o fachada" class="hidden fixed inset-0 z-[75] overflow-y-auto bg-slate-950/80 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-2xl max-w-xl w-full shadow-2xl border border-slate-200 dark:border-slate-800 relative overflow-hidden animate-in fade-in zoom-in-95 duration-150 modal-panel-responsive flex flex-col">
+  <div id="modal-poster" style="z-index: 75;" role="dialog" aria-modal="true" aria-label="Cartel para taller o fachada" class="hidden fixed inset-0 z-[75] overflow-y-auto bg-zinc-950/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white dark:bg-zinc-900 rounded-t-3xl sm:rounded-2xl max-w-xl w-full shadow-2xl border border-zinc-200 dark:border-zinc-800 relative overflow-hidden modal-enter modal-panel-responsive flex flex-col">
       
       <!-- Barra Superior de Control (No imprimible) -->
-      <div class="no-print bg-slate-900 text-white p-4 flex items-center justify-between gap-3 border-b border-slate-800 shrink-0">
+      <div class="no-print bg-zinc-900 text-white p-4 flex items-center justify-between gap-3 border-b border-zinc-800 shrink-0">
         <div class="flex items-center gap-2">
           <span class="text-xl">🖨️</span>
           <div>
             <h3 class="text-sm sm:text-base font-bold text-white">Cartel para Taller / Fachada</h3>
-            <p class="text-[11px] text-slate-400">Listo para imprimir en hoja carta y pegar en tu taller, portón o abarrotes</p>
+            <p class="text-[11px] text-zinc-400">Listo para imprimir en hoja carta y pegar en tu taller, portón o abarrotes</p>
           </div>
         </div>
         <div class="flex items-center gap-2">
@@ -2145,7 +2155,7 @@
             type="button" 
             id="btn-print-poster" 
             onclick="window.printPoster()" 
-            class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-xs font-bold shadow-xs transition btn-glow cursor-pointer border border-slate-700"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-zinc-800 hover:bg-zinc-700 text-white rounded-xl text-xs font-bold shadow-sm transition shadow-btn cursor-pointer border border-zinc-700"
             title="Imprimir cartel o guardar en PDF"
           >
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
@@ -2155,7 +2165,7 @@
             type="button" 
             id="btn-close-poster" 
             onclick="window.closePosterModal()" 
-            class="text-slate-400 hover:text-white p-2 rounded-xl transition cursor-pointer" 
+            class="text-zinc-400 hover:text-white p-2 rounded-xl transition cursor-pointer" 
             title="Cerrar ventana"
           >
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -2164,73 +2174,73 @@
       </div>
 
       <!-- Área Desplazable con el Cartel (Vista Previa en Pantalla) -->
-      <div class="overflow-y-auto p-4 sm:p-6 bg-slate-100 dark:bg-slate-950 flex justify-center">
+      <div class="overflow-y-auto p-4 sm:p-6 bg-zinc-100 dark:bg-zinc-950 flex justify-center">
         
         <!-- =================== HOJA DEL CARTEL (IMPRIMIBLE) =================== -->
-        <div id="poster-printable-area" class="bg-white text-slate-900 w-full max-w-md p-6 sm:p-8 rounded-2xl border-4 border-slate-900 shadow-xl flex flex-col items-center text-center space-y-4 font-sans relative">
+        <div id="poster-printable-area" class="bg-white text-zinc-900 w-full max-w-md p-6 sm:p-8 rounded-2xl border-4 border-zinc-900 shadow-xl flex flex-col items-center text-center space-y-4 font-sans relative">
           
           <!-- Encabezado Cívico -->
-          <div class="w-full pb-3 border-b-2 border-slate-900 flex items-center justify-between">
+          <div class="w-full pb-3 border-b-2 border-zinc-900 flex items-center justify-between">
             <div class="flex items-center gap-2 text-left">
               <span class="text-2xl">🛠️</span>
               <div>
-                <div class="text-[10px] font-black font-mono uppercase tracking-widest text-slate-600">DIRECTORIO CÍVICO VECINAL</div>
-                <div class="text-xs font-black tracking-tight text-slate-950">OFICIOS AHOME</div>
+                <div class="text-[10px] font-black font-mono uppercase tracking-widest text-zinc-600">DIRECTORIO CÍVICO VECINAL</div>
+                <div class="text-xs font-black tracking-tight text-zinc-950">OFICIOS AHOME</div>
               </div>
             </div>
-            <div class="text-right text-[9px] font-bold font-mono text-slate-500 uppercase leading-tight">
+            <div class="text-right text-[9px] font-bold font-mono text-zinc-500 uppercase leading-tight">
               Ahome, Sin.<br>Los Mochis
             </div>
           </div>
 
           <!-- Oficio / Especialidad Destacada en Enorme -->
           <div class="pt-1">
-            <span id="poster-oficio-badge" class="inline-block px-3 py-1 bg-slate-950 text-white rounded-lg text-xs font-extrabold font-mono uppercase tracking-wider mb-2">
+            <span id="poster-oficio-badge" class="inline-block px-3 py-1 bg-zinc-950 text-white rounded-lg text-xs font-extrabold font-mono uppercase tracking-wider mb-2">
               OFICIO
             </span>
-            <h2 id="poster-worker-name" class="text-2xl sm:text-3xl font-black text-slate-950 tracking-tight leading-none uppercase">
+            <h2 id="poster-worker-name" class="text-2xl sm:text-3xl font-black text-zinc-950 tracking-tight leading-none uppercase">
               NOMBRE DEL TRABAJADOR
             </h2>
           </div>
 
           <!-- Zona y Cobertura -->
-          <div class="flex items-center gap-1.5 text-xs font-bold text-slate-700 bg-slate-100 px-3 py-1 rounded-full border border-slate-300">
+          <div class="flex items-center gap-1.5 text-xs font-bold text-zinc-700 bg-zinc-100 px-3 py-1 rounded-full border border-zinc-300">
             <span>📍</span> <span id="poster-zona">Álamos Country • Los Mochis</span>
           </div>
 
           <!-- Teléfono Gigante para Llamar o WhatsApp -->
-          <div class="w-full py-3.5 px-4 bg-slate-50 rounded-xl border-2 border-slate-900 space-y-1">
-            <div class="text-[10px] font-black uppercase font-mono tracking-wider text-slate-700 flex items-center justify-center gap-1">
+          <div class="w-full py-3.5 px-4 bg-zinc-50 rounded-xl border-2 border-zinc-900 space-y-1">
+            <div class="text-[10px] font-black uppercase font-mono tracking-wider text-zinc-700 flex items-center justify-center gap-1">
               <span>📞</span> CONTACTO DIRECTO / WHATSAPP
             </div>
-            <div id="poster-phone" class="text-2xl sm:text-3xl font-black font-mono tracking-tight text-slate-950">
+            <div id="poster-phone" class="text-2xl sm:text-3xl font-black font-mono tracking-tight text-zinc-950">
               668 000 0000
             </div>
-            <div id="poster-horario" class="text-[11px] font-semibold text-slate-600">
+            <div id="poster-horario" class="text-[11px] font-semibold text-zinc-600">
               Lunes a Sábado
             </div>
           </div>
 
           <!-- Descripción del Servicio -->
-          <p id="poster-descripcion" class="text-xs sm:text-sm text-slate-700 leading-relaxed font-medium">
+          <p id="poster-descripcion" class="text-xs sm:text-sm text-zinc-700 leading-relaxed font-medium">
             Descripción de los trabajos y servicios realizados.
           </p>
 
           <!-- Código QR Nítido Generado con qrcode.min.js -->
           <div class="pt-2 flex flex-col items-center space-y-2">
-            <div class="p-2.5 bg-white border-2 border-slate-900 rounded-xl shadow-xs">
+            <div class="p-2.5 bg-white border-2 border-zinc-900 rounded-xl shadow-sm">
               <div id="poster-qr-container" class="flex items-center justify-center min-w-[150px] min-h-[150px]"></div>
             </div>
-            <div class="text-[11px] font-extrabold text-slate-900 max-w-xs leading-snug">
+            <div class="text-[11px] font-extrabold text-zinc-900 max-w-xs leading-snug">
               📱 Escanea con tu celular para ver fotos de mis trabajos y ubicación en el mapa
             </div>
-            <div id="poster-url" class="text-[10px] font-mono text-slate-500">
+            <div id="poster-url" class="text-[10px] font-mono text-zinc-500">
               oficiosahome.online
             </div>
           </div>
 
           <!-- Pie del Cartel -->
-          <div class="w-full pt-3 border-t-2 border-slate-200 text-[10px] text-slate-500 font-semibold flex items-center justify-between">
+          <div class="w-full pt-3 border-t-2 border-zinc-200 text-[10px] text-zinc-500 font-semibold flex items-center justify-between">
             <span>Iniciativa Cívica 100% Gratuita</span>
             <span>Apoya el trabajo local de tu barrio</span>
           </div>
@@ -2246,52 +2256,52 @@
   <!-- ========================================================================= -->
   <!-- MODAL: AVISO DE PRIVACIDAD, TÉRMINOS CÍVICOS Y DESLINDE LEGAL             -->
   <!-- ========================================================================= -->
-  <div id="modal-privacy-terms" role="dialog" aria-modal="true" aria-label="Aviso de Privacidad y Términos Cívicos" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 dark:border-slate-800 relative overflow-hidden animate-in fade-in zoom-in-95 duration-150 max-h-[92vh] flex flex-col">
+  <div id="modal-privacy-terms" role="dialog" aria-modal="true" aria-label="Aviso de Privacidad y Términos Cívicos" class="hidden fixed inset-0 z-50 overflow-y-auto bg-zinc-950/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white dark:bg-zinc-900 rounded-2xl max-w-2xl w-full shadow-2xl border border-zinc-200 dark:border-zinc-800 relative overflow-hidden modal-enter max-h-[92vh] flex flex-col">
       
       <!-- Encabezado del Modal -->
-      <div class="bg-slate-900 text-white p-4 sm:p-5 flex items-center justify-between border-b border-slate-800 shrink-0">
+      <div class="bg-zinc-900 text-white p-4 sm:p-5 flex items-center justify-between border-b border-zinc-800 shrink-0">
         <div class="flex items-center gap-2.5">
           <span class="text-2xl">🏛️</span>
           <div>
             <h3 class="text-base sm:text-lg font-bold text-white leading-tight">Marco Cívico, Legal y de Privacidad</h3>
-            <p class="text-[11px] text-slate-400">Oficios Ahome • Iniciativa Ciudadana Comunitaria</p>
+            <p class="text-[11px] text-zinc-400">Oficios Ahome • Iniciativa Ciudadana Comunitaria</p>
           </div>
         </div>
-        <button id="btn-close-privacy-terms" type="button" class="text-slate-400 hover:text-white p-2 rounded-xl transition cursor-pointer" title="Cerrar modal">
+        <button id="btn-close-privacy-terms" type="button" aria-label="Cerrar marco legal" class="text-zinc-400 hover:text-white p-2 rounded-xl transition cursor-pointer" title="Cerrar modal">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
       </div>
 
       <!-- Barra de Navegación por Pestañas -->
-      <div class="flex items-center gap-1 p-2 bg-slate-100 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 overflow-x-auto no-scrollbar shrink-0 text-xs font-bold">
-        <button type="button" class="legal-tab-btn px-3 py-2 rounded-lg transition bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-2xs shrink-0 cursor-pointer" data-target="tab-civica">
+      <div class="flex items-center gap-1 p-2 bg-zinc-100 dark:bg-zinc-950 border-b border-zinc-200 dark:border-zinc-800 overflow-x-auto no-scrollbar shrink-0 text-xs font-bold">
+        <button type="button" class="legal-tab-btn px-3 py-2 rounded-lg transition bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-sm shrink-0 cursor-pointer" data-target="tab-civica">
           🏛️ Naturaleza Cívica
         </button>
-        <button type="button" class="legal-tab-btn px-3 py-2 rounded-lg transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white shrink-0 cursor-pointer" data-target="tab-deslinde">
+        <button type="button" class="legal-tab-btn px-3 py-2 rounded-lg transition text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white shrink-0 cursor-pointer" data-target="tab-deslinde">
           ⚖️ Deslinde y Términos
         </button>
-        <button type="button" class="legal-tab-btn px-3 py-2 rounded-lg transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white shrink-0 cursor-pointer" data-target="tab-privacidad">
+        <button type="button" class="legal-tab-btn px-3 py-2 rounded-lg transition text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white shrink-0 cursor-pointer" data-target="tab-privacidad">
           🔒 Aviso de Privacidad
         </button>
-        <button type="button" class="legal-tab-btn px-3 py-2 rounded-lg transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white shrink-0 cursor-pointer" data-target="tab-arco">
+        <button type="button" class="legal-tab-btn px-3 py-2 rounded-lg transition text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white shrink-0 cursor-pointer" data-target="tab-arco">
           🛡️ Bajas y Derechos ARCO
         </button>
-        <button type="button" class="legal-tab-btn px-3 py-2 rounded-lg transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white shrink-0 cursor-pointer" data-target="tab-licencia">
+        <button type="button" class="legal-tab-btn px-3 py-2 rounded-lg transition text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white shrink-0 cursor-pointer" data-target="tab-licencia">
           🗺️ Mapas y Licencia MIT
         </button>
       </div>
 
       <!-- Contenido Desplazable del Modal -->
-      <div class="p-4 sm:p-6 overflow-y-auto space-y-4 text-xs sm:text-[13px] text-slate-700 dark:text-slate-300 leading-relaxed">
+      <div class="p-4 sm:p-6 overflow-y-auto space-y-4 text-xs sm:text-[13px] text-zinc-700 dark:text-zinc-300 leading-relaxed">
         
         <!-- Pestaña 1: Naturaleza Cívica y No Afiliación -->
         <div id="tab-civica" class="legal-tab-content space-y-3">
-          <div class="p-3 bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-slate-800 dark:text-slate-200 font-medium">
+          <div class="p-3 bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl text-zinc-800 dark:text-zinc-200 font-medium">
             <strong>Declaración de Autonomía Cívica:</strong> Esta plataforma es un proyecto independiente desarrollado bajo principios de <em>Tecnología Cívica (Civic Tech)</em> por POLYLAB para el fortalecimiento económico de Los Mochis y sindicaturas de Ahome.
           </div>
 
-          <h4 class="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white">1. Independencia y No Afiliación Gubernamental</h4>
+          <h4 class="font-extrabold text-sm sm:text-base text-zinc-900 dark:text-white">1. Independencia y No Afiliación Gubernamental</h4>
           <p>
             <strong>Oficios Ahome</strong> NO es una dependencia, oficina, órgano desconcentrado ni entidad paraestatal del <strong>H. Ayuntamiento de Ahome</strong>, del Gobierno del Estado de Sinaloa ni del Gobierno Federal de México.
           </p>
@@ -2299,7 +2309,7 @@
             Tampoco mantiene afiliación con ningún partido político, candidato o asociación gremial. Es un servicio digital comunitario de libre acceso, abierto y gratuito.
           </p>
 
-          <h4 class="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white pt-2">2. Ausencia de Fines de Lucro y Cero Comisiones</h4>
+          <h4 class="font-extrabold text-sm sm:text-base text-zinc-900 dark:text-white pt-2">2. Ausencia de Fines de Lucro y Cero Comisiones</h4>
           <p>
             La plataforma no cobra cuotas de registro, mensualidades, suscripciones ni comisiones por contacto o contratación a los trabajadores ni a los vecinos.
           </p>
@@ -2311,12 +2321,12 @@
             <strong>Aclaración de Trato Directo (P2P):</strong> La plataforma opera como un tablón digital informativo. La relación contractual y comercial se establece exclusivamente entre particulares.
           </div>
 
-          <h4 class="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white">1. Deslinde de Relación Laboral o Patronal</h4>
+          <h4 class="font-extrabold text-sm sm:text-base text-zinc-900 dark:text-white">1. Deslinde de Relación Laboral o Patronal</h4>
           <p>
             No existe relación de subordinación, empleo, sociedad o comisión mercantil entre los desarrolladores/administradores de <strong>Oficios Ahome</strong> y los prestadores de oficio registrados. Cada prestador ofrece sus servicios de manera totalmente independiente y por cuenta propia.
           </p>
 
-          <h4 class="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white pt-2">2. Deslinde de Calidad, Presupuestos y Pagos</h4>
+          <h4 class="font-extrabold text-sm sm:text-base text-zinc-900 dark:text-white pt-2">2. Deslinde de Calidad, Presupuestos y Pagos</h4>
           <p>
             Los acuerdos de precios, cotizaciones, tiempos de ejecución, calidad de mano de obra, garantías, anticipos y pagos se realizan de forma directa y privada entre el cliente y el trabajador. 
           </p>
@@ -2324,12 +2334,12 @@
             <strong>Oficios Ahome</strong> no interviene en transacciones monetarias, no recibe pagos ni asume responsabilidad civil, penal, laboral o mercantil por incumplimientos, daños o perjuicios derivados de los servicios contratados.
           </p>
 
-          <h4 class="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white pt-2">3. Veracidad de la Información</h4>
+          <h4 class="font-extrabold text-sm sm:text-base text-zinc-900 dark:text-white pt-2">3. Veracidad de la Información</h4>
           <p>
             Cada trabajador o persona que registra un oficio manifiesta que los datos, números telefónicos, zonas de servicio y fotografías publicadas son legítimos y verídicos.
           </p>
 
-          <h4 class="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white pt-2">4. Convivencia Comunitaria y Derecho de Remoción</h4>
+          <h4 class="font-extrabold text-sm sm:text-base text-zinc-900 dark:text-white pt-2">4. Convivencia Comunitaria y Derecho de Remoción</h4>
           <p>
             <strong>Oficios Ahome se reserva el derecho de retirar de forma inmediata y sin previo aviso cualquier ficha o registro si se detectan reportes vecinales graves de fraude, actos ilícitos, comportamiento agresivo o información falsa, a fin de salvaguardar la confianza y seguridad de la comunidad.</strong>
           </p>
@@ -2341,16 +2351,16 @@
             <strong>Cumplimiento de la LFPDPPP:</strong> Conoce la identidad del responsable, qué datos recabamos, con qué finalidad y los canales oficiales.
           </div>
 
-          <h4 class="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white">1. Identidad y Domicilio del Responsable (Art. 16, Fracc. I)</h4>
+          <h4 class="font-extrabold text-sm sm:text-base text-zinc-900 dark:text-white">1. Identidad y Domicilio del Responsable (Art. 16, Fracc. I)</h4>
           <p>
             El responsable del tratamiento de datos es la iniciativa ciudadana comunitaria <strong>Oficios Ahome</strong> (desarrollada por <strong>Ramsses García / POLYLAB</strong>), con domicilio de contacto para oír y recibir notificaciones en la ciudad de <strong>Los Mochis, Municipio de Ahome, Sinaloa, México</strong>.
           </p>
           <ul class="list-disc pl-5 space-y-1">
-            <li><strong>Correo formal:</strong> <a href="mailto:polylablm@gmail.com" class="font-bold text-slate-900 dark:text-white underline">polylablm@gmail.com</a></li>
-            <li><strong>WhatsApp Cívico:</strong> <a href="https://wa.me/526683956301" target="_blank" class="font-bold text-slate-900 dark:text-white underline">+52 668 395 6301</a></li>
+            <li><strong>Correo formal:</strong> <a href="mailto:polylablm@gmail.com" class="font-bold text-zinc-900 dark:text-white underline">polylablm@gmail.com</a></li>
+            <li><strong>WhatsApp Cívico:</strong> <a href="https://wa.me/526683956301" target="_blank" rel="noopener noreferrer" class="font-bold text-zinc-900 dark:text-white underline">+52 668 395 6301</a></li>
           </ul>
 
-          <h4 class="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white pt-2">2. Datos Personales Recabados (Minimización)</h4>
+          <h4 class="font-extrabold text-sm sm:text-base text-zinc-900 dark:text-white pt-2">2. Datos Personales Recabados (Minimización)</h4>
           <p>En estricto apego al principio de minimización de datos, únicamente se recaban datos de contacto comercial público:</p>
           <ul class="list-disc pl-5 space-y-1">
             <li>Nombre personal o denominación comercial del taller.</li>
@@ -2360,17 +2370,17 @@
             <li>Fotografías de muestra de trabajos realizados (opcional).</li>
           </ul>
 
-          <h4 class="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white pt-2">3. Finalidad del Tratamiento</h4>
+          <h4 class="font-extrabold text-sm sm:text-base text-zinc-900 dark:text-white pt-2">3. Finalidad del Tratamiento</h4>
           <p>
             Los datos se utilizan exclusivamente para publicar la ficha del oficio en el directorio comunitario y en el mapa interactivo de Ahome, permitiendo que vecinos interesados se comuniquen directamente con el prestador.
           </p>
 
-          <h4 class="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white pt-2">4. No Comercialización ni Cesión a Terceros</h4>
+          <h4 class="font-extrabold text-sm sm:text-base text-zinc-900 dark:text-white pt-2">4. No Comercialización ni Cesión a Terceros</h4>
           <p>
             <strong>Los datos registrados JAMÁS serán vendidos, alquilados, comercializados ni transferidos</strong> a empresas publicitarias, entidades bancarias o despachos de cobranza.
           </p>
 
-          <h4 class="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white pt-2">5. Modificaciones al Aviso (Art. 16, Fracc. VI)</h4>
+          <h4 class="font-extrabold text-sm sm:text-base text-zinc-900 dark:text-white pt-2">5. Modificaciones al Aviso (Art. 16, Fracc. VI)</h4>
           <p>
             <strong>Cualquier modificación o actualización a este aviso se publicará directamente en esta misma sección dentro de la plataforma web, indicando la fecha de última actualización al calce.</strong>
           </p>
@@ -2382,7 +2392,7 @@
             <strong>Control Total sobre tus Datos:</strong> Puedes actualizar, modificar o borrar tu oficio en cualquier momento de forma inmediata.
           </div>
 
-          <h4 class="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white">Procedimiento de Ejercicio de Derechos ARCO (Arts. 28, 31 y 32)</h4>
+          <h4 class="font-extrabold text-sm sm:text-base text-zinc-900 dark:text-white">Procedimiento de Ejercicio de Derechos ARCO (Arts. 28, 31 y 32)</h4>
           <p>
             Conforme a la Ley Federal de Protección de Datos Personales en Posesión de los Particulares (LFPDPPP), tienes derecho a <strong>Acceder, Rectificar, Cancelar u Oponerte</strong> al tratamiento de tus datos.
           </p>
@@ -2390,23 +2400,23 @@
             <strong>Prevención de Suplantación:</strong> Para prevenir solicitudes no autorizadas de terceros, <strong>la solicitud de baja o modificación deberá enviarse preferentemente desde el mismo número telefónico registrado en la ficha</strong> o acreditando la titularidad de los datos.
           </p>
 
-          <div class="p-4 bg-slate-50 dark:bg-slate-800/80 rounded-xl border border-slate-200 dark:border-slate-700 space-y-2">
-            <div class="font-bold text-slate-900 dark:text-white flex items-center gap-2">
+          <div class="p-4 bg-zinc-50 dark:bg-zinc-800/80 rounded-xl border border-zinc-200 dark:border-zinc-700 space-y-2">
+            <div class="font-bold text-zinc-900 dark:text-white flex items-center gap-2">
               <span>📲</span> Solicitud Directa de Baja o Modificación:
             </div>
             <p>
               Indica el nombre de tu oficio y tu número registrado a cualquiera de nuestros canales oficiales:
             </p>
             <div class="flex flex-wrap items-center gap-2 pt-1">
-              <a href="https://wa.me/526683956301?text=Hola,%20solicito%20la%20baja%20o%20modificación%20de%20mi%20registro%20en%20Oficios%20Ahome" target="_blank" class="inline-flex items-center gap-2 px-3 py-2 bg-[#164e37] hover:bg-[#113d2b] text-white font-bold rounded-lg transition text-xs btn-glow">
+              <a href="https://wa.me/526683956301?text=Hola,%20solicito%20la%20baja%20o%20modificación%20de%20mi%20registro%20en%20Oficios%20Ahome" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-3 py-2 bg-zinc-950 hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200 text-white font-bold rounded-lg transition text-xs shadow-btn">
                 <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.007c.101.005.232-.039.36.269.13.313.447 1.091.487 1.172.04.081.066.176.012.284-.054.108-.081.176-.162.271-.081.095-.17.212-.243.285-.081.081-.166.17-.071.333.095.163.424.7.91 1.134.625.557 1.152.73 1.315.811.163.081.258.072.355-.039.096-.111.414-.482.525-.647.111-.165.222-.138.373-.082.151.055.955.45 1.12.533.165.082.275.123.316.192.041.07.041.407-.103.812z"/></svg>
                 <span>WhatsApp: 668 395 6301</span>
               </a>
-              <a href="mailto:polylablm@gmail.com?subject=Solicitud%20ARCO%20-%20Oficios%20Ahome" class="inline-flex items-center gap-2 px-3 py-2 bg-slate-800 hover:bg-slate-700 text-white font-bold rounded-lg transition text-xs">
+              <a href="mailto:polylablm@gmail.com?subject=Solicitud%20ARCO%20-%20Oficios%20Ahome" class="inline-flex items-center gap-2 px-3 py-2 bg-zinc-800 hover:bg-zinc-700 text-white font-bold rounded-lg transition text-xs">
                 <span>Correo: polylablm@gmail.com</span>
               </a>
             </div>
-            <p class="text-[11px] text-slate-500 pt-1">
+            <p class="text-[11px] text-zinc-500 pt-1">
               ⏱️ <strong>Plazos Legales y Compromiso Cívico:</strong> El tope legal de respuesta es de 20 días hábiles (Arts. 31 y 32 LFPDPPP), pero como compromiso cívico procuramos procesar las bajas en un plazo de 24 a 48 horas hábiles.
             </p>
           </div>
@@ -2414,20 +2424,20 @@
 
         <!-- Pestaña 5: Cartografía y Licencia de Software Libre -->
         <div id="tab-licencia" class="legal-tab-content hidden space-y-3">
-          <div class="p-3 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-800 dark:text-slate-200 font-medium">
+          <div class="p-3 bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl text-zinc-800 dark:text-zinc-200 font-medium">
             <strong>Código Abierto y Cartografía Libre:</strong> Transparencia cívica para el bien común del municipio.
           </div>
 
-          <h4 class="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white">1. Propiedad Intelectual de OpenStreetMap</h4>
+          <h4 class="font-extrabold text-sm sm:text-base text-zinc-900 dark:text-white">1. Propiedad Intelectual de OpenStreetMap</h4>
           <p>
-            Los mapas operan con datos abiertos de <strong>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" class="font-bold text-slate-900 dark:text-white underline">OpenStreetMap</a> contributors</strong> bajo la licencia <em>Open Data Commons Open Database License (ODbL)</em>.
+            Los mapas operan con datos abiertos de <strong>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" class="font-bold text-zinc-900 dark:text-white underline">OpenStreetMap</a> contributors</strong> bajo la licencia <em>Open Data Commons Open Database License (ODbL)</em>.
           </p>
 
-          <h4 class="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white pt-2">2. Licencia de Software Libre (MIT License)</h4>
+          <h4 class="font-extrabold text-sm sm:text-base text-zinc-900 dark:text-white pt-2">2. Licencia de Software Libre (MIT License)</h4>
           <p>
             El código fuente de esta plataforma cívica se distribuye bajo la licencia <strong>MIT License</strong> (Copyright © 2025-2026 Ramsses García / POLYLAB). Es libre para su auditoría comunitaria, réplica y adaptación en otros municipios.
           </p>
-          <div class="p-3 bg-slate-100 dark:bg-slate-800 rounded-lg text-[11px] font-mono text-slate-600 dark:text-slate-400">
+          <div class="p-3 bg-zinc-100 dark:bg-zinc-800 rounded-lg text-[11px] font-mono text-zinc-600 dark:text-zinc-400">
             Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files...
           </div>
         </div>
@@ -2435,9 +2445,9 @@
       </div>
 
       <!-- Pie del Modal con Botón de Entendido -->
-      <div class="bg-slate-50 dark:bg-slate-950 p-3 sm:p-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 shrink-0">
-        <span class="text-[11px] text-slate-400 dark:text-slate-500 font-mono">LFPDPPP • Marco Legal Cívico</span>
-        <button id="btn-accept-privacy-terms" type="button" class="px-5 py-2.5 bg-[#090a0f] hover:bg-slate-800 text-white font-bold text-xs rounded-xl transition cursor-pointer btn-glow">
+      <div class="bg-zinc-50 dark:bg-zinc-950 p-3 sm:p-4 border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-3 shrink-0">
+        <span class="text-[11px] text-zinc-400 dark:text-zinc-500 font-mono">LFPDPPP • Marco Legal Cívico</span>
+        <button id="btn-accept-privacy-terms" type="button" class="px-5 py-2.5 bg-[#09090B] hover:bg-zinc-800 text-white font-bold text-xs rounded-xl transition cursor-pointer shadow-btn">
           Comprendo y Acepto
         </button>
       </div>
@@ -2448,51 +2458,51 @@
   <!-- ========================================================================= -->
   <!-- MODAL: SOBRE NOSOTROS (IDEA CIUDADANA POLYLAB / RAMSSES GARCÍA)            -->
   <!-- ========================================================================= -->
-  <div id="modal-about" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 transition-opacity duration-200">
-    <div class="bg-white dark:bg-slate-900 w-full max-w-2xl rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 flex flex-col max-h-[92vh] overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+  <div id="modal-about" role="dialog" aria-modal="true" aria-label="Sobre Nosotros" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 transition-opacity duration-200">
+    <div class="bg-white dark:bg-zinc-900 w-full max-w-2xl rounded-2xl shadow-2xl border border-zinc-200 dark:border-zinc-800 flex flex-col max-h-[92vh] overflow-hidden modal-enter">
       
       <!-- Cabecera del Modal -->
-      <div class="bg-white dark:bg-slate-900 p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 shrink-0">
+      <div class="bg-white dark:bg-zinc-900 p-4 sm:p-5 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-3 shrink-0">
         <div class="flex items-center gap-3">
           <!-- Logos lado a lado -->
           <div class="flex items-center gap-1.5 shrink-0">
-            <div class="w-10 h-10 bg-slate-900 text-white rounded-xl flex items-center justify-center shadow-xs">
+            <div class="w-10 h-10 bg-zinc-900 text-white rounded-xl flex items-center justify-center shadow-sm">
               <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
                 <path d="M14.7 9.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
               </svg>
             </div>
-            <div class="w-10 h-10 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700/80 rounded-xl flex items-center justify-center p-2 shadow-xs">
+            <div class="w-10 h-10 bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700/80 rounded-xl flex items-center justify-center p-2 shadow-sm">
               <img src="./images/polylab-logo.png" alt="Logo de Polylab" class="w-full h-full object-contain dark:invert" width="24" height="24" />
             </div>
           </div>
           <div>
-            <h3 class="text-base sm:text-lg font-black text-slate-950 dark:text-white leading-tight">
+            <h3 class="text-base sm:text-lg font-black text-zinc-950 dark:text-white leading-tight">
               Sobre Nosotros
             </h3>
-            <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">
-              Iniciativa Ciudadana • <strong class="text-slate-800 dark:text-slate-200">PolyLab</strong> de Ramsses García
+            <p class="text-xs text-zinc-500 dark:text-zinc-400 font-medium">
+              Iniciativa Ciudadana • <strong class="text-zinc-800 dark:text-zinc-200">PolyLab</strong> de Ramsses García
             </p>
           </div>
         </div>
 
-        <button id="btn-close-about" type="button" class="text-slate-400 hover:text-slate-700 dark:hover:text-white p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer" aria-label="Cerrar ventana">
+        <button id="btn-close-about" type="button" class="text-zinc-400 hover:text-zinc-700 dark:hover:text-white p-2 rounded-xl hover:bg-zinc-100 dark:hover:bg-zinc-800 transition cursor-pointer" aria-label="Cerrar ventana">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
       </div>
 
       <!-- Contenido del Modal -->
-      <div class="p-5 sm:p-6 overflow-y-auto space-y-6 text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+      <div class="p-5 sm:p-6 overflow-y-auto space-y-6 text-xs sm:text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed">
         
         <!-- Banner Principal de Identidad -->
-        <div class="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-slate-900 to-slate-950 text-white border border-slate-800 shadow-md">
+        <div class="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-zinc-900 to-zinc-950 text-white border border-zinc-800 shadow-md">
           <div class="flex items-start gap-3">
             <span class="text-2xl sm:text-3xl shrink-0">💡</span>
             <div class="space-y-1.5">
               <h4 class="font-black text-sm sm:text-base text-white tracking-tight">
                 Una idea ciudadana nacida en Los Mochis para todo Ahome
               </h4>
-              <p class="text-xs sm:text-sm text-slate-300 leading-normal">
+              <p class="text-xs sm:text-sm text-zinc-300 leading-normal">
                 <strong>Oficios Ahome</strong> es una iniciativa cívica e independiente desarrollada por el estudio de diseño y fabricación digital <strong class="text-white">PolyLab</strong>, fundado por <strong class="text-white">Ramsses García</strong> en Los Mochis, Sinaloa.
               </p>
             </div>
@@ -2501,7 +2511,7 @@
 
         <!-- ¿Por qué creamos este proyecto? -->
         <div class="space-y-2.5">
-          <h4 class="font-extrabold text-sm sm:text-base text-slate-950 dark:text-white flex items-center gap-2">
+          <h4 class="font-extrabold text-sm sm:text-base text-zinc-950 dark:text-white flex items-center gap-2">
             <span>🎯</span> El Propósito y la Visión
           </h4>
           <p>
@@ -2514,62 +2524,62 @@
 
         <!-- Pilares Fundamentales -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-          <div class="p-3.5 bg-slate-50 dark:bg-slate-800/70 rounded-xl border border-slate-200 dark:border-slate-700/80 space-y-1.5">
-            <div class="font-bold text-slate-900 dark:text-white flex items-center gap-1.5 text-xs">
+          <div class="p-3.5 bg-zinc-50 dark:bg-zinc-800/70 rounded-xl border border-zinc-200 dark:border-zinc-700/80 space-y-1.5">
+            <div class="font-bold text-zinc-900 dark:text-white flex items-center gap-1.5 text-xs">
               <span class="text-emerald-500 font-black">✓</span> 100% Sin Comisiones ni Intermediarios
             </div>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400">
+            <p class="text-[11px] text-zinc-500 dark:text-zinc-400">
               No cobramos porcentaje ni mensualidades. El trato, precio y acuerdo se pacta directamente entre cliente y trabajador vía WhatsApp o llamada.
             </p>
           </div>
 
-          <div class="p-3.5 bg-slate-50 dark:bg-slate-800/70 rounded-xl border border-slate-200 dark:border-slate-700/80 space-y-1.5">
-            <div class="font-bold text-slate-900 dark:text-white flex items-center gap-1.5 text-xs">
+          <div class="p-3.5 bg-zinc-50 dark:bg-zinc-800/70 rounded-xl border border-zinc-200 dark:border-zinc-700/80 space-y-1.5">
+            <div class="font-bold text-zinc-900 dark:text-white flex items-center gap-1.5 text-xs">
               <span class="text-emerald-500 font-black">✓</span> Tecnología Cívica de Acceso Universal
             </div>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400">
+            <p class="text-[11px] text-zinc-500 dark:text-zinc-400">
               Desarrollada como Progressive Web App (PWA) de alto rendimiento que funciona incluso sin conexión a internet y en teléfonos de cualquier gama.
             </p>
           </div>
 
-          <div class="p-3.5 bg-slate-50 dark:bg-slate-800/70 rounded-xl border border-slate-200 dark:border-slate-700/80 space-y-1.5">
-            <div class="font-bold text-slate-900 dark:text-white flex items-center gap-1.5 text-xs">
+          <div class="p-3.5 bg-zinc-50 dark:bg-zinc-800/70 rounded-xl border border-zinc-200 dark:border-zinc-700/80 space-y-1.5">
+            <div class="font-bold text-zinc-900 dark:text-white flex items-center gap-1.5 text-xs">
               <span class="text-emerald-500 font-black">✓</span> Cobertura Municipal Integral
             </div>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400">
+            <p class="text-[11px] text-zinc-500 dark:text-zinc-400">
               Abarca las 7 sindicaturas (Topolobampo, Villa de Ahome, Higuera de Zaragoza, San Miguel, El Guayabo, El Carrizo y Central) y más de 150 colonias y ejidos.
             </p>
           </div>
 
-          <div class="p-3.5 bg-slate-50 dark:bg-slate-800/70 rounded-xl border border-slate-200 dark:border-slate-700/80 space-y-1.5">
-            <div class="font-bold text-slate-900 dark:text-white flex items-center gap-1.5 text-xs">
+          <div class="p-3.5 bg-zinc-50 dark:bg-zinc-800/70 rounded-xl border border-zinc-200 dark:border-zinc-700/80 space-y-1.5">
+            <div class="font-bold text-zinc-900 dark:text-white flex items-center gap-1.5 text-xs">
               <span class="text-emerald-500 font-black">✓</span> Privacidad y Respeto Comunitario
             </div>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400">
+            <p class="text-[11px] text-zinc-500 dark:text-zinc-400">
               Cumplimiento con la LFPDPPP. Jamás vendemos datos ni mostramos publicidad invasiva.
             </p>
           </div>
         </div>
 
         <!-- Sobre PolyLab y Ramsses García -->
-        <div class="p-4 bg-slate-100 dark:bg-slate-800/90 rounded-xl border border-slate-200 dark:border-slate-700 space-y-2">
-          <div class="flex items-center gap-2 font-bold text-slate-900 dark:text-white text-xs sm:text-sm">
+        <div class="p-4 bg-zinc-100 dark:bg-zinc-800/90 rounded-xl border border-zinc-200 dark:border-zinc-700 space-y-2">
+          <div class="flex items-center gap-2 font-bold text-zinc-900 dark:text-white text-xs sm:text-sm">
             <span>🚀</span> Acerca de PolyLab
           </div>
-          <p class="text-xs text-slate-600 dark:text-slate-300">
+          <p class="text-xs text-zinc-600 dark:text-zinc-300">
             <strong>PolyLab</strong> es un estudio mexicano independiente de <strong>diseño, fabricación e impresión artística en 3D</strong> nacido en Los Mochis, enfocado en crear objetos para espacios contemporáneos y soluciones tecnológicas con impacto social positivo.
           </p>
           <div class="flex flex-wrap items-center gap-2 pt-1 text-xs">
-            <a href="./sobre-nosotros.html" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-900 text-white dark:bg-white dark:text-slate-950 font-bold rounded-lg transition btn-glow">
+            <a href="./sobre-nosotros.html" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-zinc-900 text-white dark:bg-white dark:text-zinc-950 font-bold rounded-lg transition shadow-btn">
               <span>Leer historia completa →</span>
             </a>
-            <a href="https://wa.me/526683956301" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#164e37] hover:bg-[#113d2b] text-white font-bold rounded-lg transition btn-glow">
+            <a href="https://wa.me/526683956301" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#164e37] hover:bg-[#113d2b] text-white font-bold rounded-lg transition shadow-btn">
               <span>💬 WhatsApp Comunitario</span>
             </a>
-            <a href="mailto:polylablm@gmail.com" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-white font-bold rounded-lg transition">
+            <a href="mailto:polylablm@gmail.com" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-zinc-800 hover:bg-zinc-700 text-white font-bold rounded-lg transition">
               <span>✉️ polylablm@gmail.com</span>
             </a>
-            <a href="https://polylab.store" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-white font-bold rounded-lg transition">
+            <a href="https://polylab.store" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-zinc-800 hover:bg-zinc-700 text-white font-bold rounded-lg transition">
               <span>🛍️ polylab.store ↗</span>
             </a>
           </div>
@@ -2578,11 +2588,11 @@
       </div>
 
       <!-- Pie del Modal -->
-      <div class="bg-slate-50 dark:bg-slate-950 p-3 sm:p-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 shrink-0">
-        <a href="./terminos-y-privacidad.html" class="text-xs text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white underline font-semibold transition">
+      <div class="bg-zinc-50 dark:bg-zinc-950 p-3 sm:p-4 border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-3 shrink-0">
+        <a href="./terminos-y-privacidad.html" class="text-xs text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white underline font-semibold transition">
           Ver Términos y Privacidad →
         </a>
-        <button id="btn-about-close-action" type="button" class="px-5 py-2.5 bg-[#090a0f] hover:bg-slate-800 text-white font-bold text-xs rounded-xl transition cursor-pointer btn-glow">
+        <button id="btn-about-close-action" type="button" class="px-5 py-2.5 bg-[#09090B] hover:bg-zinc-800 text-white font-bold text-xs rounded-xl transition cursor-pointer shadow-btn">
           Cerrar
         </button>
       </div>
@@ -2591,19 +2601,19 @@
   </div>
 
   <!-- Banner Flotante de Actualización PWA Disponible -->
-  <div id="pwa-update-banner" class="hidden fixed bottom-5 right-5 z-50 p-4 bg-[#090a0f] text-white border border-slate-700 rounded-2xl shadow-2xl flex items-center gap-3 transition-all duration-300 max-w-sm">
+  <div id="pwa-update-banner" class="hidden fixed bottom-5 right-5 z-[90] p-4 bg-[#09090B] text-white border border-zinc-700 rounded-2xl shadow-2xl flex items-center gap-3 transition-all duration-300 max-w-sm">
     <span class="text-2xl">✨</span>
     <div class="text-xs">
       <div class="font-bold">Nueva versión disponible</div>
-      <div class="text-slate-400">Hay nuevos oficios y mejoras listas.</div>
+      <div class="text-zinc-400">Hay nuevos oficios y mejoras listas.</div>
     </div>
-    <button id="btn-pwa-reload" type="button" class="px-3.5 py-1.5 bg-white hover:bg-slate-200 text-slate-950 font-bold text-xs rounded-xl transition cursor-pointer shrink-0 shadow-sm">
+    <button id="btn-pwa-reload" type="button" class="px-3.5 py-1.5 bg-white hover:bg-zinc-200 text-zinc-950 font-bold text-xs rounded-xl transition cursor-pointer shrink-0 shadow-sm">
       Actualizar
     </button>
   </div>
 
   <!-- Toast de Notificaciones -->
-  <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl shadow-xl text-xs font-semibold text-white bg-slate-900 border border-slate-700 transition flex items-center gap-2">
+  <div id="toast" role="status" aria-live="polite" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] px-4 py-2.5 rounded-xl shadow-xl text-xs font-semibold text-white bg-zinc-900 border border-zinc-700 transition flex items-center gap-2 max-w-[92vw]">
     <span id="toast-icon">✓</span>
     <span id="toast-message">Mensaje de notificación</span>
   </div>
@@ -2614,7 +2624,7 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
   <!-- Script Principal de la Aplicación -->
-  <script src="./app.js?v=6.5"></script>
+  <script src="./app.js?v=6.6"></script>
   <!-- Experimentos React Bits (Activación Exclusiva en Localhost) -->
   <script src="./scripts/reactbits-local.js"></script>
 

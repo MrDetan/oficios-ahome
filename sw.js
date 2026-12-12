@@ -1,4 +1,4 @@
-const CACHE_NAME = 'oficios-ahome-v6.5';
+const CACHE_NAME = 'oficios-ahome-v6.6';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -33,7 +33,7 @@ self.addEventListener('install', (event) => {
   self.skipWaiting();
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
-      console.log('[SW] Precaching core assets for Oficios Ahome (v6.5)');
+      console.log('[SW] Precaching core assets for Oficios Ahome (v6.6)');
       return cache.addAll(STATIC_ASSETS);
     })
   );
@@ -97,17 +97,30 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(event.request.url);
 
+  // Ignorar esquemas no soportados (chrome-extension://, data:, etc.)
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') {
+    return;
+  }
+
+  // No cachear endpoints dinámicos de Google Apps Script (datos en vivo)
+  if (url.hostname === 'script.google.com' || url.hostname.endsWith('.googleusercontent.com')) {
+    return;
+  }
+
   // 1. oficios.json -> Stale-While-Revalidate (devuelve caché rápido y actualiza en segundo plano)
-  if (url.pathname.endsWith('oficios.json') || url.searchParams.has('oficios')) {
+  if (url.origin === self.location.origin && (url.pathname.endsWith('oficios.json') || url.searchParams.has('oficios'))) {
     event.respondWith(
       caches.open(CACHE_NAME).then((cache) => {
         return cache.match(event.request).then((cachedResponse) => {
           const fetchPromise = fetch(event.request).then((networkResponse) => {
             if (networkResponse && networkResponse.status === 200) {
-              cache.put(event.request, networkResponse.clone());
+              cache.put(event.request, networkResponse.clone()).catch(() => {});
             }
             return networkResponse;
-          }).catch(() => cachedResponse);
+          }).catch(() => cachedResponse || new Response('[]', {
+            status: 200,
+            headers: { 'Content-Type': 'application/json; charset=UTF-8' }
+          }));
 
           return cachedResponse || fetchPromise;
         });
@@ -116,14 +129,14 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 2. HTML y Scripts Core (app.js, index.html) -> Network-First con fallback a caché
-  if (event.request.mode === 'navigate' || url.pathname.endsWith('.js') || url.pathname.endsWith('.html')) {
+  // 2. HTML y Scripts Core del mismo origen (app.js, index.html) -> Network-First con fallback a caché
+  if (url.origin === self.location.origin && (event.request.mode === 'navigate' || url.pathname.endsWith('.js') || url.pathname.endsWith('.html'))) {
     event.respondWith(
       fetch(event.request).then((networkResponse) => {
         if (networkResponse && networkResponse.status === 200) {
           const responseToCache = networkResponse.clone();
           caches.open(CACHE_NAME).then((cache) => {
-            cache.put(event.request, responseToCache);
+            cache.put(event.request, responseToCache).catch(() => {});
           });
         }
         return networkResponse;
@@ -153,7 +166,7 @@ self.addEventListener('fetch', (event) => {
         if (networkResponse && networkResponse.status === 200 && (networkResponse.type === 'basic' || networkResponse.type === 'cors')) {
           const responseToCache = networkResponse.clone();
           caches.open(CACHE_NAME).then((cache) => {
-            cache.put(event.request, responseToCache);
+            cache.put(event.request, responseToCache).catch(() => {});
           });
         }
         return networkResponse;

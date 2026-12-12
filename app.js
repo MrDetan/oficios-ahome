@@ -15,8 +15,19 @@ const DEFAULT_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyKZGja4fVGI
 const STORAGE_KEY_DATA = 'oficios_ahome_data_v6'; // v6 para base de datos limpia y purga de caché
 const STORAGE_KEY_URL = 'oficios_ahome_script_url';
 const STORAGE_KEY_USER_COLONIA = 'oficios_ahome_user_colonia';
-const SW_CACHE_NAME = 'oficios-ahome-v6.5';
+const SW_CACHE_NAME = 'oficios-ahome-v6.6';
 const MAX_OFICIO_PHOTOS = 5; // Límite máximo de fotos por oficio al registrarse
+
+// Helpers seguros de localStorage (evitan fallos en modo incógnito / Safari estricto)
+function safeStorageGet(key) {
+  try { return localStorage.getItem(key); } catch (e) { return null; }
+}
+function safeStorageSet(key, val) {
+  try { localStorage.setItem(key, val); } catch (e) {}
+}
+function safeStorageRemove(key) {
+  try { localStorage.removeItem(key); } catch (e) {}
+}
 
 // Diccionario de coordenadas para todas las sindicaturas, colonias y ejidos de Ahome
 const AHOME_ZONA_COORDS = {
@@ -714,7 +725,7 @@ function syncBodyScrollLock() {
     'modal-ficha',
     'modal-register',
     'modal-lightbox',
-    'modal-whatsapp-quote',
+    'modal-quote',
     'modal-poster',
     'modal-settings',
     'modal-privacy-terms',
@@ -762,6 +773,9 @@ function initRandomHeroImage() {
   if (heroLabel) heroLabel.textContent = selected.label;
   
   heroImg.onload = () => {
+    heroImg.style.opacity = '1';
+  };
+  heroImg.onerror = () => {
     heroImg.style.opacity = '1';
   };
   if (heroImg.complete) {
@@ -988,21 +1002,21 @@ function updateMapMarkers(oficiosList) {
 
     const marker = L.marker([renderLat, renderLng], { icon: customIcon });
 
-    // Contenido del Popup en el Mapa: Información esencial y botón exclusivo "Ver ficha"
+    // Contenido del Popup en el Mapa: Información esencial y botón exclusivo "Ver ficha" (adaptativo Claro/Oscuro)
     const popupHtml = `
       <div class="p-3 text-center space-y-2 min-w-[200px] max-w-[240px]">
-        <div class="flex items-center justify-center gap-1.5">
-          <span class="inline-flex items-center gap-1 text-[11px] font-mono font-bold px-2 py-0.5 rounded-full bg-zinc-100 text-zinc-800 border border-zinc-200">
+        <div class="flex items-center justify-center gap-1.5 flex-wrap">
+          <span class="inline-flex items-center gap-1 text-[11px] font-mono font-bold px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700">
             <span>${iconText}</span> ${escapeHtml(item.oficio)}
           </span>
-          ${isEmergency ? '<span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-full bg-[#fbf6f0] text-[#7c3a1e] border border-[#e8d5c4]">🚨 24h</span>' : ''}
+          ${isEmergency ? '<span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-full bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800">🚨 24h</span>' : ''}
         </div>
 
         <div>
-          <h4 class="text-sm font-bold text-zinc-900 leading-snug">${escapeHtml(item.nombre)}</h4>
-          <p class="text-[11px] text-zinc-500 font-medium flex items-center justify-center gap-1 mt-0.5 font-mono">
+          <h4 class="text-sm font-bold text-zinc-900 dark:text-white leading-snug">${escapeHtml(item.nombre)}</h4>
+          <p class="text-[11px] text-zinc-500 dark:text-zinc-400 font-medium flex items-center justify-center gap-1 mt-0.5 font-mono">
             <span>📍</span> ${escapeHtml(item.zona || 'Ahome')}
-            ${item.sindicatura ? `<span class="text-zinc-400">(${escapeHtml(item.sindicatura)})</span>` : ''}
+            ${item.sindicatura ? `<span class="text-zinc-400 dark:text-zinc-500">(${escapeHtml(item.sindicatura)})</span>` : ''}
           </p>
         </div>
 
@@ -1011,7 +1025,7 @@ function updateMapMarkers(oficiosList) {
           <button 
             type="button" 
             onclick="window.openFichaModal('${escapeHtml(item.id)}')" 
-            class="flex-1 py-2 px-2.5 bg-[#09090b] hover:bg-zinc-800 active:bg-black text-white rounded-lg text-xs font-bold text-center flex items-center justify-center gap-1 shadow-sm transition cursor-pointer btn-glow"
+            class="flex-1 py-2 px-2.5 bg-[#09090b] dark:bg-white hover:bg-zinc-800 dark:hover:bg-zinc-200 active:bg-black text-white dark:text-zinc-950 rounded-lg text-xs font-bold text-center flex items-center justify-center gap-1 shadow-sm transition cursor-pointer"
             title="Ver ficha completa de este oficio"
           >
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
@@ -1021,7 +1035,7 @@ function updateMapMarkers(oficiosList) {
             href="https://www.google.com/maps/dir/?api=1&destination=${renderLat},${renderLng}"
             target="_blank"
             rel="noopener noreferrer"
-            class="py-2 px-2.5 bg-zinc-100 hover:bg-zinc-200 text-zinc-800 border border-zinc-300 rounded-lg text-xs font-bold flex items-center justify-center gap-1 transition"
+            class="py-2 px-2.5 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 border border-zinc-300 dark:border-zinc-700 rounded-lg text-xs font-bold flex items-center justify-center gap-1 transition"
             title="Abrir indicaciones de cómo llegar en Google Maps"
           >
             <span>🧭</span>
@@ -1092,8 +1106,10 @@ function formatLivePhoneNumber(val) {
   return `${digits.slice(0, 3)} ${digits.slice(3, 6)} ${digits.slice(6)}`;
 }
 
-function focusWorkerOnMap(workerId) {
-  closeFichaModal();
+function focusWorkerOnMap(workerId, shouldCloseFicha = true) {
+  if (shouldCloseFicha) {
+    closeFichaModal();
+  }
   const marker = state.markerMap.get(workerId);
   if (marker && state.map) {
     if (!state.isMapVisible) {
@@ -1104,9 +1120,10 @@ function focusWorkerOnMap(workerId) {
       marker.openPopup();
       const el = marker.getElement();
       if (el) {
-        el.classList.add('pulse-pin');
+        const pinEl = el.querySelector('.custom-marker-pin') || el;
+        pinEl.classList.add('pulse-pin');
         setTimeout(() => {
-          el.classList.remove('pulse-pin');
+          pinEl.classList.remove('pulse-pin');
         }, 3500);
       }
     };
@@ -1151,10 +1168,18 @@ function getEnlaceTrabajosInfo(url) {
   const cleanUrl = url.trim();
   if (!cleanUrl) return null;
 
-  // Asegurar protocolo http/https para apertura correcta en navegador
-  const formattedUrl = (cleanUrl.startsWith('http://') || cleanUrl.startsWith('https://'))
+  // Asegurar protocolo http/https válido y prevenir inyección XSS
+  const candidateUrl = (cleanUrl.startsWith('http://') || cleanUrl.startsWith('https://'))
     ? cleanUrl
     : `https://${cleanUrl}`;
+  let formattedUrl = '';
+  try {
+    const parsed = new URL(candidateUrl);
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return null;
+    formattedUrl = parsed.href;
+  } catch (e) {
+    return null;
+  }
 
   const lower = cleanUrl.toLowerCase();
   if (lower.includes('facebook.com') || lower.includes('fb.me') || lower.includes('fb.com')) {
@@ -1273,9 +1298,9 @@ function switchFichaModalPhoto(workerId, index) {
     const topThumb = document.getElementById(`ficha-top-thumb-${i}`);
     if (topThumb) {
       if (i === newIndex) {
-        topThumb.className = 'w-16 h-12 rounded-lg overflow-hidden shrink-0 border-2 border-white ring-2 ring-white/50 relative transition cursor-pointer shadow-xs scale-105';
+        topThumb.className = 'w-16 h-12 rounded-lg overflow-hidden shrink-0 border-2 border-white ring-2 ring-white/50 relative transition cursor-pointer shadow-sm scale-105';
       } else {
-        topThumb.className = 'w-16 h-12 rounded-lg overflow-hidden shrink-0 border border-white/30 opacity-70 hover:opacity-100 relative transition cursor-pointer shadow-xs';
+        topThumb.className = 'w-16 h-12 rounded-lg overflow-hidden shrink-0 border border-white/30 opacity-70 hover:opacity-100 relative transition cursor-pointer shadow-sm';
       }
     }
     const galThumb = document.getElementById(`ficha-gal-thumb-${i}`);
@@ -1283,7 +1308,7 @@ function switchFichaModalPhoto(workerId, index) {
       if (i === newIndex) {
         galThumb.className = 'h-28 rounded-xl overflow-hidden bg-zinc-900 border-2 border-zinc-900 dark:border-white ring-2 ring-zinc-900/30 dark:ring-white/30 transition cursor-pointer relative group/gal shadow-md scale-[1.02]';
       } else {
-        galThumb.className = 'h-28 rounded-xl overflow-hidden bg-zinc-900 border-2 border-zinc-200 dark:border-zinc-700 hover:border-zinc-900 dark:hover:border-white transition cursor-pointer relative group/gal shadow-2xs opacity-80 hover:opacity-100';
+        galThumb.className = 'h-28 rounded-xl overflow-hidden bg-zinc-900 border-2 border-zinc-200 dark:border-zinc-700 hover:border-zinc-900 dark:hover:border-white transition cursor-pointer relative group/gal shadow-sm opacity-80 hover:opacity-100';
       }
     }
   });
@@ -1396,7 +1421,7 @@ function openFichaModal(workerId) {
           </div>
 
           <!-- Contador de foto activa -->
-          <div class="absolute top-3 left-3 bg-black/75 text-white text-[11px] font-mono font-bold px-2.5 py-1 rounded-md backdrop-blur-xs flex items-center gap-1.5 shadow-md z-10">
+          <div class="absolute top-3 left-3 bg-black/75 text-white text-[11px] font-mono font-bold px-2.5 py-1 rounded-md backdrop-blur-sm flex items-center gap-1.5 shadow-md z-10">
             <span>📷</span> <span id="ficha-modal-counter">Foto 1 de ${photos.length}</span>
           </div>
         </div>
@@ -1410,7 +1435,7 @@ function openFichaModal(workerId) {
                 type="button" 
                 id="ficha-top-thumb-${idx}"
                 onclick="window.switchFichaModalPhoto('${escapeHtml(item.id)}', ${idx})" 
-                class="w-16 h-12 rounded-lg overflow-hidden shrink-0 border-2 ${idx === 0 ? 'border-white ring-2 ring-white/50' : 'border-white/30 opacity-70 hover:opacity-100'} relative transition cursor-pointer group/th shadow-xs"
+                class="w-16 h-12 rounded-lg overflow-hidden shrink-0 border-2 ${idx === 0 ? 'border-white ring-2 ring-white/50' : 'border-white/30 opacity-70 hover:opacity-100'} relative transition cursor-pointer group/th shadow-sm"
                 title="Ver foto ${idx + 1}"
               >
                 <img src="${escapeHtml(p)}" alt="Foto ${idx + 1}" class="w-full h-full object-cover group-hover/th:scale-105 transition">
@@ -1501,7 +1526,7 @@ function openFichaModal(workerId) {
               href="${dirUrl}"
               target="_blank"
               rel="noopener noreferrer"
-              class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-zinc-800 dark:text-zinc-200 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 border border-zinc-300 dark:border-zinc-700 transition shadow-2xs cursor-pointer"
+              class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-zinc-800 dark:text-zinc-200 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 border border-zinc-300 dark:border-zinc-700 transition shadow-sm cursor-pointer"
               title="Abrir cómo llegar en Google Maps (Ruta paso a paso)"
             >
               <span>🧭</span> Cómo llegar
@@ -1545,16 +1570,16 @@ function openFichaModal(workerId) {
                 <div 
                   id="ficha-gal-thumb-${idx}"
                   onclick="window.switchFichaModalPhoto('${escapeHtml(item.id)}', ${idx})" 
-                  class="h-28 rounded-xl overflow-hidden bg-zinc-900 border-2 ${idx === 0 ? 'border-zinc-900 dark:border-white ring-2 ring-zinc-900/30 dark:ring-white/30' : 'border-zinc-200 dark:border-zinc-700 hover:border-zinc-900 dark:hover:border-white'} transition cursor-pointer relative group/gal shadow-2xs"
+                  class="h-28 rounded-xl overflow-hidden bg-zinc-900 border-2 ${idx === 0 ? 'border-zinc-900 dark:border-white ring-2 ring-zinc-900/30 dark:ring-white/30' : 'border-zinc-200 dark:border-zinc-700 hover:border-zinc-900 dark:hover:border-white'} transition cursor-pointer relative group/gal shadow-sm"
                   title="Toca para ver foto ${idx + 1}"
                 >
                   <img src="${escapeHtml(p)}" alt="Trabajo ${idx + 1}" class="w-full h-full object-cover group-hover/gal:scale-108 transition duration-200">
                   <div class="absolute inset-0 bg-black/0 group-hover/gal:bg-black/25 transition flex items-center justify-center">
-                    <span class="opacity-0 group-hover/gal:opacity-100 bg-black/75 text-white text-[10px] font-bold px-2 py-0.5 rounded-md backdrop-blur-xs transition">
+                    <span class="opacity-0 group-hover/gal:opacity-100 bg-black/75 text-white text-[10px] font-bold px-2 py-0.5 rounded-md backdrop-blur-sm transition">
                       Ver foto
                     </span>
                   </div>
-                  <span class="absolute bottom-1.5 left-1.5 bg-black/60 text-white text-[9px] font-mono px-1.5 py-0.5 rounded backdrop-blur-xs">
+                  <span class="absolute bottom-1.5 left-1.5 bg-black/60 text-white text-[9px] font-mono px-1.5 py-0.5 rounded backdrop-blur-sm">
                     Foto ${idx + 1}
                   </span>
                 </div>
@@ -1573,7 +1598,7 @@ function openFichaModal(workerId) {
 
         <!-- Redes Sociales / Presencia Digital si está disponible -->
         ${enlaceTrabajosInfo ? `
-          <div class="p-3.5 bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200 dark:border-zinc-700 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
+          <div class="p-3.5 bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200 dark:border-zinc-700 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
             <div class="flex items-center gap-2.5">
               <span class="text-2xl shrink-0">${enlaceTrabajosInfo.icon}</span>
               <div>
@@ -1588,7 +1613,7 @@ function openFichaModal(workerId) {
               href="${escapeHtml(enlaceTrabajosInfo.url)}" 
               target="_blank" 
               rel="noopener noreferrer" 
-              class="shrink-0 py-2 px-3.5 bg-zinc-950 dark:bg-white hover:bg-zinc-800 dark:hover:bg-zinc-100 text-white dark:text-zinc-950 font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 transition shadow-xs cursor-pointer"
+              class="shrink-0 py-2 px-3.5 bg-zinc-950 dark:bg-white hover:bg-zinc-800 dark:hover:bg-zinc-100 text-white dark:text-zinc-950 font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 transition shadow-sm cursor-pointer"
             >
               <span>${escapeHtml(enlaceTrabajosInfo.btnText || 'Ver perfil')}</span>
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
@@ -1614,7 +1639,7 @@ function openFichaModal(workerId) {
             <!-- Llamar -->
             <a 
               href="${telUrl}" 
-              class="py-3 px-4 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-900 dark:text-zinc-100 rounded-xl font-bold text-sm flex items-center justify-center gap-2 border border-zinc-200 dark:border-zinc-700 shadow-2xs transition active:scale-[0.98]"
+              class="py-3 px-4 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-900 dark:text-zinc-100 rounded-xl font-bold text-sm flex items-center justify-center gap-2 border border-zinc-200 dark:border-zinc-700 shadow-sm transition active:scale-[0.98]"
               title="Hacer llamada telefónica"
             >
               <svg class="w-5 h-5 text-zinc-700 dark:text-zinc-300 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
@@ -1627,7 +1652,7 @@ function openFichaModal(workerId) {
             <button 
               type="button" 
               onclick="window.downloadVCard('${escapeHtml(item.id)}')" 
-              class="w-full py-2.5 px-3 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs font-bold rounded-xl flex items-center justify-center gap-2 transition cursor-pointer border border-zinc-200 dark:border-zinc-700 shadow-2xs font-mono"
+              class="w-full py-2.5 px-3 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs font-bold rounded-xl flex items-center justify-center gap-2 transition cursor-pointer border border-zinc-200 dark:border-zinc-700 shadow-sm font-mono"
               title="Descargar contacto vCard (.vcf) para agregar a tu agenda celular"
             >
               <span class="text-sm">📇</span>
@@ -1636,7 +1661,7 @@ function openFichaModal(workerId) {
             <button 
               type="button" 
               onclick="window.openPosterModal('${escapeHtml(item.id)}')" 
-              class="w-full py-2.5 px-3 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs font-bold rounded-xl flex items-center justify-center gap-2 transition cursor-pointer border border-zinc-200 dark:border-zinc-700 shadow-2xs font-mono"
+              class="w-full py-2.5 px-3 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs font-bold rounded-xl flex items-center justify-center gap-2 transition cursor-pointer border border-zinc-200 dark:border-zinc-700 shadow-sm font-mono"
               title="Generar e imprimir cartel comunitario con código QR"
             >
               <span class="text-sm">🖨️</span>
@@ -1649,7 +1674,7 @@ function openFichaModal(workerId) {
             <button 
               type="button" 
               onclick="window.shareOficioViaWhatsApp('${escapeHtml(item.id)}')" 
-              class="flex-1 py-2.5 px-3 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-900 dark:text-zinc-100 text-xs font-bold rounded-xl flex items-center justify-center gap-2 transition cursor-pointer border border-zinc-200 dark:border-zinc-700 shadow-2xs"
+              class="flex-1 py-2.5 px-3 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-900 dark:text-zinc-100 text-xs font-bold rounded-xl flex items-center justify-center gap-2 transition cursor-pointer border border-zinc-200 dark:border-zinc-700 shadow-sm"
               title="Reenviar ficha a un vecino o grupo de WhatsApp con 1 toque"
             >
               <span class="text-sm">📲</span>
@@ -1894,7 +1919,7 @@ function setQuoteUrgencia(urgencia) {
   buttons.forEach(btn => {
     const btnUrgencia = btn.getAttribute('data-urgencia');
     if (btnUrgencia === urgencia) {
-      btn.className = 'quote-urgencia-btn py-2.5 px-2 rounded-xl border text-xs font-bold text-center transition cursor-pointer flex flex-col items-center justify-center gap-1 border-zinc-950 bg-zinc-950 text-white dark:border-white dark:bg-white dark:text-zinc-950 shadow-2xs';
+      btn.className = 'quote-urgencia-btn py-2.5 px-2 rounded-xl border text-xs font-bold text-center transition cursor-pointer flex flex-col items-center justify-center gap-1 border-zinc-950 bg-zinc-950 text-white dark:border-white dark:bg-white dark:text-zinc-950 shadow-sm';
     } else {
       btn.className = 'quote-urgencia-btn py-2.5 px-2 rounded-xl border text-xs font-bold text-center transition cursor-pointer flex flex-col items-center justify-center gap-1 border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800';
     }
@@ -2057,11 +2082,7 @@ function closeLightbox() {
       elements.modalFicha.classList.remove('hidden');
     }
   }
-  // Si modalFicha está cerrado y modalRegister está cerrado, restaurar scroll
-  if ((!elements.modalFicha || elements.modalFicha.classList.contains('hidden')) &&
-      (!elements.modalRegister || elements.modalRegister.classList.contains('hidden'))) {
-    document.body.classList.remove('overflow-hidden');
-  }
+  syncBodyScrollLock();
 }
 
 // ============================================================================
@@ -2198,7 +2219,7 @@ function shareOficio(workerId) {
 // GESTIÓN DE TEMA / MODO OSCURO (OPCIÓN 8)
 // ============================================================================
 function initTheme() {
-  const savedTheme = localStorage.getItem('ahome_theme') || localStorage.getItem('theme');
+  const savedTheme = safeStorageGet('ahome_theme') || safeStorageGet('theme');
   const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
   const isDark = savedTheme === 'dark' || (!savedTheme && prefersDark);
   
@@ -2213,7 +2234,7 @@ function initTheme() {
 
   if (window.matchMedia) {
     window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
-      if (!localStorage.getItem('ahome_theme') && !localStorage.getItem('theme')) {
+      if (!safeStorageGet('ahome_theme') && !safeStorageGet('theme')) {
         if (e.matches) {
           document.documentElement.classList.add('dark');
           state.theme = 'dark';
@@ -2271,9 +2292,9 @@ function updateFavoritesCountBadges() {
   favBtns.forEach(btn => {
     if (!btn) return;
     if (isFilterActive) {
-      btn.classList.add('bg-amber-100', 'text-amber-900', 'border-amber-400', 'ring-2', 'ring-amber-400/40');
+      btn.classList.add('bg-amber-100', 'dark:bg-amber-500/20', 'text-amber-900', 'dark:text-amber-200', 'border-amber-400', 'dark:border-amber-400/60', 'ring-2', 'ring-amber-400/40');
     } else {
-      btn.classList.remove('bg-amber-100', 'text-amber-900', 'border-amber-400', 'ring-2', 'ring-amber-400/40');
+      btn.classList.remove('bg-amber-100', 'dark:bg-amber-500/20', 'text-amber-900', 'dark:text-amber-200', 'border-amber-400', 'dark:border-amber-400/60', 'ring-2', 'ring-amber-400/40');
     }
   });
 }
@@ -2318,7 +2339,10 @@ function toggleFavorite(workerId, event) {
 
 function updateFavoriteButtonsInDOM(workerId) {
   const isFav = state.favorites.has(String(workerId));
-  const buttons = document.querySelectorAll(`.btn-fav-${workerId}`);
+  const safeId = (typeof CSS !== 'undefined' && typeof CSS.escape === 'function')
+    ? CSS.escape(String(workerId))
+    : String(workerId).replace(/([^\w-])/g, '\\$1');
+  const buttons = document.querySelectorAll(`.btn-fav-${safeId}`);
   buttons.forEach(btn => {
     if (isFav) {
       btn.classList.remove('text-zinc-400', 'hover:text-amber-500');
@@ -2780,7 +2804,7 @@ function renderUploadedPhotosPreview() {
   }
 
   elements.fotoPreviewGrid.innerHTML = state.currentUploadedPhotos.map((photo, idx) => `
-    <div class="relative group/thumb rounded-xl overflow-hidden border border-zinc-200 bg-zinc-900 h-24 shadow-2xs">
+    <div class="relative group/thumb rounded-xl overflow-hidden border border-zinc-200 bg-zinc-900 h-24 shadow-sm">
       <img src="${escapeHtml(photo)}" alt="Foto subida ${idx + 1}" class="w-full h-full object-cover">
       <span class="absolute bottom-1 left-1 bg-black/70 text-white text-[9px] font-mono px-1.5 py-0.5 rounded">
         ${idx + 1}/5
@@ -3059,14 +3083,14 @@ async function syncDatabaseToOfflineCache(data) {
 }
 
 async function loadOficiosData() {
-  const cached = localStorage.getItem(STORAGE_KEY_DATA);
-  const webhookUrl = localStorage.getItem(STORAGE_KEY_URL) || DEFAULT_SCRIPT_URL;
+  const cached = safeStorageGet(STORAGE_KEY_DATA);
+  const webhookUrl = safeStorageGet(STORAGE_KEY_URL) || DEFAULT_SCRIPT_URL;
 
   // 1. Mostrar caché local si existe
   if (cached) {
     try {
       const parsed = JSON.parse(cached);
-      if (Array.isArray(parsed)) {
+      if (Array.isArray(parsed) && parsed.length > 0) {
         state.oficios = parsed;
         applyFilters();
       }
@@ -3075,15 +3099,15 @@ async function loadOficiosData() {
     }
   }
 
-  // 2. Obtener siempre la versión autoritativa de oficios.json
+  // 2. Obtener versión base de oficios.json sin sobrescribir caché válido con arreglo vacío
   try {
     const fetchUrl = `./oficios.json?t=${Date.now()}`;
     const res = await fetch(fetchUrl);
     if (res.ok) {
       const defaultData = await res.json();
-      if (Array.isArray(defaultData)) {
+      if (Array.isArray(defaultData) && (defaultData.length > 0 || state.oficios.length === 0)) {
         state.oficios = defaultData;
-        syncDatabaseToOfflineCache(state.oficios);
+        if (defaultData.length > 0) syncDatabaseToOfflineCache(state.oficios);
         applyFilters();
         console.log(`[Oficios Ahome] Base de datos sincronizada (${state.oficios.length} oficios activos).`);
       }
@@ -3094,9 +3118,9 @@ async function loadOficiosData() {
       const resFallback = await fetch('oficios.json');
       if (resFallback.ok) {
         const defaultData = await resFallback.json();
-        if (Array.isArray(defaultData)) {
+        if (Array.isArray(defaultData) && (defaultData.length > 0 || state.oficios.length === 0)) {
           state.oficios = defaultData;
-          syncDatabaseToOfflineCache(state.oficios);
+          if (defaultData.length > 0) syncDatabaseToOfflineCache(state.oficios);
           applyFilters();
         }
       }
@@ -3122,21 +3146,22 @@ async function loadOficiosData() {
 
   checkSharedWorkerParam();
 
-  // Polling en vivo en segundo plano cada 30 segundos si la pestaña está activa
+  // Polling en vivo en segundo plano cada 30 segundos si la pestaña está activa (solo re-renderiza si hay cambios reales)
   if (typeof window !== 'undefined' && !window._liveSheetSyncInterval) {
     window._liveSheetSyncInterval = setInterval(() => {
       if (navigator.onLine && !document.hidden) {
-        const currentUrl = localStorage.getItem(STORAGE_KEY_URL) || DEFAULT_SCRIPT_URL;
+        const currentUrl = safeStorageGet(STORAGE_KEY_URL) || DEFAULT_SCRIPT_URL;
         if (currentUrl) {
           fetch(currentUrl, { method: 'GET' })
             .then(res => res.ok ? res.json() : null)
             .then(freshData => {
               if (Array.isArray(freshData)) {
-                const prevLength = state.oficios.length;
-                state.oficios = freshData;
-                syncDatabaseToOfflineCache(freshData);
-                applyFilters();
-                if (freshData.length !== prevLength) {
+                const prevSnapshot = JSON.stringify(state.oficios);
+                const nextSnapshot = JSON.stringify(freshData);
+                if (prevSnapshot !== nextSnapshot) {
+                  state.oficios = freshData;
+                  syncDatabaseToOfflineCache(freshData);
+                  applyFilters();
                   console.log(`[Tiempo Real] Base sincronizada en vivo: ${freshData.length} oficios.`);
                 }
               }
@@ -3158,8 +3183,8 @@ function checkSharedWorkerParam() {
     const worker = state.oficios.find(o => String(o.id) === String(workerId));
     if (worker) {
       setTimeout(() => {
+        focusWorkerOnMap(worker.id, false);
         openFichaModal(worker.id);
-        focusWorkerOnMap(worker.id);
         showToast(`Mostrando recomendación de ${worker.nombre}`, '🛠️');
       }, 350);
     }
@@ -3365,7 +3390,7 @@ function renderActiveFilterChips() {
   } else {
     elements.activeFiltersBar.classList.remove('hidden');
     elements.activeFilterChips.innerHTML = chips.map(chip => `
-      <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-white border border-zinc-200 dark:border-zinc-700 text-xs font-semibold shadow-2xs">
+      <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-white border border-zinc-200 dark:border-zinc-700 text-xs font-semibold shadow-sm">
         <span>${escapeHtml(chip.label)}</span>
         <button 
           type="button" 
@@ -3591,7 +3616,7 @@ function createCardElement(item) {
   }
 
   const emergencyBadge = item.emergencias
-    ? `<span class="inline-flex items-center gap-1 text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 border border-zinc-700 dark:border-zinc-300 shadow-2xs" title="Atiende urgencias fuera de horario">
+    ? `<span class="inline-flex items-center gap-1 text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 border border-zinc-700 dark:border-zinc-300 shadow-sm" title="Atiende urgencias fuera de horario">
          <span>🚨</span> Urgencias 24h
        </span>`
     : '';
@@ -3620,7 +3645,7 @@ function createCardElement(item) {
           <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent opacity-80 group-hover/img:opacity-95 transition"></div>
 
           <!-- Badge de cantidad de fotos disponibles -->
-          <span class="absolute top-2.5 left-2.5 text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-black/85 text-white backdrop-blur-xs flex items-center gap-1.5 shadow-md border border-white/20">
+          <span class="absolute top-2.5 left-2.5 text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-black/85 text-white backdrop-blur-sm flex items-center gap-1.5 shadow-md border border-white/20">
             <span>📷</span> ${photos.length} ${photos.length === 1 ? 'foto disponible' : 'fotos disponibles'}
           </span>
 
@@ -3628,7 +3653,7 @@ function createCardElement(item) {
           ${emergencyBadge ? `<span class="absolute top-2.5 right-2.5 text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-black text-white border border-zinc-700 shadow-md">🚨 Urgencias 24h</span>` : ''}
 
           <!-- Botón flotante para ver en visor -->
-          <div class="absolute bottom-2.5 right-2.5 bg-black/80 hover:bg-zinc-800 text-white text-[11px] font-semibold px-2.5 py-1 rounded-lg backdrop-blur-xs transition flex items-center gap-1 shadow-sm font-mono border border-white/10">
+          <div class="absolute bottom-2.5 right-2.5 bg-black/80 hover:bg-zinc-800 text-white text-[11px] font-semibold px-2.5 py-1 rounded-lg backdrop-blur-sm transition flex items-center gap-1 shadow-sm font-mono border border-white/10">
             <span>🔍</span> Ampliar
           </div>
         </div>
@@ -3641,7 +3666,7 @@ function createCardElement(item) {
               <button 
                 type="button" 
                 onclick="window.openLightbox('${escapeHtml(item.id)}', ${idx})" 
-                class="w-12 h-9 rounded-lg overflow-hidden shrink-0 border border-zinc-200 dark:border-zinc-700 hover:border-zinc-900 dark:hover:border-white transition cursor-pointer relative group/thumb shadow-2xs"
+                class="w-12 h-9 rounded-lg overflow-hidden shrink-0 border border-zinc-200 dark:border-zinc-700 hover:border-zinc-900 dark:hover:border-white transition cursor-pointer relative group/thumb shadow-sm"
                 title="Ver foto ${idx + 1} de ${photos.length}"
               >
                 <img src="${escapeHtml(p)}" alt="Muestra ${idx + 1}" class="w-full h-full object-cover group-hover/thumb:scale-110 transition" loading="lazy" decoding="async">
@@ -3659,15 +3684,10 @@ function createCardElement(item) {
     const distText = item.distanceKm < 1.0 
       ? `🚶 A ${Math.round(item.distanceKm * 1000)} m`
       : `🚗 A ${item.distanceKm.toFixed(1)} km`;
-    distanceBadge = `<span class="inline-flex items-center gap-1 text-[10.5px] font-mono font-bold px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700 shrink-0 shadow-2xs" title="Distancia aproximada en línea recta">${distText}</span>`;
+    distanceBadge = `<span class="inline-flex items-center gap-1 text-[10.5px] font-mono font-bold px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700 shrink-0 shadow-sm" title="Distancia aproximada en línea recta">${distText}</span>`;
   }
 
-  const unverifiedWatermark = (!window.__AHOME_CORE_VERIFIED__)
-    ? '<div class="w-full text-center py-1 bg-red-900/90 text-amber-200 text-[10px] font-mono font-bold rounded-lg mb-1 border border-red-700">⚠️ Copia no oficial • Portal verificado: oficiosahome.online</div>'
-    : '';
-
   article.innerHTML = `
-    ${unverifiedWatermark}
     <!-- Contenido Superior -->
     <div class="space-y-2.5">
       ${photoSection}
@@ -3675,7 +3695,7 @@ function createCardElement(item) {
       <!-- Cabecera de Tarjeta: Oficio, Urgencias y Botón Favoritos -->
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-1.5 flex-wrap">
-          <span class="inline-flex items-center gap-1 text-xs font-mono font-bold px-3 py-1 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 border border-zinc-200 dark:border-zinc-700 shadow-2xs">
+          <span class="inline-flex items-center gap-1 text-xs font-mono font-bold px-3 py-1 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 border border-zinc-200 dark:border-zinc-700 shadow-sm">
             <span>${icon}</span>
             <span>${escapeHtml(item.oficio)}</span>
           </span>
@@ -3686,7 +3706,7 @@ function createCardElement(item) {
         <button 
           type="button" 
           onclick="window.toggleFavorite('${escapeHtml(item.id)}', event)"
-          class="btn-fav-${escapeHtml(item.id)} p-2 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-700 transition cursor-pointer shrink-0 shadow-2xs ${isFav ? 'text-amber-500' : 'text-zinc-400 hover:text-amber-500'}"
+          class="btn-fav-${escapeHtml(item.id)} p-2 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-700 transition cursor-pointer shrink-0 shadow-sm ${isFav ? 'text-amber-500' : 'text-zinc-400 hover:text-amber-500'}"
           title="${isFav ? 'Quitar de mis oficios de confianza' : 'Guardar en mis oficios de confianza'}"
           aria-label="Guardar oficio en favoritos"
         >
@@ -3719,7 +3739,7 @@ function createCardElement(item) {
         <div class="flex items-center gap-1.5 shrink-0">
           <button 
             type="button" 
-            class="inline-flex items-center gap-1 text-[11px] font-mono font-bold text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 px-2.5 py-1 rounded-lg transition border border-zinc-200 dark:border-zinc-700 cursor-pointer shadow-2xs"
+            class="inline-flex items-center gap-1 text-[11px] font-mono font-bold text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 px-2.5 py-1 rounded-lg transition border border-zinc-200 dark:border-zinc-700 cursor-pointer shadow-sm"
             onclick="focusWorkerOnMap('${escapeHtml(item.id)}')"
             title="Ver ubicación en el mapa de Ahome"
           >
@@ -3730,7 +3750,7 @@ function createCardElement(item) {
             href="${dirUrl}"
             target="_blank"
             rel="noopener noreferrer"
-            class="inline-flex items-center gap-1 text-[11px] font-mono font-bold text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 px-2.5 py-1 rounded-lg transition border border-zinc-200 dark:border-zinc-700 cursor-pointer shadow-2xs"
+            class="inline-flex items-center gap-1 text-[11px] font-mono font-bold text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 px-2.5 py-1 rounded-lg transition border border-zinc-200 dark:border-zinc-700 cursor-pointer shadow-sm"
             title="Cómo llegar con Google Maps (Ruta paso a paso)"
             onclick="event.stopPropagation()"
           >
@@ -3751,7 +3771,7 @@ function createCardElement(item) {
             href="${escapeHtml(enlaceTrabajosInfo.url)}" 
             target="_blank" 
             rel="noopener noreferrer" 
-            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-mono font-bold bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700 transition shadow-2xs hover:scale-[1.02] active:scale-[0.98] w-full sm:w-auto"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-mono font-bold bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700 transition shadow-sm hover:scale-[1.02] active:scale-[0.98] w-full sm:w-auto"
             title="Visitar ${escapeHtml(enlaceTrabajosInfo.label)} de ${escapeHtml(item.nombre)}"
             onclick="event.stopPropagation()"
           >
@@ -3793,12 +3813,12 @@ function createCardElement(item) {
       <button 
         type="button" 
         onclick="window.openFichaModal('${escapeHtml(item.id)}')" 
-        class="w-full py-2.5 px-3 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 hover:text-zinc-950 dark:hover:text-white text-zinc-800 dark:text-zinc-200 font-mono font-bold rounded-xl text-xs border border-zinc-200 dark:border-zinc-700 flex items-center justify-center gap-1.5 transition cursor-pointer shadow-2xs"
+        class="w-full py-2.5 px-3 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 hover:text-zinc-950 dark:hover:text-white text-zinc-800 dark:text-zinc-200 font-mono font-bold rounded-xl text-xs border border-zinc-200 dark:border-zinc-700 flex items-center justify-center gap-1.5 transition cursor-pointer shadow-sm"
         title="Ver más detalles de este oficio"
       >
         <svg class="w-4 h-4 text-zinc-700 dark:text-zinc-300 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
         <span>Ver ficha y fotos</span>
-        ${photos.length > 0 ? `<span class="text-[10px] bg-zinc-200 dark:bg-zinc-700 text-zinc-800 dark:text-zinc-200 font-bold px-2 py-0.5 rounded-full ml-1">📸 ${photos.length} fotos</span>` : ''}
+        ${photos.length > 0 ? `<span class="text-[10px] bg-zinc-200 dark:bg-zinc-700 text-zinc-800 dark:text-zinc-200 font-bold px-2 py-0.5 rounded-full ml-1">📸 ${photos.length} ${photos.length === 1 ? 'foto' : 'fotos'}</span>` : ''}
       </button>
 
       <!-- Acciones Directas: WhatsApp y Llamar -->
@@ -3820,7 +3840,7 @@ function createCardElement(item) {
         <!-- Botón Secundario: Llamar -->
         <a 
           href="${telUrl}" 
-          class="flex items-center justify-center gap-1.5 py-2.5 px-3 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-900 dark:text-zinc-100 rounded-xl text-xs font-bold border border-zinc-200 dark:border-zinc-700 shadow-2xs transition hover:scale-[1.02] active:scale-[0.98]"
+          class="flex items-center justify-center gap-1.5 py-2.5 px-3 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-900 dark:text-zinc-100 rounded-xl text-xs font-bold border border-zinc-200 dark:border-zinc-700 shadow-sm transition hover:scale-[1.02] active:scale-[0.98]"
           title="Llamar al teléfono directo"
         >
           <svg class="w-4 h-4 text-zinc-800 dark:text-zinc-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
@@ -3849,7 +3869,7 @@ function createCardElement(item) {
           <button 
             type="button" 
             onclick="window.downloadVCard('${escapeHtml(item.id)}')" 
-            class="inline-flex items-center gap-1 py-1 px-2 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 text-[11px] font-bold rounded-lg border border-zinc-200 dark:border-zinc-700 transition cursor-pointer shadow-2xs font-mono"
+            class="inline-flex items-center gap-1 py-1 px-2 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 text-[11px] font-bold rounded-lg border border-zinc-200 dark:border-zinc-700 transition cursor-pointer shadow-sm font-mono"
             title="Descargar contacto telefónico en tu celular (.vcf)"
           >
             <span>📇</span>
@@ -3860,7 +3880,7 @@ function createCardElement(item) {
           <button 
             type="button" 
             onclick="window.shareOficioViaWhatsApp('${escapeHtml(item.id)}')" 
-            class="inline-flex items-center gap-1 py-1 px-2.5 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-[11px] font-bold rounded-lg border border-zinc-200 dark:border-zinc-700 transition cursor-pointer shadow-2xs shrink-0"
+            class="inline-flex items-center gap-1 py-1 px-2.5 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-[11px] font-bold rounded-lg border border-zinc-200 dark:border-zinc-700 transition cursor-pointer shadow-sm shrink-0"
             title="Compartir por WhatsApp con un vecino o grupo"
           >
             <span>📲</span>
@@ -3891,7 +3911,9 @@ function createCardElement(item) {
       state.searchQuery = tag;
       elements.btnClearSearch.classList.remove('hidden');
       applyFilters();
-      window.scrollTo({ top: elements.searchInput.offsetTop - 100, behavior: 'smooth' });
+      if (elements.searchInput) {
+        elements.searchInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
     });
   });
 
@@ -4424,7 +4446,8 @@ async function handleRegisterSubmit(e) {
 
   // Sanitización estricta de teléfono mexicano a 10 dígitos numéricos
   if (!/^[1-9][0-9]{9}$/.test(cleanPhone)) {
-    alert('Por favor introduce un número de teléfono mexicano válido a 10 dígitos (ej. 668 123 4567).');
+    showToast('Introduce un número de teléfono mexicano válido a 10 dígitos (ej. 668 123 4567).', '⚠️', 5000);
+    if (elements.regTelefono) elements.regTelefono.focus();
     return;
   }
 
@@ -4445,13 +4468,18 @@ async function handleRegisterSubmit(e) {
   const compromiso = formData.get('compromiso') === 'on';
 
   if (!compromiso) {
-    alert('Por favor confirma el compromiso de responder los mensajes de los vecinos o solicitar tu baja temporal o permanente al WhatsApp 668 395 6301.');
+    showToast('Confirma el compromiso de responder mensajes o solicitar tu baja al 668 395 6301.', '⚠️', 5000);
     return;
   }
 
   const privacyTerms = formData.get('privacyTerms') === 'on';
   if (!privacyTerms) {
-    alert('Por favor confirma que has leído y aceptas los Términos Cívicos, Deslinde y el Aviso de Privacidad (LFPDPPP).');
+    showToast('Confirma que aceptas los Términos Cívicos y el Aviso de Privacidad (LFPDPPP).', '⚠️', 5000);
+    return;
+  }
+
+  if (!navigator.onLine) {
+    showToast('Sin conexión a internet. Conéctate o regístrate por WhatsApp al 668 395 6301.', '📡', 6000);
     return;
   }
 
@@ -4497,7 +4525,7 @@ async function handleRegisterSubmit(e) {
   elements.submitText.textContent = 'Enviando oficio para revisión...';
 
   // 1. Intentar enviar a Google Apps Script Webhook (Hoja 'Ingresos_Pendientes')
-  const webhookUrl = localStorage.getItem(STORAGE_KEY_URL) || DEFAULT_SCRIPT_URL;
+  const webhookUrl = safeStorageGet(STORAGE_KEY_URL) || DEFAULT_SCRIPT_URL;
   let sentToWebhook = false;
 
   if (webhookUrl && navigator.onLine) {
@@ -4506,7 +4534,7 @@ async function handleRegisterSubmit(e) {
         method: 'POST',
         mode: 'no-cors',
         headers: {
-          'Content-Type': 'application/json'
+          'Content-Type': 'text/plain;charset=UTF-8'
         },
         body: JSON.stringify(nuevoOficio)
       });
@@ -4520,6 +4548,12 @@ async function handleRegisterSubmit(e) {
   elements.btnSubmitRegister.disabled = false;
   elements.submitSpinner.classList.add('hidden');
   elements.submitText.textContent = 'Enviar oficio para revisión gratis';
+
+  if (!sentToWebhook) {
+    showToast('No pudimos enviar tu registro por un error de red. Intenta de nuevo o regístrate por WhatsApp al 668 395 6301.', '⚠️', 7000);
+    return;
+  }
+
   elements.formRegister.reset();
   elements.charCounter.textContent = '0/150';
   state.currentUploadedPhotos = [];
@@ -4535,7 +4569,7 @@ async function handleRegisterSubmit(e) {
 // MODAL DE CONFIGURACIÓN Y MANTENIMIENTO
 // ============================================================================
 function openSettingsModal() {
-  const currentUrl = localStorage.getItem(STORAGE_KEY_URL) || DEFAULT_SCRIPT_URL;
+  const currentUrl = safeStorageGet(STORAGE_KEY_URL) || DEFAULT_SCRIPT_URL;
   elements.inputWebhookUrl.value = currentUrl;
   elements.modalSettings.classList.remove('hidden');
   document.body.classList.add('overflow-hidden');
@@ -4548,7 +4582,7 @@ function closeSettingsModal() {
 
 function saveSettings() {
   const newUrl = elements.inputWebhookUrl.value.trim();
-  localStorage.setItem(STORAGE_KEY_URL, newUrl);
+  safeStorageSet(STORAGE_KEY_URL, newUrl);
   closeSettingsModal();
   showToast('Configuración guardada correctamente', '⚙️');
   if (newUrl) loadOficiosData();
@@ -4556,7 +4590,7 @@ function saveSettings() {
 
 function resetLocalCache() {
   if (confirm('¿Deseas restablecer la lista de oficios a los datos predeterminados?')) {
-    localStorage.removeItem(STORAGE_KEY_DATA);
+    safeStorageRemove(STORAGE_KEY_DATA);
     loadOficiosData();
     closeSettingsModal();
     showToast('Caché restablecida a valores iniciales', '🧹');
@@ -4586,7 +4620,7 @@ function switchLegalTab(targetTabId) {
   tabButtons.forEach(btn => {
     const target = btn.getAttribute('data-target');
     if (target === targetTabId) {
-      btn.className = 'legal-tab-btn px-3 py-2 rounded-lg transition bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-2xs shrink-0 cursor-pointer font-bold';
+      btn.className = 'legal-tab-btn px-3 py-2 rounded-lg transition bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-sm shrink-0 cursor-pointer font-bold';
     } else {
       btn.className = 'legal-tab-btn px-3 py-2 rounded-lg transition text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white shrink-0 cursor-pointer font-bold';
     }

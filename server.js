@@ -37,8 +37,9 @@ const server = http.createServer((req, res) => {
 
   // Prevenir vulnerabilidad de Path Traversal
   const safeSuffix = path.normalize(reqPath).replace(/^(\.\.(\/|\\|$))+/, '');
-  const filePath = path.join(PUBLIC_DIR, safeSuffix);
-  if (!filePath.startsWith(PUBLIC_DIR)) {
+  const filePath = path.resolve(PUBLIC_DIR, '.' + path.sep + safeSuffix);
+  const resolvedRoot = path.resolve(PUBLIC_DIR);
+  if (filePath !== resolvedRoot && !filePath.startsWith(resolvedRoot + path.sep)) {
     res.writeHead(403, { 'Content-Type': 'text/plain; charset=UTF-8' });
     res.end('403 Acceso denegado');
     return;
@@ -48,11 +49,11 @@ const server = http.createServer((req, res) => {
 
   fs.readFile(filePath, (err, content) => {
     if (err) {
-      if (err.code === 'ENOENT') {
+      if (err.code === 'ENOENT' || err.code === 'EISDIR') {
         res.writeHead(404, { 'Content-Type': 'text/html; charset=UTF-8' });
         res.end('<h1>404 No encontrado</h1><p>El archivo solicitado no existe en Oficios Ahome.</p>');
       } else {
-        res.writeHead(500);
+        res.writeHead(500, { 'Content-Type': 'text/plain; charset=UTF-8' });
         res.end(`Error de servidor: ${err.code}`);
       }
     } else {
@@ -64,9 +65,11 @@ const server = http.createServer((req, res) => {
       res.writeHead(200, {
         'Content-Type': contentType,
         'Cache-Control': cacheControl,
+        'X-Content-Type-Options': 'nosniff',
+        'Referrer-Policy': 'strict-origin-when-cross-origin',
         'Access-Control-Allow-Origin': '*'
       });
-      res.end(content, 'utf-8');
+      res.end(content);
     }
   });
 });
