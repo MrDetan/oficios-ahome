@@ -1,1 +1,138 @@
-[]
+[
+  {
+    "id": "ejemplo-plomeria-1",
+    "nombre": "Plomería Don Mateo",
+    "oficio": "Plomería",
+    "zona": "Centro",
+    "sindicatura": "Central (Los Mochis)",
+    "cobertura": "Centro, Scally, Bienestar y colonias cercanas",
+    "telefono": "6680000001",
+    "foto": "./images/plomeria_instalacion.jpg",
+    "fotos": [
+      "./images/plomeria_instalacion.jpg"
+    ],
+    "descripcion": "Reparación de fugas de agua, destape de drenajes, instalación de tinacos, bombas presurizadoras y calentadores solares.",
+    "palabrasClave": [
+      "ejemplo",
+      "plomero",
+      "fugas",
+      "tinacos",
+      "drenaje"
+    ],
+    "emergencias": true,
+    "horario": "Lunes a Domingo • 7:00 AM - 9:00 PM",
+    "lat": 25.7928,
+    "lng": -108.9967,
+    "esEjemplo": true,
+    "etiqueta": "Ejemplo"
+  },
+  {
+    "id": "ejemplo-electricidad-2",
+    "nombre": "Instalaciones Eléctricas Luz del Valle",
+    "oficio": "Electricidad",
+    "zona": "Álamos Country",
+    "sindicatura": "Central (Los Mochis)",
+    "cobertura": "Álamos Country, Los Álamos, Viñedos y sector poniente",
+    "telefono": "6680000002",
+    "foto": "./images/electricidad_trabajo.jpg",
+    "fotos": [
+      "./images/electricidad_trabajo.jpg"
+    ],
+    "descripcion": "Atención a cortos circuitos, cambio de centros de carga, cableado residencial 110/220V e instalación de ventiladores y lámparas.",
+    "palabrasClave": [
+      "ejemplo",
+      "electricista",
+      "corto circuito",
+      "220v",
+      "cableado"
+    ],
+    "emergencias": true,
+    "horario": "Lunes a Sábado • 8:00 AM - 8:00 PM",
+    "lat": 25.7805,
+    "lng": -109.0215,
+    "esEjemplo": true,
+    "etiqueta": "Ejemplo"
+  },
+  {
+    "id": "ejemplo-climas-3",
+    "nombre": "Climas y Minisplits Ahome Frío",
+    "oficio": "Reparación de electrodomésticos",
+    "zona": "Scally",
+    "sindicatura": "Central (Los Mochis)",
+    "cobertura": "Todo Los Mochis y alrededores",
+    "telefono": "6680000003",
+    "foto": "./images/climas_minisplit.jpg",
+    "fotos": [
+      "./images/climas_minisplit.jpg"
+    ],
+    "descripcion": "Mantenimiento preventivo y correctivo de minisplits inverter, carga de gas refrigerante, desinstalación y reparación de refrigeradores.",
+    "palabrasClave": [
+      "ejemplo",
+      "minisplit",
+      "climas",
+      "refrigeracion",
+      "mantenimiento"
+    ],
+    "emergencias": false,
+    "horario": "Lunes a Sábado • 8:30 AM - 7:00 PM",
+    "lat": 25.7895,
+    "lng": -109.005,
+    "esEjemplo": true,
+    "etiqueta": "Ejemplo"
+  },
+  {
+    "id": "ejemplo-herreria-4",
+    "nombre": "Herrería y Portones El Fuerte",
+    "oficio": "Herrería",
+    "zona": "Topolobampo",
+    "sindicatura": "Topolobampo",
+    "cobertura": "Topolobampo, Ohuira y sur de Los Mochis",
+    "telefono": "6680000004",
+    "foto": "./images/herreria_porton.jpg",
+    "fotos": [
+      "./images/herreria_porton.jpg",
+      "./images/herreria_taller.jpg"
+    ],
+    "descripcion": "Fabricación e instalación de portones eléctricos, protecciones para ventanas, barandales, tejabanes y soldadura a domicilio.",
+    "palabrasClave": [
+      "ejemplo",
+      "herrero",
+      "portones",
+      "protecciones",
+      "soldadura"
+    ],
+    "emergencias": false,
+    "horario": "Lunes a Sábado • 8:00 AM - 6:30 PM",
+    "lat": 25.6015,
+    "lng": -109.052,
+    "esEjemplo": true,
+    "etiqueta": "Ejemplo"
+  },
+  {
+    "id": "ejemplo-pintura-5",
+    "nombre": "Pintura e Impermeabilización Sinaloa",
+    "oficio": "Pintura",
+    "zona": "Villa de Ahome",
+    "sindicatura": "Villa de Ahome",
+    "cobertura": "Villa de Ahome, San José y ejidos cercanos",
+    "telefono": "6680000005",
+    "foto": "./images/pintura_trabajo.jpg",
+    "fotos": [
+      "./images/pintura_trabajo.jpg"
+    ],
+    "descripcion": "Pintura interior y exterior de casas y locales, resane de muros, texturizados e impermeabilización térmica contra lluvias y calor.",
+    "palabrasClave": [
+      "ejemplo",
+      "pintor",
+      "impermeabilizacion",
+      "fachadas",
+      "resane"
+    ],
+    "emergencias": false,
+    "horario": "Lunes a Sábado • 7:30 AM - 6:00 PM",
+    "lat": 25.918,
+    "lng": -109.172,
+    "esEjemplo": true,
+    "etiqueta": "Ejemplo"
+  }
+]

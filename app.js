@@ -988,6 +988,7 @@ function updateMapMarkers(oficiosList) {
 
     const iconText = OFICIO_ICONS[item.oficio] || '🛠️';
     const isEmergency = item.emergencias;
+    const isExample = Boolean(item.esEjemplo || String(item.etiqueta || '').toLowerCase() === 'ejemplo');
     const photos = getOficioPhotos(item);
     const hasPhoto = photos.length > 0;
 
@@ -1009,6 +1010,7 @@ function updateMapMarkers(oficiosList) {
           <span class="inline-flex items-center gap-1 text-[11px] font-mono font-bold px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700">
             <span>${iconText}</span> ${escapeHtml(item.oficio)}
           </span>
+          ${isExample ? '<span class="text-[10px] font-mono font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-700">Ejemplo</span>' : ''}
           ${isEmergency ? '<span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-full bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800">🚨 24h</span>' : ''}
         </div>
 
@@ -1487,7 +1489,10 @@ function openFichaModal(workerId) {
         <div>
           <div class="flex items-start justify-between gap-3">
             <div>
-              <h3 class="text-xl sm:text-2xl font-black text-zinc-950 dark:text-white leading-tight">${escapeHtml(item.nombre)}</h3>
+              <div class="flex items-center gap-2 flex-wrap">
+                <h3 class="text-xl sm:text-2xl font-black text-zinc-950 dark:text-white leading-tight">${escapeHtml(item.nombre)}</h3>
+                ${(item.esEjemplo || String(item.etiqueta || '').toLowerCase() === 'ejemplo') ? '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-mono font-extrabold uppercase tracking-wider bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-700">Ejemplo</span>' : ''}
+              </div>
               <p class="text-xs text-zinc-500 dark:text-zinc-400 font-mono font-bold mt-0.5">${escapeHtml(item.oficio)}</p>
             </div>
             <button 
@@ -3100,16 +3105,21 @@ async function loadOficiosData() {
   }
 
   // 2. Obtener versión base de oficios.json sin sobrescribir caché válido con arreglo vacío
+  let baseOficios = [];
   try {
     const fetchUrl = `./oficios.json?t=${Date.now()}`;
     const res = await fetch(fetchUrl);
     if (res.ok) {
       const defaultData = await res.json();
-      if (Array.isArray(defaultData) && (defaultData.length > 0 || state.oficios.length === 0)) {
-        state.oficios = defaultData;
-        if (defaultData.length > 0) syncDatabaseToOfflineCache(state.oficios);
-        applyFilters();
-        console.log(`[Oficios Ahome] Base de datos sincronizada (${state.oficios.length} oficios activos).`);
+      if (Array.isArray(defaultData)) {
+        baseOficios = defaultData;
+        state.baseOficios = defaultData;
+        if (defaultData.length > 0 || state.oficios.length === 0) {
+          state.oficios = mergeOficios(state.oficios, defaultData);
+          if (state.oficios.length > 0) syncDatabaseToOfflineCache(state.oficios);
+          applyFilters();
+          console.log(`[Oficios Ahome] Base de datos sincronizada (${state.oficios.length} oficios activos).`);
+        }
       }
     }
   } catch (err) {
@@ -3118,23 +3128,27 @@ async function loadOficiosData() {
       const resFallback = await fetch('oficios.json');
       if (resFallback.ok) {
         const defaultData = await resFallback.json();
-        if (Array.isArray(defaultData) && (defaultData.length > 0 || state.oficios.length === 0)) {
-          state.oficios = defaultData;
-          if (defaultData.length > 0) syncDatabaseToOfflineCache(state.oficios);
-          applyFilters();
+        if (Array.isArray(defaultData)) {
+          baseOficios = defaultData;
+          state.baseOficios = defaultData;
+          if (defaultData.length > 0 || state.oficios.length === 0) {
+            state.oficios = mergeOficios(state.oficios, defaultData);
+            if (state.oficios.length > 0) syncDatabaseToOfflineCache(state.oficios);
+            applyFilters();
+          }
         }
       }
     } catch (e2) {}
   }
 
-  // 3. Si hay webhook configurado y conexión a internet, consultar Google Sheets
+  // 3. Si hay webhook configurado y conexión a internet, consultar Google Sheets y fusionar con oficios base/ejemplo
   if (navigator.onLine && webhookUrl) {
     try {
       const response = await fetch(webhookUrl, { method: 'GET' });
       if (response.ok) {
         const liveData = await response.json();
         if (Array.isArray(liveData)) {
-          state.oficios = liveData;
+          state.oficios = mergeOficios(liveData, baseOficios);
           syncDatabaseToOfflineCache(state.oficios);
           applyFilters();
         }
@@ -3156,13 +3170,14 @@ async function loadOficiosData() {
             .then(res => res.ok ? res.json() : null)
             .then(freshData => {
               if (Array.isArray(freshData)) {
+                const mergedFresh = mergeOficios(freshData, state.baseOficios || []);
                 const prevSnapshot = JSON.stringify(state.oficios);
-                const nextSnapshot = JSON.stringify(freshData);
+                const nextSnapshot = JSON.stringify(mergedFresh);
                 if (prevSnapshot !== nextSnapshot) {
-                  state.oficios = freshData;
-                  syncDatabaseToOfflineCache(freshData);
+                  state.oficios = mergedFresh;
+                  syncDatabaseToOfflineCache(mergedFresh);
                   applyFilters();
-                  console.log(`[Tiempo Real] Base sincronizada en vivo: ${freshData.length} oficios.`);
+                  console.log(`[Tiempo Real] Base sincronizada en vivo: ${mergedFresh.length} oficios.`);
                 }
               }
             })
@@ -3615,6 +3630,13 @@ function createCardElement(item) {
     `).join(' ');
   }
 
+  const isExample = Boolean(item.esEjemplo || String(item.etiqueta || '').toLowerCase() === 'ejemplo');
+  const exampleBadge = isExample
+    ? `<span class="inline-flex items-center gap-1 text-[11px] font-mono font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-700 shadow-sm" title="Ficha de ejemplo ilustrativa">
+         Ejemplo
+       </span>`
+    : '';
+
   const emergencyBadge = item.emergencias
     ? `<span class="inline-flex items-center gap-1 text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 border border-zinc-700 dark:border-zinc-300 shadow-sm" title="Atiende urgencias fuera de horario">
          <span>🚨</span> Urgencias 24h
@@ -3699,6 +3721,7 @@ function createCardElement(item) {
             <span>${icon}</span>
             <span>${escapeHtml(item.oficio)}</span>
           </span>
+          ${exampleBadge}
           ${photos.length === 0 ? emergencyBadge : ''}
         </div>
 
