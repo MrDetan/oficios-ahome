@@ -1,0 +1,26 @@
+# Oficios Ahome
+
+> Directorio cívico, mapa interactivo y aplicación web progresiva (PWA offline) de código abierto para conectar directamente a ciudadanos con trabajadores y talleres de oficios en el Municipio de Ahome, Sinaloa, México. 100% gratuito, sin comisiones ni intermediarios. Iniciativa desarrollada por PolyLab.
+
+## Información clave para usuarios y prestadores de oficios
+- **Cobertura:** Los Mochis, sindicaturas, colonias y ejidos del Municipio de Ahome, Sinaloa.
+- **Costo y modelo:** Gratuito para ciudadanos y trabajadores. Contacto directo Persona a Persona (P2P) por llamada telefónica o WhatsApp.
+- **Funcionamiento sin internet:** Instalable como PWA; permite consultar el directorio, guardar contactos (`.vcf`) y llamar por red celular sin datos móviles.
+- **Curaduría de datos:** Los registros publicados en `oficios.json` son verificados manualmente por el administrador (`@MrDetan`). No se aceptan altas automáticas sin revisión.
+
+## Páginas del sitio web
+- [Inicio y mapa interactivo](https://oficiosahome.online/): Buscador de oficios, mapa con OpenStreetMap/Leaflet, modo auxilio 24h y carteles QR imprimibles.
+- [Sobre nosotros](https://oficiosahome.online/sobre-nosotros.html): Historia, propósito cívico e información sobre PolyLab.
+- [Términos y privacidad](https://oficiosahome.online/terminos-y-privacidad.html): Lineamientos de uso, privacidad y exención de responsabilidad.
+- [Base de datos pública (JSON)](https://oficiosahome.online/oficios.json): Catálogo actual de oficios verificados y registros de ejemplo.
+
+## Cómo registrarse, reportar o colaborar
+- [Proponer un nuevo oficio o trabajador](https://github.com/MrDetan/oficios-ahome/issues/new?template=suggest-oficio.yml): Formulario oficial gratuito para solicitar alta en el directorio.
+- [Reportar número inactivo o cambio](https://github.com/MrDetan/oficios-ahome/issues/new?template=report-inactive-number.yml): Formulario para corregir datos o dar de baja un teléfono.
+- [Wiki del proyecto](https://github.com/MrDetan/oficios-ahome/wiki): Documentación operativa, arquitectura de datos, desarrollo local y preguntas frecuentes.
+- [Guía de contribución](https://github.com/MrDetan/oficios-ahome/blob/main/CONTRIBUTING.md): Reglas para Pull Requests de código y política de curaduría exclusiva de datos.
+- [Repositorio en GitHub](https://github.com/MrDetan/oficios-ahome): Código fuente bajo licencia MIT.
+
+## Contacto y patrocinio
+- **Desarrollado y patrocinado por:** [PolyLab](https://polylab.store) — Los Mochis, Sinaloa.
+- **Correo oficial:** polylablm@gmail.com
