@@ -46,7 +46,7 @@ Una iniciativa de software cívico e impacto social desarrollada por **[PolyLab]
 
 > *“Un lugar donde creamos cosas para mundos que aún no existen.”*
 
-**Oficios Ahome** nace como el brazo de **responsabilidad social y tecnología cívica** de PolyLab: aplicamos exactamente el mismo rigor de ingeniería, diseño editorial monocromático y optimización de producto que usamos en el laboratorio para construir herramientas digitales útiles y gratuitas que beneficien a nuestro municipio.
+**Oficios Ahome** nace como el brazo de **responsabilidad social y tecnología cívica** de PolyLab, creado por **Ramsses García, politólogo** de Los Mochis, Sinaloa: aplicamos exactamente el mismo rigor de ingeniería, diseño editorial monocromático y optimización de producto que usamos en el laboratorio para construir herramientas digitales útiles y gratuitas que beneficien a nuestro municipio.
 
 ---
 
