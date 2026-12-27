@@ -1770,8 +1770,8 @@ function closeFichaModal() {
 // GENERADOR DE MENSAJE CLARO PARA COTIZACIÓN POR WHATSAPP
 // ============================================================================
 function compileWhatsAppQuoteMessage(nombre, trabajo, colonia, urgencia) {
-  const cleanTrabajo = (trabajo || '').trim() || 'reparación de fuga';
-  const cleanColonia = (colonia || '').trim() || 'Col. Bienestar';
+  const cleanTrabajo = (trabajo || '').trim() || 'servicio solicitado';
+  const cleanColonia = (colonia || '').trim() || 'tu colonia';
   const cleanUrgencia = (urgencia || '').trim() || 'esta semana';
 
   if (nombre) {
@@ -1825,11 +1825,8 @@ function openWhatsAppQuoteModal(workerId) {
   // Limpiar y enfocar campo de trabajo
   if (elements.quoteTrabajo) {
     elements.quoteTrabajo.value = '';
-    elements.quoteTrabajo.placeholder = `ej. ${getSampleTrabajoForOficio(item.oficio)}`;
+    elements.quoteTrabajo.placeholder = 'Describe el servicio o trabajo que necesitas';
   }
-
-  // Renderizar chips de sugerencias rápidas
-  renderQuoteChips(item.oficio);
 
   // Resetear botones de urgencia
   setQuoteUrgencia('esta semana');

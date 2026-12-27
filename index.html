@@ -1480,16 +1480,16 @@
       <!-- Encabezado con datos del prestador -->
       <div class="bg-zinc-900 text-white p-5 relative shrink-0 border-b border-zinc-800">
         <button id="btn-close-quote" type="button" aria-label="Cerrar generador de mensaje" class="absolute top-4 right-4 bg-white/10 hover:bg-white/20 text-white p-2 rounded-full transition cursor-pointer" title="Cerrar generador de mensaje">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
-        <div class="flex items-center gap-2 mb-1">
-          <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-[11px] font-mono font-bold bg-zinc-800 text-zinc-200 border border-zinc-700 shadow-sm">
+        <div class="pr-11 space-y-1.5">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded text-[10.5px] font-mono font-bold bg-zinc-800 text-zinc-200 border border-zinc-700 whitespace-nowrap">
             <span>💬</span> Mensaje Claro para Cotización
           </span>
-          <span id="quote-worker-badge" class="text-[11px] font-semibold text-zinc-400"></span>
+          <h3 id="quote-worker-name" class="text-lg sm:text-xl font-extrabold text-white leading-snug font-heading">Cotizar servicio</h3>
+          <div id="quote-worker-badge" class="text-xs font-medium text-zinc-300 flex flex-wrap items-center gap-1.5"></div>
+          <p class="text-[11.5px] text-zinc-400 pt-0.5 leading-relaxed">Completa estas 3 casillas para enviar un mensaje directo y claro por WhatsApp.</p>
         </div>
-        <h3 id="quote-worker-name" class="text-lg sm:text-xl font-extrabold text-white leading-tight font-heading">Cotizar servicio</h3>
-        <p class="text-xs text-zinc-400 mt-1">Completa estas 3 casillas para enviar un mensaje formal y directo que le ahorre tiempo al trabajador.</p>
       </div>
 
       <!-- Cuerpo del formulario -->
@@ -1497,23 +1497,18 @@
         
         <!-- Casilla 1: Tipo de trabajo -->
         <div class="space-y-1.5">
-          <div class="flex items-center justify-between">
+          <div class="flex items-center justify-between gap-2">
             <label for="quote-trabajo" class="block text-xs font-bold text-zinc-800 dark:text-zinc-200">
-              1. Tipo de trabajo que necesitas <span class="text-rose-500">*</span>
+              1. Servicio o trabajo que necesitas <span class="text-rose-500">*</span>
             </label>
-            <span class="text-[10px] text-zinc-400">Ej. reparación de fuga, portón, etc.</span>
           </div>
           <input 
             type="text" 
             id="quote-trabajo" 
-            placeholder="ej. reparación de fuga" 
+            placeholder="Describe el servicio o trabajo que necesitas" 
             required
             class="w-full px-3.5 py-2.5 text-sm bg-zinc-50 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded-xl focus:ring-2 focus:ring-black dark:focus:ring-white focus:bg-white dark:focus:bg-zinc-900 outline-none transition text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500"
           >
-          <!-- Sugerencias rápidas en chips según el oficio -->
-          <div id="quote-chips" class="flex flex-wrap gap-1.5 pt-1">
-            <!-- Rellenado dinámico desde app.js -->
-          </div>
         </div>
 
         <!-- Casilla 2: Colonia o Sindicatura -->
