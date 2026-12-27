@@ -1,5 +1,38 @@
 [
   {
+    "id": "rm-carpinteria-1",
+    "nombre": "RM Carpintería",
+    "oficio": "Carpintería",
+    "zona": "Los Ángeles",
+    "sindicatura": "Central (Los Mochis)",
+    "cobertura": "Los Ángeles y colonias de Los Mochis",
+    "telefono": "6681584588",
+    "foto": "./images/rm_carpinteria_1.jpg",
+    "fotos": [
+      "./images/rm_carpinteria_1.jpg",
+      "./images/rm_carpinteria_2.jpg",
+      "./images/rm_carpinteria_3.jpg"
+    ],
+    "descripcion": "Realizo mantenimiento a muebles (reparaciones) que otros carpinteros no quieren hacer. Fabrico cocinas, repisas para todo tipo, barras de snack y bebidas; también realizo restauraciones.",
+    "palabrasClave": [
+      "carpintero",
+      "carpinteria",
+      "muebles",
+      "reparaciones",
+      "mantenimiento",
+      "cocinas",
+      "repisas",
+      "barras",
+      "snack",
+      "bebidas",
+      "restauraciones",
+      "madera"
+    ],
+    "emergencias": true,
+    "lat": 25.806,
+    "lng": -108.978
+  },
+  {
     "id": "ejemplo-plomeria-1",
     "nombre": "Plomería Don Mateo (Perfil de Ejemplo)",
     "oficio": "Plomería",
