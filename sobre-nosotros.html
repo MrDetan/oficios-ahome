@@ -224,6 +224,24 @@
       -ms-overflow-style: none;
       scrollbar-width: none;
     }
+    @media (max-width: 768px) {
+      .blob-ambient {
+        display: none !important;
+      }
+      .backdrop-blur-md,
+      .backdrop-blur-sm {
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
   </style>
 </head>
 <body class="bg-zinc-50 dark:bg-[#09090B] text-zinc-900 dark:text-zinc-100 antialiased min-h-screen flex flex-col selection:bg-black selection:text-white dark:selection:bg-white dark:selection:text-black transition-colors duration-200 relative overflow-x-hidden">

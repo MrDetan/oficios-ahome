@@ -15,7 +15,7 @@ const DEFAULT_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyKZGja4fVGI
 const STORAGE_KEY_DATA = 'oficios_ahome_data_v6'; // v6 para base de datos limpia y purga de caché
 const STORAGE_KEY_URL = 'oficios_ahome_script_url';
 const STORAGE_KEY_USER_COLONIA = 'oficios_ahome_user_colonia';
-const SW_CACHE_NAME = 'oficios-ahome-v6.6';
+const SW_CACHE_NAME = 'oficios-ahome-v6.10';
 const MAX_OFICIO_PHOTOS = 5; // Límite máximo de fotos por oficio al registrarse
 
 // Helpers seguros de localStorage (evitan fallos en modo incógnito / Safari estricto)
@@ -758,7 +758,16 @@ function initRandomHeroImage() {
   const heroImg = document.getElementById('hero-random-image');
   const heroLabel = document.getElementById('hero-image-label');
   if (!heroImg) return;
-  
+
+  // Si el script inline ya eligió la imagen, evitar doble descarga en móviles
+  if (heroImg.dataset.heroReady === '1') {
+    if (heroLabel && heroImg.dataset.heroLabel) {
+      heroLabel.textContent = heroImg.dataset.heroLabel;
+    }
+    heroImg.style.opacity = '1';
+    return;
+  }
+
   const randomIndex = Math.floor(Math.random() * HERO_RANDOM_IMAGES.length);
   const selected = HERO_RANDOM_IMAGES[randomIndex];
   
@@ -810,7 +819,30 @@ function bootApp() {
   }
   try { initServiceWorker(); } catch (e) { console.warn('initServiceWorker:', e); }
   try { initPwaInstall(); } catch (e) { console.warn('initPwaInstall:', e); }
-  try { loadOficiosData(); } catch (e) { console.warn('loadOficiosData:', e); }
+
+  // Recalcular mapa selector al girar el teléfono (también en sumar-oficio.html donde no existe #map)
+  if (!window._viewportResizeBound) {
+    window._viewportResizeBound = true;
+    let resizeTimer = null;
+    const onResize = () => {
+      if (resizeTimer) clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        if (state.map && !state.mapCollapsed) {
+          state.map.invalidateSize({ animate: false });
+        }
+        if (state.pickerMap && (!elements.modalRegister || !elements.modalRegister.classList.contains('hidden'))) {
+          state.pickerMap.invalidateSize({ animate: false });
+        }
+      }, 150);
+    };
+    window.addEventListener('resize', onResize, { passive: true });
+    window.addEventListener('orientationchange', onResize, { passive: true });
+  }
+
+  // Solo cargar base de datos y activar polling cuando estamos en la vista del directorio/mapa
+  if (elements.cardsContainer || elements.mapContainer) {
+    try { loadOficiosData(); } catch (e) { console.warn('loadOficiosData:', e); }
+  }
 }
 
 if (document.readyState === 'loading') {
@@ -878,22 +910,6 @@ function initMap() {
     if (elements.btnToggleMap) {
       elements.btnToggleMap.addEventListener('click', toggleMapVisibility);
     }
-
-    // Recalcular dimensiones del mapa al girar el teléfono/tablet o redimensionar ventana
-    let mapResizeTimer = null;
-    const handleViewportResize = () => {
-      if (mapResizeTimer) clearTimeout(mapResizeTimer);
-      mapResizeTimer = setTimeout(() => {
-        if (state.map && !state.mapCollapsed) {
-          state.map.invalidateSize({ animate: false });
-        }
-        if (state.pickerMap && elements.modalRegister && !elements.modalRegister.classList.contains('hidden')) {
-          state.pickerMap.invalidateSize({ animate: false });
-        }
-      }, 150);
-    };
-    window.addEventListener('resize', handleViewportResize, { passive: true });
-    window.addEventListener('orientationchange', handleViewportResize, { passive: true });
 
     // Si ya existen oficios cargados en memoria, colocar los pines de inmediato
     if (state.filteredOficios && state.filteredOficios.length > 0) {
@@ -2618,24 +2634,24 @@ window.getCircularOffsetCoords = getCircularOffsetCoords;
 // ============================================================================
 function compressImageFile(file) {
   return new Promise((resolve) => {
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      const img = new Image();
-      img.onload = () => {
+    const objectUrl = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      try {
         const canvas = document.createElement('canvas');
-        const MAX_WIDTH = 900;
-        const MAX_HEIGHT = 900;
-        let width = img.width;
-        let height = img.height;
+        const MAX_WIDTH = 800;
+        const MAX_HEIGHT = 800;
+        let width = img.naturalWidth || img.width;
+        let height = img.naturalHeight || img.height;
 
         if (width > height) {
           if (width > MAX_WIDTH) {
-            height *= MAX_WIDTH / width;
+            height = Math.round(height * (MAX_WIDTH / width));
             width = MAX_WIDTH;
           }
         } else {
           if (height > MAX_HEIGHT) {
-            width *= MAX_HEIGHT / height;
+            width = Math.round(width * (MAX_HEIGHT / height));
             height = MAX_HEIGHT;
           }
         }
@@ -2645,14 +2661,19 @@ function compressImageFile(file) {
         const ctx = canvas.getContext('2d');
         ctx.drawImage(img, 0, 0, width, height);
 
-        const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.76);
+        URL.revokeObjectURL(objectUrl);
         resolve(dataUrl);
-      };
-      img.onerror = () => resolve(null);
-      img.src = event.target.result;
+      } catch (err) {
+        URL.revokeObjectURL(objectUrl);
+        resolve(null);
+      }
     };
-    reader.onerror = () => resolve(null);
-    reader.readAsDataURL(file);
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      resolve(null);
+    };
+    img.src = objectUrl;
   });
 }
 
@@ -3491,7 +3512,7 @@ window.loadMoreCards = loadMoreCards;
 
 function createCardElement(item) {
   const article = document.createElement('article');
-  article.className = 'bg-white dark:bg-zinc-900 rounded-2xl p-5 border border-zinc-200 dark:border-zinc-800 card-transition hover:border-zinc-400 dark:hover:border-zinc-600 hover:shadow-hover flex flex-col space-y-3.5 relative group transition-all duration-200 w-full cursor-pointer';
+  article.className = 'bg-white dark:bg-zinc-900 rounded-2xl p-5 border border-zinc-200 dark:border-zinc-800 card-transition hover:border-zinc-400 dark:hover:border-zinc-600 hover:shadow-hover flex flex-col space-y-3.5 relative group w-full cursor-pointer';
 
   const icon = OFICIO_ICONS[item.oficio] || '🛠️';
   const rawPhone = String(item.telefono || '').replace(/\D/g, '');
@@ -3838,7 +3859,7 @@ function initEventListeners() {
       if (searchDebounceTimer) clearTimeout(searchDebounceTimer);
       searchDebounceTimer = setTimeout(() => {
         applyFilters();
-      }, 90);
+      }, 150);
     });
 
     elements.searchInput.addEventListener('keydown', (e) => {

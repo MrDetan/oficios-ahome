@@ -210,6 +210,27 @@
       -ms-overflow-style: none;
       scrollbar-width: none;
     }
+    button, a, select, input, label {
+      touch-action: manipulation;
+    }
+    @media (max-width: 768px) {
+      .blob-ambient {
+        display: none !important;
+      }
+      .backdrop-blur-md,
+      .backdrop-blur-sm {
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
     @media print {
       .no-print {
         display: none !important;
@@ -965,8 +986,8 @@
   </script>
 
   <!-- Navegadores de Secciones (React Bits Components) -->
-  <script src="./scripts/option-wheel.js"></script>
-  <script src="./scripts/jelly-radio.js"></script>
+  <script defer src="./scripts/option-wheel.js"></script>
+  <script defer src="./scripts/jelly-radio.js"></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       const SECTIONS = [

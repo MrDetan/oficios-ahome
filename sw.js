@@ -1,4 +1,4 @@
-const CACHE_NAME = 'oficios-ahome-v6.9';
+const CACHE_NAME = 'oficios-ahome-v6.10';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -8,7 +8,6 @@ const STATIC_ASSETS = [
   './app.js',
   './scripts/jelly-radio.js',
   './scripts/option-wheel.js',
-  './scripts/reactbits-local.js',
   './oficios.json',
   './manifest.json',
   './icons/icon.svg',
@@ -17,15 +16,7 @@ const STATIC_ASSETS = [
   './icons/apple-touch-icon.png',
   './icons/logo-dark.png',
   './icons/logo-light.png',
-  './images/hero_oficio_1.jpg',
-  './images/hero_oficio_2.jpg',
-  './images/hero_oficio_3.jpg',
-  './images/hero_oficio_4.jpg',
-  './images/logo-dark.png',
-  './images/logo-light.png',
-  './images/polylab-logo.png',
-  './images/polylab-logo-dark.png',
-  './images/polylab-logo-light.png'
+  './images/polylab-logo.png'
 ];
 
 // Install event - precache core static assets and activate immediately
@@ -33,7 +24,7 @@ self.addEventListener('install', (event) => {
   self.skipWaiting();
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
-      console.log('[SW] Precaching core assets for Oficios Ahome (v6.6)');
+      console.log('[SW] Precaching core assets for Oficios Ahome (v6.10)');
       return cache.addAll(STATIC_ASSETS);
     })
   );

@@ -79,6 +79,9 @@
   <!-- Tipografías Google Fonts: Corporate Trust (Plus Jakarta Sans, Inter, JetBrains Mono) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://unpkg.com" crossorigin>
+  <link rel="dns-prefetch" href="https://script.google.com">
+  <link rel="dns-prefetch" href="https://tile.openstreetmap.org">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <!-- Leaflet CSS y MarkerCluster CSS para Mapa y Agrupación Inteligente -->
@@ -378,6 +381,10 @@
     button, a, select, input, label {
       touch-action: manipulation;
     }
+    #cards-container > article {
+      content-visibility: auto;
+      contain-intrinsic-size: 1px 380px;
+    }
     @media (max-width: 768px) {
       /* Prevenir auto-zoom forzado en iOS Safari y navegadores móviles al enfocar campos */
       input[type="text"],
@@ -388,9 +395,25 @@
       textarea {
         font-size: 16px !important;
       }
+      /* Desactivar blur costoso en GPU para scroll a 60fps en teléfonos de gama baja */
       .blob-ambient {
-        filter: blur(50px);
-        opacity: 0.1;
+        display: none !important;
+      }
+      .backdrop-blur-md,
+      .backdrop-blur-sm {
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .blob-ambient {
+        display: none !important;
       }
     }
     @media (hover: none) {
@@ -763,19 +786,32 @@
         <div class="lg:col-span-5 xl:col-span-6 2xl:col-span-6 flex flex-col items-center lg:items-end justify-center relative select-none w-full min-w-0">
           
           <div class="hero-diffused-wrapper">
-            <!-- Glow detrás de la imagen -->
-            <div class="absolute w-72 sm:w-96 h-72 sm:h-96 bg-zinc-400/20 dark:bg-zinc-600/15 rounded-full blur-3xl pointer-events-none -z-10"></div>
+            <!-- Glow detrás de la imagen (solo desktop para mantener 60fps en móviles) -->
+            <div class="hidden md:block absolute w-72 sm:w-96 h-72 sm:h-96 bg-zinc-400/20 dark:bg-zinc-600/15 rounded-full blur-3xl pointer-events-none -z-10"></div>
             
             <div class="hero-diffused-img-container group">
               <img 
                 id="hero-random-image" 
-                src="./images/hero_oficio_1.jpg" 
                 alt="Oficios en Los Mochis y Ahome" 
                 class="hero-diffused-img"
                 loading="eager"
                 decoding="async"
                 fetchpriority="high"
               />
+              <noscript><img src="./images/hero_oficio_1.jpg" alt="Oficios en Los Mochis y Ahome" class="hero-diffused-img" /></noscript>
+              <script>
+                (function(){
+                  var imgs=[
+                    ['./images/hero_oficio_1.jpg','Técnico mecánico y mantenimiento en Ahome','Mantenimiento & Mecánica'],
+                    ['./images/hero_oficio_2.jpg','Artesano de oficios tradicionales en Sinaloa','Artesanía & Oficios'],
+                    ['./images/hero_oficio_3.jpg','Albañiles y construcción en Los Mochis','Albañilería & Obra'],
+                    ['./images/hero_oficio_4.jpg','Carpintería y ebanistería fina en Ahome','Carpintería & Madera']
+                  ];
+                  var pick=imgs[Math.floor(Math.random()*imgs.length)];
+                  var el=document.getElementById('hero-random-image');
+                  if(el){el.src=pick[0];el.alt=pick[1];el.dataset.heroReady='1';el.dataset.heroLabel=pick[2];}
+                })();
+              </script>
               
               <!-- Etiqueta Flotante Difusa de Oficio -->
               <div class="absolute bottom-3 right-3 sm:bottom-6 sm:right-6 px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full bg-black/80 dark:bg-zinc-900/90 backdrop-blur-md border border-white/20 dark:border-zinc-700 text-[10px] sm:text-[11px] font-mono font-bold text-white shadow-lg flex items-center gap-2 pointer-events-none transition group-hover:bg-black/95">
@@ -1949,12 +1985,19 @@
   </div>
 
   <!-- Leaflet.js y Leaflet.markercluster para el mapa cívico y agrupación inteligente -->
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+  <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script defer src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
   <!-- Script Principal de la Aplicación -->
-  <script src="./app.js?v=6.6"></script>
-  <!-- Experimentos React Bits (Activación Exclusiva en Localhost) -->
-  <script src="./scripts/reactbits-local.js"></script>
+  <script defer src="./app.js?v=6.10"></script>
+  <!-- Experimentos React Bits (Carga exclusiva en Localhost para 0 KB en producción) -->
+  <script>
+    if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol === 'file:' || location.search.indexOf('reactbits=true') !== -1) {
+      var rb = document.createElement('script');
+      rb.src = './scripts/reactbits-local.js';
+      rb.defer = true;
+      document.body.appendChild(rb);
+    }
+  </script>
 
 </body>
 </html>
