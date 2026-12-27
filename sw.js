@@ -1,7 +1,8 @@
-const CACHE_NAME = 'oficios-ahome-v6.8';
+const CACHE_NAME = 'oficios-ahome-v6.9';
 const STATIC_ASSETS = [
   './',
   './index.html',
+  './sumar-oficio.html',
   './sobre-nosotros.html',
   './terminos-y-privacidad.html',
   './app.js',

@@ -792,6 +792,22 @@ function bootApp() {
   try { initAuxilioNocturnoListeners(); } catch (e) { console.warn('initAuxilioNocturnoListeners:', e); }
   try { initNetworkListeners(); } catch (e) { console.warn('initNetworkListeners:', e); }
   try { initPhotoUploadListeners(); } catch (e) { console.warn('initPhotoUploadListeners:', e); }
+  if (elements.formRegister && !elements.modalRegister) {
+    setTimeout(() => {
+      try {
+        const currentZona = elements.regZona ? elements.regZona.value : '';
+        if (currentZona) {
+          const base = getBaseCoordsForZona(currentZona);
+          setPickerCoords(base[0], base[1], false);
+        } else {
+          setPickerCoords(25.7928, -108.9967, false);
+        }
+        initOrUpdateRegisterPickerMap();
+      } catch (e) {
+        console.warn('initRegisterPageMap:', e);
+      }
+    }, 150);
+  }
   try { initServiceWorker(); } catch (e) { console.warn('initServiceWorker:', e); }
   try { initPwaInstall(); } catch (e) { console.warn('initPwaInstall:', e); }
   try { loadOficiosData(); } catch (e) { console.warn('loadOficiosData:', e); }
@@ -3413,6 +3429,7 @@ function resetAllFilters() {
 const CARDS_PER_PAGE = 12;
 
 function renderCards(list) {
+  if (!elements.cardsContainer) return;
   elements.cardsContainer.innerHTML = '';
 
   if (list.length === 0) {
@@ -4273,6 +4290,10 @@ function initOrUpdateRegisterPickerMap() {
 // MANEJO DEL FORMULARIO "SUMA TU OFICIO"
 // ============================================================================
 function openRegisterModal() {
+  if (!elements.modalRegister) {
+    window.location.href = './sumar-oficio.html';
+    return;
+  }
   elements.modalRegister.classList.remove('hidden');
   document.body.classList.add('overflow-hidden');
   if (window.matchMedia && window.matchMedia('(min-width: 769px) and (hover: hover)').matches) {
@@ -4298,6 +4319,7 @@ function openRegisterModal() {
 }
 
 function closeRegisterModal() {
+  if (!elements.modalRegister) return;
   elements.modalRegister.classList.add('hidden');
   syncBodyScrollLock();
 }
@@ -4440,6 +4462,12 @@ async function handleRegisterSubmit(e) {
   renderUploadedPhotosPreview();
 
   closeRegisterModal();
+
+  const successBanner = document.getElementById('register-success-banner');
+  if (successBanner) {
+    successBanner.classList.remove('hidden');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
 
   // Mensaje claro de confirmación de revisión comunitaria (hasta 24 horas)
   showToast('¡Ficha recibida con éxito! Revisaremos tus datos y la publicaremos en el mapa lo antes posible (puede tardar hasta 24 horas).', '⏳', 7000);

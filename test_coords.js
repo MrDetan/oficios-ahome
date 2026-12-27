@@ -98,7 +98,8 @@ console.log('✓ Circular orbital distribution stays strictly inside the neighbo
 
 // 5. Test all options in index.html
 const indexHtml = fs.readFileSync('index.html', 'utf8');
-const regZonaMatch = indexHtml.match(/<select[^>]*id="reg-zona"[^>]*>([\s\S]*?)<\/select>/);
+const sumarOficioHtml = fs.existsSync('sumar-oficio.html') ? fs.readFileSync('sumar-oficio.html', 'utf8') : indexHtml;
+const regZonaMatch = sumarOficioHtml.match(/<select[^>]*id="reg-zona"[^>]*>([\s\S]*?)<\/select>/);
 const optionRegex = /<option\s+value="([^"]+)">/g;
 let match;
 let count = 0;
@@ -115,15 +116,15 @@ console.log(`✓ All ${count} options in reg-zona resolve cleanly to valid geogr
 // 6. Test WhatsApp contact and compromiso disclaimer
 assert.ok(indexHtml.includes('668 395 6301'), 'indexHtml must contain WhatsApp number 668 395 6301');
 assert.ok(indexHtml.includes('https://wa.me/526683956301'), 'indexHtml must contain direct WhatsApp link');
-assert.ok(indexHtml.includes('id="reg-compromiso"'), 'indexHtml must contain reg-compromiso checkbox');
-assert.ok(indexHtml.includes('name="compromiso" required'), 'reg-compromiso must be required');
+assert.ok(sumarOficioHtml.includes('id="reg-compromiso"'), 'sumarOficioHtml must contain reg-compromiso checkbox');
+assert.ok(sumarOficioHtml.includes('name="compromiso" required'), 'reg-compromiso must be required');
 assert.ok(appJs.includes("formData.get('compromiso') === 'on'"), 'app.js must validate compromiso checkbox');
 console.log('✓ WhatsApp contact section (668 395 6301) and compromiso disclaimer verified');
 
 // 7. Test Fotos de Trabajos Reales (enlaceTrabajos)
-assert.ok(indexHtml.includes('id="reg-enlace-trabajos"'), 'indexHtml must contain reg-enlace-trabajos input');
-assert.ok(indexHtml.includes('name="enlaceTrabajos"'), 'indexHtml must have input with name="enlaceTrabajos"');
-assert.ok(indexHtml.includes('Facebook / Instagram / Drive / Imgur'), 'indexHtml must mention Facebook, Instagram, Drive, Imgur');
+assert.ok(sumarOficioHtml.includes('id="reg-enlace-trabajos"'), 'sumarOficioHtml must contain reg-enlace-trabajos input');
+assert.ok(sumarOficioHtml.includes('name="enlaceTrabajos"'), 'sumarOficioHtml must have input with name="enlaceTrabajos"');
+assert.ok(sumarOficioHtml.includes('Facebook / Instagram / Drive / Imgur'), 'sumarOficioHtml must mention Facebook, Instagram, Drive, Imgur');
 
 // Test getEnlaceTrabajosInfo helper
 const getEnlaceCode = appJs.match(/function getEnlaceTrabajosInfo[\s\S]*?\n\}/)[0];
@@ -256,11 +257,11 @@ console.log('  Share message sample:\n' + formattedShareMsg.split('\n').map(l =>
 console.log('✓ Botón "Compartir por WhatsApp": navigator.share nativo, fallback a api.whatsapp.com, ficha completa y botón en tarjetas');
 
 // 11. Test Selector Interactivo de Ubicación: Mini-mapa, Pin Arrastrable y Botón GPS
-assert.ok(indexHtml.includes('id="reg-map-picker"'), 'indexHtml must contain #reg-map-picker container');
-assert.ok(indexHtml.includes('id="btn-reg-use-gps"'), 'indexHtml must contain #btn-reg-use-gps button');
-assert.ok(indexHtml.includes('id="reg-coords-display"'), 'indexHtml must contain #reg-coords-display element');
-assert.ok(indexHtml.includes('id="reg-lat"'), 'indexHtml must contain #reg-lat input');
-assert.ok(indexHtml.includes('id="reg-lng"'), 'indexHtml must contain #reg-lng input');
+assert.ok(sumarOficioHtml.includes('id="reg-map-picker"'), 'sumarOficioHtml must contain #reg-map-picker container');
+assert.ok(sumarOficioHtml.includes('id="btn-reg-use-gps"'), 'sumarOficioHtml must contain #btn-reg-use-gps button');
+assert.ok(sumarOficioHtml.includes('id="reg-coords-display"'), 'sumarOficioHtml must contain #reg-coords-display element');
+assert.ok(sumarOficioHtml.includes('id="reg-lat"'), 'sumarOficioHtml must contain #reg-lat input');
+assert.ok(sumarOficioHtml.includes('id="reg-lng"'), 'sumarOficioHtml must contain #reg-lng input');
 
 // Verify app.js handlers
 assert.ok(appJs.includes('function initOrUpdateRegisterPickerMap'), 'app.js must define initOrUpdateRegisterPickerMap');
@@ -403,6 +404,8 @@ assert.ok(sobreNosotrosHtml.includes('“UN LUGAR DONDE CREAMOS COSAS PARA MUNDO
 assert.ok(sobreNosotrosHtml.includes('swiss-modular-grid'), 'sobre-nosotros.html must use PolyLab swiss-modular-grid');
 assert.ok(sobreNosotrosHtml.includes('href="./terminos-y-privacidad.html"'), 'sobre-nosotros.html must link to terminos-y-privacidad.html');
 assert.ok(indexHtml.includes('href="./sobre-nosotros.html"'), 'index.html must link to sobre-nosotros.html');
+assert.ok(fs.existsSync(path.join(__dirname, 'sumar-oficio.html')), 'sumar-oficio.html must exist as a dedicated standalone page');
+assert.ok(indexHtml.includes('href="./sumar-oficio.html"'), 'index.html must link to sumar-oficio.html');
 assert.ok(indexHtml.includes('href="./terminos-y-privacidad.html"'), 'index.html header must link to terminos-y-privacidad.html');
 assert.ok(!indexHtml.includes('href="#seccion-mapa-central">'), 'Header must not contain the old fast map button');
 console.log('✓ 💡 Sobre Nosotros (sobre-nosotros.html & PolyLab Studio Aesthetic): Página dedicada y estética contemporánea verificadas');
