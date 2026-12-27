@@ -322,6 +322,11 @@
       justify-content: center;
       overflow: hidden;
     }
+    @media (max-width: 639px) {
+      .hero-diffused-img-container {
+        height: 180px;
+      }
+    }
     @media (min-width: 640px) {
       .hero-diffused-img-container {
         height: 300px;
@@ -625,6 +630,9 @@
         <a href="#seccion-mapa-central" class="px-3.5 py-1.5 rounded-lg hover:text-black dark:hover:text-white transition">
           🗺️ Mapa en Vivo
         </a>
+        <a href="./sumar-oficio.html" class="px-3.5 py-1.5 rounded-lg hover:text-black dark:hover:text-white transition">
+          ➕ Sumar Oficio
+        </a>
         <a href="./sobre-nosotros.html" class="px-3.5 py-1.5 rounded-lg hover:text-black dark:hover:text-white transition">
           🏛️ Sobre Nosotros
         </a>
@@ -656,6 +664,9 @@
         <a href="#seccion-mapa-central" class="px-3 py-1.5 rounded-lg text-zinc-700 dark:text-zinc-300 hover:bg-white dark:hover:bg-zinc-800 hover:text-black dark:hover:text-white text-xs font-bold transition whitespace-nowrap">
           🗺️ Mapa en Vivo
         </a>
+        <a href="./sumar-oficio.html" class="px-3 py-1.5 rounded-lg text-zinc-700 dark:text-zinc-300 hover:bg-white dark:hover:bg-zinc-800 hover:text-black dark:hover:text-white text-xs font-bold transition whitespace-nowrap">
+          ➕ Sumar Oficio
+        </a>
         <a href="./sobre-nosotros.html" class="px-3 py-1.5 rounded-lg text-zinc-700 dark:text-zinc-300 hover:bg-white dark:hover:bg-zinc-800 hover:text-black dark:hover:text-white text-xs font-bold transition whitespace-nowrap">
           🏛️ Sobre Nosotros
         </a>
@@ -669,18 +680,18 @@
   <!-- ========================================================================= -->
   <!-- HERO SECTION: FULL-WIDTH COMMAND HUB (MONOCHROME)                           -->
   <!-- ========================================================================= -->
-  <section class="w-full relative overflow-hidden bg-gradient-to-b from-zinc-100/60 via-white to-zinc-50 dark:from-[#09090B] dark:via-[#121215] dark:to-[#09090B] border-b border-zinc-200 dark:border-zinc-800 flex flex-col justify-between pt-8 pb-8 sm:pt-10 sm:pb-10 lg:pt-10 lg:pb-12">
+  <section class="w-full relative overflow-hidden bg-gradient-to-b from-zinc-100/60 via-white to-zinc-50 dark:from-[#09090B] dark:via-[#121215] dark:to-[#09090B] border-b border-zinc-200 dark:border-zinc-800 flex flex-col justify-between pt-5 pb-6 sm:pt-8 sm:pb-9 lg:pt-10 lg:pb-12">
     
     <!-- Orbe de iluminación atmosférica extendido en escala de grises -->
-    <div class="absolute -top-32 left-1/3 w-[900px] h-[600px] bg-gradient-to-tr from-zinc-300/30 via-zinc-200/20 to-transparent dark:from-zinc-700/20 dark:via-zinc-800/15 dark:to-transparent rounded-full blur-3xl pointer-events-none"></div>
+    <div class="hidden md:block absolute -top-32 left-1/3 w-[900px] h-[600px] bg-gradient-to-tr from-zinc-300/30 via-zinc-200/20 to-transparent dark:from-zinc-700/20 dark:via-zinc-800/15 dark:to-transparent rounded-full blur-3xl pointer-events-none"></div>
 
-    <div class="w-full px-4 sm:px-8 md:px-12 lg:px-14 xl:px-16 2xl:px-24 relative z-10 flex flex-col justify-center space-y-6 sm:space-y-8">
+    <div class="w-full px-4 sm:px-8 md:px-12 lg:px-14 xl:px-16 2xl:px-24 relative z-10 flex flex-col justify-center space-y-4 sm:space-y-7">
       
       <!-- Grid Asimétrico Full-Width: Componentes a la Izquierda y Foto Difuminada a la Derecha -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 xl:gap-14 items-center w-full">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8 lg:gap-10 xl:gap-14 items-center w-full">
         
         <!-- Columna Izquierda: Textos, Buscador y Categorías Rápidas -->
-        <div class="lg:col-span-7 xl:col-span-6 2xl:col-span-6 text-left space-y-5 sm:space-y-6 min-w-0 w-full">
+        <div class="lg:col-span-7 xl:col-span-6 2xl:col-span-6 text-left space-y-3.5 sm:space-y-5 min-w-0 w-full">
           
           <!-- Titular Display Expansivo Blanco y Negro -->
           <h1 class="text-3xl sm:text-4xl lg:text-5xl xl:text-6xl font-extrabold tracking-tight text-zinc-950 dark:text-white leading-[1.08] font-heading">
@@ -1204,15 +1215,6 @@
     </section>
 
   </main>
-
-  <!-- Banner Flotante Fijo en Móviles para Registrar Oficio -->
-  <div class="md:hidden fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-4 z-30">
-    <a href="./sumar-oficio.html" id="btn-float-add" class="flex items-center gap-2 px-5 py-3.5 btn-gradient-primary font-extrabold text-sm rounded-full shadow-hover transition transform active:scale-95 cursor-pointer">
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
-      <span>Suma tu oficio</span>
-    </a>
-  </div>
-
 
   <!-- Pie de Página Cívico Blanco y Negro -->
   <footer class="bg-white dark:bg-[#09090B] border-t border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 text-xs pt-10 pb-24 md:py-10 mt-16 transition-colors duration-200 relative z-10">

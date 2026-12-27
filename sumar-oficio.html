@@ -1016,62 +1016,31 @@
           </div>
         </div>
 
-        <!-- Aviso de Privacidad Cívica -->
-        <div class="bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700 rounded-2xl p-4 text-xs text-zinc-700 dark:text-zinc-300 space-y-1.5">
-          <div class="font-bold flex items-center gap-1.5 text-zinc-950 dark:text-white">
-            <span>🛡️</span> Privacidad Cívica
+        <!-- Bloque Compacto: Privacidad, Compromiso y Revisión (24h) -->
+        <div class="p-4 bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700 rounded-2xl space-y-3 text-xs text-zinc-700 dark:text-zinc-300">
+          <div class="font-bold flex items-center gap-1.5 text-zinc-950 dark:text-white text-sm font-heading">
+            <span>🛡️</span> Compromiso cívico y publicación
           </div>
-          <p class="leading-relaxed">
-            Este es un directorio público abierto. <strong>No proporciones tu dirección particular ni información bancaria</strong>; únicamente tu zona/colonia de trabajo, tus fotos laborales y tu teléfono directo.
-          </p>
-        </div>
+          <ul class="space-y-1.5 text-[11.5px] leading-relaxed list-disc pl-4">
+            <li><strong>Privacidad:</strong> No pongas tu dirección exacta ni datos bancarios; solo tu colonia/zona, fotos laborales y teléfono.</li>
+            <li><strong>Bajas y reputación:</strong> Si ya no puedes atender, pide tu baja al WhatsApp <a href="https://wa.me/526683956301?text=Hola,%20solicito%20la%20baja%20de%20mi%20oficio%20en%20Oficios%20Ahome" target="_blank" rel="noopener noreferrer" class="font-bold text-zinc-950 dark:text-white underline font-mono">668 395 6301</a>.</li>
+            <li><strong>Revisión manual:</strong> Cada ficha se verifica antes de publicarse (puede tardar hasta <strong>24 horas</strong>).</li>
+          </ul>
 
-        <!-- Aclaración Obligatoria de Responsabilidad y Cuidado de Reputación -->
-        <div class="p-4 bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-300 dark:border-zinc-700 rounded-2xl space-y-2.5 text-xs text-zinc-800 dark:text-zinc-200">
-          <div class="flex items-center gap-2 font-bold text-zinc-950 dark:text-white text-sm font-heading">
-            <span class="text-base">📢</span>
-            <span>Aclaración Importante: Cuidado de tu Reputación</span>
-          </div>
-          <p class="leading-relaxed text-zinc-700 dark:text-zinc-300">
-            Al registrar tu oficio en esta plataforma comunitaria, <strong>asumes la responsabilidad de responder con seriedad los mensajes y llamadas</strong> que te envíen los vecinos de Ahome.
-          </p>
-          <div class="bg-white dark:bg-zinc-900 p-3.5 rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 text-[11.5px] leading-relaxed space-y-1">
-            <p class="font-bold text-zinc-950 dark:text-white flex items-center gap-1.5">
-              <span>⚠️</span> ¿Saldrás de la ciudad, te saturaste de trabajo o no puedes atender?
-            </p>
-            <p>
-              Es tu responsabilidad solicitar la <strong>baja temporal o permanente</strong> de tu ficha mandando mensaje de WhatsApp al <a href="https://wa.me/526683956301?text=Hola,%20solicito%20la%20baja%20de%20mi%20oficio%20en%20Oficios%20Ahome" target="_blank" rel="noopener noreferrer" class="font-bold text-zinc-950 dark:text-white underline font-mono">668 395 6301</a>.
-            </p>
-            <p class="text-zinc-500 dark:text-zinc-400 italic text-[11px]">
-              Así evitas que los vecinos busquen tu servicio sin respuesta, protegiendo tu buena reputación profesional y la confianza comunitaria.
-            </p>
-          </div>
-          <label class="flex items-start gap-2.5 cursor-pointer pt-1 text-zinc-950 dark:text-white font-semibold select-none">
-            <input type="checkbox" id="reg-compromiso" name="compromiso" required class="mt-0.5 w-4 h-4 text-black rounded border-zinc-300 focus:ring-black dark:focus:ring-white">
-            <span class="text-[11.5px] leading-snug">
-              Comprendo mi responsabilidad de responder los mensajes de los clientes o solicitar mi baja temporal o permanente al WhatsApp <strong class="text-zinc-950 dark:text-white font-mono">668 395 6301</strong> para cuidar mi reputación. <span class="text-rose-600">*</span>
-            </span>
-          </label>
-        </div>
+          <div class="pt-2 border-t border-zinc-200 dark:border-zinc-700 space-y-2.5">
+            <label class="flex items-start gap-2.5 cursor-pointer text-zinc-950 dark:text-white font-semibold select-none">
+              <input type="checkbox" id="reg-compromiso" name="compromiso" required class="mt-0.5 w-4 h-4 text-black rounded border-zinc-300 focus:ring-black dark:focus:ring-white shrink-0">
+              <span class="text-[11.5px] leading-snug">
+                Me comprometo a responder a los vecinos o solicitar mi baja al WhatsApp <strong class="font-mono">668 395 6301</strong>. <span class="text-rose-600">*</span>
+              </span>
+            </label>
 
-        <!-- Aceptación de Aviso de Privacidad y Términos Cívicos (LFPDPPP) -->
-        <div class="p-3.5 bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700 rounded-2xl space-y-1.5">
-          <label class="flex items-start gap-2.5 cursor-pointer text-zinc-900 dark:text-zinc-100 font-semibold select-none">
-            <input type="checkbox" id="reg-privacy-terms" name="privacyTerms" required class="mt-0.5 w-4 h-4 text-black rounded border-zinc-300 focus:ring-black dark:focus:ring-white">
-            <span class="text-[11.5px] leading-snug text-zinc-700 dark:text-zinc-300">
-              Acepto que mis datos comerciales de contacto y fotos de trabajo sean públicos en este directorio vecinal y confirmo que he leído y acepto los <a href="./terminos-y-privacidad.html" target="_blank" rel="noopener noreferrer" class="text-zinc-950 dark:text-white font-bold underline inline-flex items-center gap-0.5">Términos Cívicos, Deslinde y Aviso de Privacidad (LFPDPPP) <span class="text-[10px]">↗</span></a>. <span class="text-rose-600">*</span>
-            </span>
-          </label>
-        </div>
-
-        <!-- Aclaración de Validación Comunitaria (24 Horas) -->
-        <div class="p-3.5 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 rounded-2xl flex items-start gap-3 text-xs text-amber-900 dark:text-amber-200">
-          <span class="text-base leading-none">⏳</span>
-          <div class="space-y-0.5">
-            <strong class="font-bold text-amber-950 dark:text-amber-100">Aviso de revisión y publicación:</strong>
-            <p class="text-[11.5px] leading-relaxed text-amber-800 dark:text-amber-300">
-              Para cuidar la confianza vecinal y evitar fraudes, cada ficha es revisada manualmente antes de aparecer en el directorio. Tu ficha puede tardar hasta <strong>24 horas</strong> en mostrarse en el mapa público, pero la registraremos y activaremos lo antes posible.
-            </p>
+            <label class="flex items-start gap-2.5 cursor-pointer text-zinc-900 dark:text-zinc-100 font-semibold select-none">
+              <input type="checkbox" id="reg-privacy-terms" name="privacyTerms" required class="mt-0.5 w-4 h-4 text-black rounded border-zinc-300 focus:ring-black dark:focus:ring-white shrink-0">
+              <span class="text-[11.5px] leading-snug text-zinc-700 dark:text-zinc-300">
+                Acepto hacer públicos mis datos comerciales y confirmo los <a href="./terminos-y-privacidad.html" target="_blank" rel="noopener noreferrer" class="text-zinc-950 dark:text-white font-bold underline inline-flex items-center gap-0.5">Términos y Aviso de Privacidad (LFPDPPP) <span class="text-[10px]">↗</span></a>. <span class="text-rose-600">*</span>
+              </span>
+            </label>
           </div>
         </div>
 
