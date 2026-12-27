@@ -554,73 +554,68 @@
     </nav>
   </header>
 
-  <main class="flex-1 max-w-2xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10 relative z-10">
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 lg:py-10 relative z-10">
     <!-- Banner de éxito tras enviar -->
-    <div id="register-success-banner" class="hidden mb-6 p-5 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-300 dark:border-emerald-700 rounded-2xl space-y-2 shadow-sm">
-      <div class="flex items-center gap-2 font-extrabold text-emerald-900 dark:text-emerald-200 text-base">
-        <span>✅</span>
-        <span>¡Ficha recibida con éxito!</span>
+    <div id="register-success-banner" class="hidden mb-6 p-5 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-300 dark:border-emerald-700 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
+      <div class="space-y-1">
+        <div class="flex items-center gap-2 font-extrabold text-emerald-900 dark:text-emerald-200 text-base">
+          <span>✅</span>
+          <span>¡Ficha recibida con éxito!</span>
+        </div>
+        <p class="text-xs sm:text-sm text-emerald-800 dark:text-emerald-300 leading-relaxed">
+          Revisaremos tus datos y publicaremos tu oficio en el mapa y directorio lo antes posible (puede tardar hasta <strong>24 horas</strong>).
+        </p>
       </div>
-      <p class="text-xs sm:text-sm text-emerald-800 dark:text-emerald-300 leading-relaxed">
-        Revisaremos tus datos y publicaremos tu oficio en el mapa y directorio lo antes posible (puede tardar hasta <strong>24 horas</strong>).
-      </p>
-      <div class="pt-1">
-        <a href="./" class="inline-flex items-center gap-1.5 px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold rounded-xl transition">
-          ← Volver al directorio
+      <a href="./" class="shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold rounded-xl transition">
+        ← Volver al directorio
+      </a>
+    </div>
+
+    <!-- Encabezado Superior Full-Width -->
+    <div class="bg-white dark:bg-zinc-900 rounded-2xl sm:rounded-3xl p-5 sm:p-7 shadow-soft border border-zinc-200 dark:border-zinc-800 mb-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+      <div class="space-y-2 max-w-2xl">
+        <span class="inline-block px-2.5 py-0.5 rounded-md text-[11px] font-mono font-bold uppercase tracking-wider bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700">
+          Registro Abierto y Gratuito
+        </span>
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-zinc-950 dark:text-white font-heading tracking-tight">Suma tu oficio gratis</h1>
+        <p class="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
+          Tus datos comerciales y fotos de trabajos <strong>(puedes subir hasta 5 fotos)</strong> se publicarán en el mapa y directorio para que los vecinos de Ahome te contacten directamente sin intermediarios.
+        </p>
+      </div>
+
+      <!-- Opción Alternativa: Registro Asistido por WhatsApp -->
+      <div class="p-4 bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/60 rounded-2xl flex flex-col sm:flex-row lg:flex-col xl:flex-row sm:items-center justify-between gap-3 lg:max-w-md shrink-0">
+        <div class="space-y-0.5">
+          <div class="text-xs font-bold text-emerald-900 dark:text-emerald-300 flex items-center gap-1.5">
+            <span>📲</span> ¿Prefieres registrarte por WhatsApp?
+          </div>
+          <div class="text-[11px] text-emerald-800 dark:text-emerald-400 leading-snug">Si prefieres, mándanos tus datos en un mensaje directo.</div>
+        </div>
+        <a 
+          href="https://wa.me/526683956301?text=Hola,%20quiero%20registrar%20mi%20oficio%20en%20Oficios%20Ahome:%0A-%20Nombre%20o%20Taller:%20%0A-%20Oficio%20Principal:%20%0A-%20Sindicatura%20o%20Colonia:%20%0A-%20Teléfono%20de%20contacto:%20%0A-%20¿Atiendes%20urgencias%2024h?%20(Sí/No):%20%0A-%20Descripción%20breve:"
+          target="_blank" 
+          rel="noopener noreferrer"
+          class="shrink-0 px-4 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold rounded-xl transition text-center shadow-sm whitespace-nowrap"
+        >
+          Registrar por WhatsApp
         </a>
       </div>
     </div>
 
-    <div class="bg-white dark:bg-zinc-900 rounded-2xl sm:rounded-3xl p-5 sm:p-8 shadow-soft border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100">
-      <!-- Encabezado del Formulario -->
-      <div class="space-y-1 mb-5">
-        <span class="inline-block px-2.5 py-0.5 rounded-md text-[11px] font-mono font-bold uppercase tracking-wider bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700">
-          Registro Abierto y Gratuito
-        </span>
-        <h3 class="text-xl font-extrabold text-zinc-950 dark:text-white font-heading">Suma tu oficio gratis</h3>
-        <p class="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
-          Tus datos y fotos de trabajos <strong>(puedes subir hasta 5 fotos)</strong> se publicarán en el mapa y en el directorio para que los vecinos de Ahome te contacten directamente.
-        </p>
-      </div>
+    <!-- Formulario Principal en Cuadrícula Responsiva de Pantalla Completa -->
+    <form id="form-register" class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+      <!-- Honeypot Invisible Anti-Spam -->
+      <input type="text" name="empresa_verificacion" id="reg-honeypot" style="display:none !important; position:absolute; left:-9999px;" tabindex="-1" autocomplete="off" aria-hidden="true">
 
-      <!-- Aviso de Privacidad Cívica y Compromiso Laboral -->
-      <div class="bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700 rounded-2xl p-4 mb-5 text-xs text-zinc-700 dark:text-zinc-300 space-y-2">
-        <div class="font-bold flex items-center gap-1.5 text-zinc-950 dark:text-white">
-          <span>🛡️</span> Privacidad Cívica y Compromiso Comunitario
+      <!-- COLUMNA IZQUIERDA: Información del Oficio, Contacto y Fotos -->
+      <div class="lg:col-span-6 space-y-5 bg-white dark:bg-zinc-900 rounded-2xl sm:rounded-3xl p-5 sm:p-7 shadow-soft border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100">
+        <div class="pb-3 border-b border-zinc-200 dark:border-zinc-800 flex items-center gap-2">
+          <span class="w-7 h-7 rounded-lg bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 font-mono font-bold text-xs flex items-center justify-center">1</span>
+          <h2 class="text-sm sm:text-base font-extrabold text-zinc-950 dark:text-white font-heading">Datos de tu oficio y contacto</h2>
         </div>
-        <p class="leading-relaxed">
-          Este es un directorio público abierto. <strong>No proporciones tu dirección particular ni información bancaria</strong>; únicamente tu zona/colonia de trabajo, tus fotos laborales y tu teléfono directo.
-        </p>
-        <p class="leading-relaxed text-[11.5px] border-t border-zinc-200 dark:border-zinc-700 pt-2 text-zinc-700 dark:text-zinc-300">
-          <strong class="font-bold text-zinc-900 dark:text-white">Responsabilidad:</strong> Tienes el compromiso de responder oportunamente los mensajes o solicitar tu baja temporal/permanente al WhatsApp <strong class="text-zinc-950 dark:text-white font-mono">668 395 6301</strong> para cuidar tu reputación.
-        </p>
-      </div>
 
-      <!-- Formulario -->
-      <form id="form-register" class="space-y-4">
-        
-        <!-- Honeypot Invisible Anti-Spam (Si se llena, el bot es descartado) -->
-        <input type="text" name="empresa_verificacion" id="reg-honeypot" style="display:none !important; position:absolute; left:-9999px;" tabindex="-1" autocomplete="off" aria-hidden="true">
-
-        <!-- Opción Alternativa: Registro Asistido por WhatsApp -->
-        <div class="p-3.5 bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/60 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div class="space-y-0.5">
-            <div class="text-xs font-bold text-emerald-900 dark:text-emerald-300 flex items-center gap-1.5">
-              <span>📲</span> ¿Prefieres registrarte por WhatsApp?
-            </div>
-            <div class="text-[11px] text-emerald-800 dark:text-emerald-400">Si no tienes tiempo de llenar la forma, mándanos tus datos en un mensaje directo.</div>
-          </div>
-          <a 
-            href="https://wa.me/526683956301?text=Hola,%20quiero%20registrar%20mi%20oficio%20en%20Oficios%20Ahome:%0A-%20Nombre%20o%20Taller:%20%0A-%20Oficio%20Principal:%20%0A-%20Sindicatura%20o%20Colonia:%20%0A-%20Teléfono%20de%20contacto:%20%0A-%20¿Atiendes%20urgencias%2024h?%20(Sí/No):%20%0A-%20Descripción%20breve:"
-            target="_blank" 
-            rel="noopener noreferrer"
-            class="shrink-0 px-3.5 py-2 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold rounded-xl transition text-center shadow-sm"
-          >
-            Registrar por WhatsApp
-          </a>
-        </div>
-        
-        <!-- Nombre o Nombre del Taller -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <!-- Nombre o Nombre del Taller -->
         <div>
           <label for="reg-nombre" class="block text-xs font-bold text-zinc-800 dark:text-zinc-200 mb-1.5">
             Nombre del Prestador o Taller <span class="text-rose-500">*</span>
@@ -634,8 +629,7 @@
             class="w-full px-3.5 py-2.5 text-sm bg-zinc-50 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 border border-zinc-300 dark:border-zinc-700 rounded-xl focus:ring-2 focus:ring-black dark:focus:ring-white focus:bg-white dark:focus:bg-zinc-900 outline-none transition placeholder:text-zinc-400 dark:placeholder:text-zinc-500"
           >
         </div>
-
-        <!-- Oficio Principal -->
+          <!-- Oficio Principal -->
         <div>
           <label for="reg-oficio" class="block text-xs font-bold text-zinc-800 dark:text-zinc-200 mb-1.5">
             Oficio Principal <span class="text-rose-500">*</span>
@@ -659,6 +653,152 @@
             <option value="Mecánica ligera">Mecánica Ligera y Frenos</option>
             <option value="Otros">Otro Oficio (Carpintería, Vidriería, etc.)</option>
           </select>
+        </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <!-- Teléfono de Contacto / WhatsApp -->
+        <div>
+          <label for="reg-telefono" class="block text-xs font-bold text-zinc-800 dark:text-zinc-200 mb-1.5">
+            Número de WhatsApp / Teléfono (10 dígitos) <span class="text-rose-500">*</span>
+          </label>
+          <div class="relative">
+            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-xs font-bold text-zinc-400 select-none">
+              🇲🇽 +52
+            </span>
+            <input 
+              type="tel" 
+              id="reg-telefono" 
+              name="telefono" 
+              required 
+              pattern="[0-9\s]{10,12}" 
+              maxlength="12" 
+              placeholder="668 123 4567"
+              class="w-full pl-16 pr-3.5 py-2.5 text-sm bg-zinc-50 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 border border-zinc-300 dark:border-zinc-700 rounded-xl focus:ring-2 focus:ring-black dark:focus:ring-white focus:bg-white dark:focus:bg-zinc-900 outline-none transition font-mono placeholder:text-zinc-400 dark:placeholder:text-zinc-500"
+            >
+          </div>
+        </div>
+          <!-- Palabras Clave o Trabajos Específicos -->
+        <div>
+          <label for="reg-palabras" class="block text-xs font-bold text-zinc-800 dark:text-zinc-200 mb-1.5">
+            Palabras clave de búsqueda (separadas por coma)
+          </label>
+          <input 
+            type="text" 
+            id="reg-palabras" 
+            name="palabrasClave" 
+            placeholder="ej. balcon, herrero, porton, soldadura, barandal"
+            class="w-full px-3.5 py-2.5 text-sm bg-zinc-50 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 border border-zinc-300 dark:border-zinc-700 rounded-xl focus:ring-2 focus:ring-black dark:focus:ring-white focus:bg-white dark:focus:bg-zinc-900 outline-none transition placeholder:text-zinc-400 dark:placeholder:text-zinc-500"
+          >
+        </div>
+        </div>
+
+        <!-- Breve Descripción del Servicio (con contador de caracteres) -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="reg-descripcion" class="text-xs font-bold text-zinc-800 dark:text-zinc-200">
+              Breve descripción del servicio <span class="text-rose-500">*</span>
+            </label>
+            <span id="char-counter" class="text-[11px] font-mono text-zinc-400">0/150</span>
+          </div>
+          <textarea 
+            id="reg-descripcion" 
+            name="descripcion" 
+            rows="3" 
+            maxlength="150" 
+            required 
+            placeholder="Describe qué trabajos realizas (ej. Herrería pesada, balcones ultra resistentes, portones y barandales a domicilio)."
+            class="w-full px-3.5 py-2.5 text-sm bg-zinc-50 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 border border-zinc-300 dark:border-zinc-700 rounded-xl focus:ring-2 focus:ring-black dark:focus:ring-white focus:bg-white dark:focus:bg-zinc-900 outline-none transition resize-none placeholder:text-zinc-400 dark:placeholder:text-zinc-500"
+          ></textarea>
+        </div>
+
+        <!-- Checkbox de Emergencias 24h -->
+        <div class="pt-1">
+          <label class="flex items-start gap-2.5 cursor-pointer text-xs font-semibold text-zinc-700 dark:text-zinc-300 select-none">
+            <input type="checkbox" id="reg-emergencias" name="emergencias" class="mt-0.5 w-4 h-4 text-black rounded border-zinc-300 focus:ring-black dark:focus:ring-white">
+            <span>¿Atiendes llamadas de emergencia fuera de horario o fines de semana?</span>
+          </label>
+        </div>
+
+        <div class="pt-2 border-t border-zinc-100 dark:border-zinc-800 space-y-5">
+          <!-- FOTO DEL TRABAJO / TALLER -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="block text-xs font-bold text-zinc-800 dark:text-zinc-200">
+              Fotos de tus trabajos o taller <span class="text-xs font-normal text-zinc-400">(Opcional)</span>
+            </label>
+            <span class="text-[11px] font-mono font-bold text-zinc-800 dark:text-zinc-200 bg-zinc-100 dark:bg-zinc-800 px-2.5 py-0.5 rounded-full border border-zinc-300 dark:border-zinc-700 flex items-center gap-1 shadow-sm">
+              <span>📸</span> Hasta 5 fotos
+            </span>
+          </div>
+          
+          <div class="space-y-2">
+            <!-- Zona de subida de archivo -->
+            <div class="flex items-center gap-2">
+              <label for="reg-foto-file" id="label-reg-foto-file" class="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2.5 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs font-bold rounded-xl border border-zinc-300 dark:border-zinc-700 transition shadow-sm">
+                <svg class="w-4 h-4 text-zinc-700 dark:text-zinc-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                <span id="label-foto-btn-text">Seleccionar fotos (hasta 5)</span>
+              </label>
+              <input type="file" id="reg-foto-file" accept="image/*" multiple class="hidden">
+              <span id="foto-limit-badge" class="text-[11px] text-zinc-500 font-mono font-medium">Máx. 5 fotos</span>
+            </div>
+
+            <!-- Opcional: Pegar URL de imagen -->
+            <input 
+              type="text" 
+              id="reg-foto-url" 
+              name="foto" 
+              placeholder="O pega el enlace de tu foto (https://...)" 
+              class="w-full px-3.5 py-2 text-xs bg-zinc-50 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 border border-zinc-300 dark:border-zinc-700 rounded-xl focus:ring-2 focus:ring-black dark:focus:ring-white focus:bg-white dark:focus:bg-zinc-900 outline-none transition placeholder:text-zinc-400 dark:placeholder:text-zinc-500"
+            >
+
+            <!-- Contenedor de Vista Previa de Fotos Múltiples -->
+            <div id="foto-preview-container" class="hidden space-y-1.5">
+              <div class="text-[11px] font-bold text-zinc-700 dark:text-zinc-300 flex items-center justify-between">
+                <span id="foto-preview-count">0 de 5 fotos listas para publicar:</span>
+                <button type="button" id="btn-remove-all-fotos" class="text-rose-600 hover:text-rose-800 text-[11px] font-semibold transition cursor-pointer">
+                  Quitar todas
+                </button>
+              </div>
+              <div id="foto-preview-grid" class="grid grid-cols-3 sm:grid-cols-5 gap-2">
+                <!-- Miniaturas generadas -->
+              </div>
+            </div>
+          </div>
+          <p class="text-[11px] text-zinc-500 dark:text-zinc-400 mt-1 flex items-start gap-1">
+            <span class="text-zinc-700 dark:text-zinc-300 font-bold">✓</span>
+            <span><strong>Aclaración:</strong> Puedes subir <strong>hasta 5 fotos</strong> de tus trabajos reales (ej. portones, balcones, reparaciones, instalaciones) para que tus vecinos conozcan tu experiencia.</span>
+          </p>
+        </div>
+          <!-- Redes Sociales / Portafolio Digital (Facebook, Instagram, TikTok, Drive, Imgur) -->
+        <div class="bg-zinc-100 dark:bg-zinc-800/80 p-3.5 rounded-2xl border border-zinc-200 dark:border-zinc-700 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-1">
+            <label for="reg-enlace-trabajos" class="block text-xs font-bold text-zinc-800 dark:text-zinc-200">
+              🌐 Redes sociales o portafolio digital <span class="text-xs font-normal text-zinc-400">(Opcional)</span>
+            </label>
+            <span class="text-[10px] font-mono font-bold text-zinc-700 dark:text-zinc-300 bg-zinc-200 dark:bg-zinc-700 px-2 py-0.5 rounded-full border border-zinc-300 dark:border-zinc-600">
+              Facebook / Instagram / Drive / Imgur
+            </span>
+          </div>
+          <input 
+            type="url" 
+            id="reg-enlace-trabajos" 
+            name="enlaceTrabajos" 
+            placeholder="ej. https://instagram.com/mi_perfil o https://facebook.com/mi_pagina"
+            class="w-full px-3.5 py-2 text-xs bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 border border-zinc-300 dark:border-zinc-700 rounded-xl focus:ring-2 focus:ring-black dark:focus:ring-white outline-none transition placeholder:text-zinc-400 dark:placeholder:text-zinc-500"
+          >
+          <p class="text-[11px] text-zinc-500 dark:text-zinc-400 leading-relaxed">
+            Comparte tu perfil de <strong>Instagram</strong>, página de <strong>Facebook</strong>, cuenta de <strong>TikTok</strong> o portafolio en la nube para que los clientes conozcan tus proyectos recientes.
+          </p>
+        </div>
+        </div>
+      </div>
+
+      <!-- COLUMNA DERECHA: Ubicación en el Mapa, Privacidad y Envío -->
+      <div class="lg:col-span-6 space-y-5 bg-white dark:bg-zinc-900 rounded-2xl sm:rounded-3xl p-5 sm:p-7 shadow-soft border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100">
+        <div class="pb-3 border-b border-zinc-200 dark:border-zinc-800 flex items-center gap-2">
+          <span class="w-7 h-7 rounded-lg bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 font-mono font-bold text-xs flex items-center justify-center">2</span>
+          <h2 class="text-sm sm:text-base font-extrabold text-zinc-950 dark:text-white font-heading">Ubicación en el mapa y publicación</h2>
         </div>
 
         <!-- Zona / Sindicatura / Colonia / Ejido -->
@@ -860,7 +1000,7 @@
             </p>
 
             <!-- Contenedor del Mini-Mapa Interactivo con Leaflet -->
-            <div id="reg-map-picker" class="w-full h-48 rounded-xl border border-zinc-300 dark:border-zinc-700 overflow-hidden relative shadow-inner z-0"></div>
+            <div id="reg-map-picker" class="w-full h-64 sm:h-72 lg:h-80 rounded-xl border border-zinc-300 dark:border-zinc-700 overflow-hidden relative shadow-inner z-0"></div>
 
             <div class="flex items-center justify-between text-[11px] text-zinc-600 dark:text-zinc-400 pt-0.5">
               <span class="flex items-center gap-1.5 font-mono">
@@ -876,139 +1016,14 @@
           </div>
         </div>
 
-        <!-- FOTO DEL TRABAJO / TALLER -->
-        <div>
-          <div class="flex items-center justify-between mb-1.5">
-            <label class="block text-xs font-bold text-zinc-800 dark:text-zinc-200">
-              Fotos de tus trabajos o taller <span class="text-xs font-normal text-zinc-400">(Opcional)</span>
-            </label>
-            <span class="text-[11px] font-mono font-bold text-zinc-800 dark:text-zinc-200 bg-zinc-100 dark:bg-zinc-800 px-2.5 py-0.5 rounded-full border border-zinc-300 dark:border-zinc-700 flex items-center gap-1 shadow-sm">
-              <span>📸</span> Hasta 5 fotos
-            </span>
+        <!-- Aviso de Privacidad Cívica -->
+        <div class="bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700 rounded-2xl p-4 text-xs text-zinc-700 dark:text-zinc-300 space-y-1.5">
+          <div class="font-bold flex items-center gap-1.5 text-zinc-950 dark:text-white">
+            <span>🛡️</span> Privacidad Cívica
           </div>
-          
-          <div class="space-y-2">
-            <!-- Zona de subida de archivo -->
-            <div class="flex items-center gap-2">
-              <label for="reg-foto-file" id="label-reg-foto-file" class="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2.5 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs font-bold rounded-xl border border-zinc-300 dark:border-zinc-700 transition shadow-sm">
-                <svg class="w-4 h-4 text-zinc-700 dark:text-zinc-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                <span id="label-foto-btn-text">Seleccionar fotos (hasta 5)</span>
-              </label>
-              <input type="file" id="reg-foto-file" accept="image/*" multiple class="hidden">
-              <span id="foto-limit-badge" class="text-[11px] text-zinc-500 font-mono font-medium">Máx. 5 fotos</span>
-            </div>
-
-            <!-- Opcional: Pegar URL de imagen -->
-            <input 
-              type="text" 
-              id="reg-foto-url" 
-              name="foto" 
-              placeholder="O pega el enlace de tu foto (https://...)" 
-              class="w-full px-3.5 py-2 text-xs bg-zinc-50 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 border border-zinc-300 dark:border-zinc-700 rounded-xl focus:ring-2 focus:ring-black dark:focus:ring-white focus:bg-white dark:focus:bg-zinc-900 outline-none transition placeholder:text-zinc-400 dark:placeholder:text-zinc-500"
-            >
-
-            <!-- Contenedor de Vista Previa de Fotos Múltiples -->
-            <div id="foto-preview-container" class="hidden space-y-1.5">
-              <div class="text-[11px] font-bold text-zinc-700 dark:text-zinc-300 flex items-center justify-between">
-                <span id="foto-preview-count">0 de 5 fotos listas para publicar:</span>
-                <button type="button" id="btn-remove-all-fotos" class="text-rose-600 hover:text-rose-800 text-[11px] font-semibold transition cursor-pointer">
-                  Quitar todas
-                </button>
-              </div>
-              <div id="foto-preview-grid" class="grid grid-cols-3 sm:grid-cols-5 gap-2">
-                <!-- Miniaturas generadas -->
-              </div>
-            </div>
-          </div>
-          <p class="text-[11px] text-zinc-500 dark:text-zinc-400 mt-1 flex items-start gap-1">
-            <span class="text-zinc-700 dark:text-zinc-300 font-bold">✓</span>
-            <span><strong>Aclaración:</strong> Puedes subir <strong>hasta 5 fotos</strong> de tus trabajos reales (ej. portones, balcones, reparaciones, instalaciones) para que tus vecinos conozcan tu experiencia.</span>
+          <p class="leading-relaxed">
+            Este es un directorio público abierto. <strong>No proporciones tu dirección particular ni información bancaria</strong>; únicamente tu zona/colonia de trabajo, tus fotos laborales y tu teléfono directo.
           </p>
-        </div>
-
-        <!-- Redes Sociales / Portafolio Digital (Facebook, Instagram, TikTok, Drive, Imgur) -->
-        <div class="bg-zinc-100 dark:bg-zinc-800/80 p-3.5 rounded-2xl border border-zinc-200 dark:border-zinc-700 space-y-2">
-          <div class="flex flex-wrap items-center justify-between gap-1">
-            <label for="reg-enlace-trabajos" class="block text-xs font-bold text-zinc-800 dark:text-zinc-200">
-              🌐 Redes sociales o portafolio digital <span class="text-xs font-normal text-zinc-400">(Opcional)</span>
-            </label>
-            <span class="text-[10px] font-mono font-bold text-zinc-700 dark:text-zinc-300 bg-zinc-200 dark:bg-zinc-700 px-2 py-0.5 rounded-full border border-zinc-300 dark:border-zinc-600">
-              Facebook / Instagram / Drive / Imgur
-            </span>
-          </div>
-          <input 
-            type="url" 
-            id="reg-enlace-trabajos" 
-            name="enlaceTrabajos" 
-            placeholder="ej. https://instagram.com/mi_perfil o https://facebook.com/mi_pagina"
-            class="w-full px-3.5 py-2 text-xs bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 border border-zinc-300 dark:border-zinc-700 rounded-xl focus:ring-2 focus:ring-black dark:focus:ring-white outline-none transition placeholder:text-zinc-400 dark:placeholder:text-zinc-500"
-          >
-          <p class="text-[11px] text-zinc-500 dark:text-zinc-400 leading-relaxed">
-            Comparte tu perfil de <strong>Instagram</strong>, página de <strong>Facebook</strong>, cuenta de <strong>TikTok</strong> o portafolio en la nube para que los clientes conozcan tus proyectos recientes.
-          </p>
-        </div>
-
-        <!-- Teléfono de Contacto / WhatsApp -->
-        <div>
-          <label for="reg-telefono" class="block text-xs font-bold text-zinc-800 dark:text-zinc-200 mb-1.5">
-            Número de WhatsApp / Teléfono (10 dígitos) <span class="text-rose-500">*</span>
-          </label>
-          <div class="relative">
-            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-xs font-bold text-zinc-400 select-none">
-              🇲🇽 +52
-            </span>
-            <input 
-              type="tel" 
-              id="reg-telefono" 
-              name="telefono" 
-              required 
-              pattern="[0-9\s]{10,12}" 
-              maxlength="12" 
-              placeholder="668 123 4567"
-              class="w-full pl-16 pr-3.5 py-2.5 text-sm bg-zinc-50 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 border border-zinc-300 dark:border-zinc-700 rounded-xl focus:ring-2 focus:ring-black dark:focus:ring-white focus:bg-white dark:focus:bg-zinc-900 outline-none transition font-mono placeholder:text-zinc-400 dark:placeholder:text-zinc-500"
-            >
-          </div>
-        </div>
-
-        <!-- Breve Descripción del Servicio (con contador de caracteres) -->
-        <div>
-          <div class="flex items-center justify-between mb-1.5">
-            <label for="reg-descripcion" class="text-xs font-bold text-zinc-800 dark:text-zinc-200">
-              Breve descripción del servicio <span class="text-rose-500">*</span>
-            </label>
-            <span id="char-counter" class="text-[11px] font-mono text-zinc-400">0/150</span>
-          </div>
-          <textarea 
-            id="reg-descripcion" 
-            name="descripcion" 
-            rows="3" 
-            maxlength="150" 
-            required 
-            placeholder="Describe qué trabajos realizas (ej. Herrería pesada, balcones ultra resistentes, portones y barandales a domicilio)."
-            class="w-full px-3.5 py-2.5 text-sm bg-zinc-50 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 border border-zinc-300 dark:border-zinc-700 rounded-xl focus:ring-2 focus:ring-black dark:focus:ring-white focus:bg-white dark:focus:bg-zinc-900 outline-none transition resize-none placeholder:text-zinc-400 dark:placeholder:text-zinc-500"
-          ></textarea>
-        </div>
-
-        <!-- Palabras Clave o Trabajos Específicos -->
-        <div>
-          <label for="reg-palabras" class="block text-xs font-bold text-zinc-800 dark:text-zinc-200 mb-1.5">
-            Palabras clave de búsqueda (separadas por coma)
-          </label>
-          <input 
-            type="text" 
-            id="reg-palabras" 
-            name="palabrasClave" 
-            placeholder="ej. balcon, herrero, porton, soldadura, barandal"
-            class="w-full px-3.5 py-2.5 text-sm bg-zinc-50 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 border border-zinc-300 dark:border-zinc-700 rounded-xl focus:ring-2 focus:ring-black dark:focus:ring-white focus:bg-white dark:focus:bg-zinc-900 outline-none transition placeholder:text-zinc-400 dark:placeholder:text-zinc-500"
-          >
-        </div>
-
-        <!-- Checkbox de Emergencias 24h -->
-        <div class="pt-1">
-          <label class="flex items-start gap-2.5 cursor-pointer text-xs font-semibold text-zinc-700 dark:text-zinc-300 select-none">
-            <input type="checkbox" id="reg-emergencias" name="emergencias" class="mt-0.5 w-4 h-4 text-black rounded border-zinc-300 focus:ring-black dark:focus:ring-white">
-            <span>¿Atiendes llamadas de emergencia fuera de horario o fines de semana?</span>
-          </label>
         </div>
 
         <!-- Aclaración Obligatoria de Responsabilidad y Cuidado de Reputación -->
@@ -1071,9 +1086,8 @@
             <span id="submit-text">Enviar oficio para revisión gratis</span>
           </button>
         </div>
-
-      </form>
-    </div>
+      </div>
+    </form>
   </main>
 
   <footer class="bg-white dark:bg-[#09090B] border-t border-zinc-200 dark:border-zinc-800 text-zinc-500 dark:text-zinc-400 text-xs py-6 text-center">
