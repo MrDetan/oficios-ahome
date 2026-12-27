@@ -73,11 +73,7 @@ Una iniciativa de software cívico e impacto social desarrollada por **[PolyLab]
 ### 📇 5. Guardar en Contactos (vCard 3.0 Offline)
 - Genera dinámicamente archivos `.vcf` en memoria del navegador (`Blob`) para añadir al plomero, electricista o cerrajero a la agenda nativa del celular con un solo toque.
 
-### 🖨️ 6. Carteles Comunitarios Imprimibles con Código QR
-- Generador de pósteres vecinales para pegar en tiendas de abarrotes, postes o casetas.
-- Integra `qrcode.min.js` localmente para funcionar 100% sin internet. Estilos `@media print` optimizados en alto contraste y blanco/negro.
-
-### 🚨 7. Modo Auxilio Nocturno 24 Horas
+### 🚨 6. Modo Auxilio Nocturno 24 Horas
 - Filtro de un solo toque que aísla de inmediato a prestadores con disponibilidad de urgencias nocturnas (fugas de agua, cortos eléctricos, cerrajería automotriz).
 
 ### ⭐ 8. Mis Oficios de Confianza (Favoritos)
@@ -108,7 +104,6 @@ Barrio/
 ├── CNAME                        # Dominio personalizado oficial (oficiosahome.online)
 ├── robots.txt                   # Directivas para motores de búsqueda y Googlebot
 ├── sitemap.xml                  # Mapa del sitio para indexación SEO
-├── qrcode.min.js                # Librería local para generación de códigos QR offline
 ├── server.js                    # Servidor HTTP local ligero en Node.js (desarrollo)
 ├── icons/                       # Iconografía vectorial y resoluciones PWA (192px, 512px)
 └── images/                      # Activos de marca y fotografías reales de oficios
@@ -217,11 +212,7 @@ A civic technology and social impact initiative developed by **[PolyLab](https:/
 ### 📇 5. Save to Contacts (vCard 3.0 Offline)
 - Dynamically creates `.vcf` files in the browser (`Blob`) to save contact details directly to the device's native address book with one tap.
 
-### 🖨️ 6. Printable Community Posters with Offline QR
-- Poster generator for physical bulletin boards in corner stores, gates, and community kiosks.
-- Bundles `qrcode.min.js` locally for 100% offline generation. High-contrast `@media print` styles for clean black-and-white printing.
-
-### 🚨 7. 24/7 Night Emergency Mode
+### 🚨 6. 24/7 Night Emergency Mode
 - Instant 1-tap filter that isolates providers with emergency nighttime availability (pipe leaks, power outages, automotive lockouts).
 
 ### ⭐ 8. Trusted Favorites

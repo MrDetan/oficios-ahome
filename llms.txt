@@ -13,7 +13,6 @@
   - **Modo sin internet (PWA Offline):** Una vez abierta, la app guarda el directorio en el dispositivo para consultar teléfonos y realizar llamadas celulares tradicionales incluso sin datos móviles.
   - **Modo Auxilio Nocturno 24h:** Filtro rápido para trabajadores que atienden emergencias.
   - **Contactos `.vcf`:** Descarga directa en tarjeta vCard 3.0 para guardar al trabajador en la agenda del celular.
-  - **Carteles QR imprimibles:** Generador de pósteres vecinales con código QR sin conexión.
 
 ## Naturaleza cívica, términos de uso y privacidad (Resumen)
 - **Independencia:** Oficios Ahome es un proyecto ciudadano independiente. No tiene afiliación gubernamental ni con partidos políticos, y mantiene gratuidad permanente (0% comisiones).

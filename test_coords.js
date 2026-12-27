@@ -373,19 +373,7 @@ assert.ok(appJs.includes('.vcf'), 'app.js must trigger download of .vcf contact 
 assert.ok(appJs.includes('text/vcard;charset=utf-8;'), 'app.js must use text/vcard MIME type');
 console.log('✓ 📇 Guardar en Contactos (Opción 3): Generador offline de vCard 3.0 (.vcf) verificado');
 
-// 20. Test 🖨️ Generador de Cartel Comunitario con Código QR Imprimible (Opción 5)
-assert.ok(fs.existsSync(path.join(__dirname, 'qrcode.min.js')), 'qrcode.min.js must exist in workspace for 100% offline generation');
-assert.ok(indexHtml.includes('src="./qrcode.min.js"'), 'index.html must load local qrcode.min.js');
-assert.ok(indexHtml.includes('id="modal-poster"'), 'index.html must include modal-poster');
-assert.ok(indexHtml.includes('id="poster-printable-area"'), 'index.html must include poster-printable-area');
-assert.ok(indexHtml.includes('id="poster-qr-container"'), 'index.html must include poster-qr-container');
-assert.ok(indexHtml.includes('@media print'), 'index.html must define @media print styles for poster');
-assert.ok(appJs.includes('function openPosterModal'), 'app.js must define openPosterModal');
-assert.ok(appJs.includes('function closePosterModal'), 'app.js must define closePosterModal');
-assert.ok(appJs.includes('function printPoster'), 'app.js must define printPoster');
-console.log('✓ 🖨️ Cartel Comunitario Imprimible con QR (Opción 5): Modal, estilos de impresión y QR offline verificados');
-
-// 21. Test 🚨 Modo "Auxilio Rápido Nocturno 24 Horas" (Opción 6)
+// 20. Test 🚨 Modo "Auxilio Rápido Nocturno 24 Horas" (Opción 6)
 assert.ok(appJs.includes('function toggleAuxilioNocturno'), 'app.js must define toggleAuxilioNocturno');
 assert.ok(appJs.includes('function updateAuxilioNocturnoUI'), 'app.js must define updateAuxilioNocturnoUI');
 assert.ok(!indexHtml.includes('id="btn-auxilio-nocturno"'), 'btn-auxilio-nocturno must be removed from header');

@@ -568,8 +568,6 @@ const elements = {
   favoritesCountBadgeQuick: document.getElementById('favorites-count-badge-quick'),
   btnAuxilioNocturno: document.getElementById('btn-auxilio-nocturno'),
   auxilioNocturnoBanner: document.getElementById('auxilio-nocturno-banner'),
-  modalPoster: document.getElementById('modal-poster'),
-  posterQrContainer: document.getElementById('poster-qr-container'),
 
   // Modal de Aviso de Privacidad y Términos Cívicos
   modalPrivacyTerms: document.getElementById('modal-privacy-terms'),
@@ -689,8 +687,6 @@ function refreshElements() {
   elements.favoritesCountBadgeQuick = document.getElementById('favorites-count-badge-quick');
   elements.btnAuxilioNocturno = document.getElementById('btn-auxilio-nocturno');
   elements.auxilioNocturnoBanner = document.getElementById('auxilio-nocturno-banner');
-  elements.modalPoster = document.getElementById('modal-poster');
-  elements.posterQrContainer = document.getElementById('poster-qr-container');
   elements.modalPrivacyTerms = document.getElementById('modal-privacy-terms');
   elements.btnClosePrivacyTerms = document.getElementById('btn-close-privacy-terms');
   elements.btnAcceptPrivacyTerms = document.getElementById('btn-accept-privacy-terms');
@@ -726,7 +722,6 @@ function syncBodyScrollLock() {
     'modal-register',
     'modal-lightbox',
     'modal-quote',
-    'modal-poster',
     'modal-settings',
     'modal-privacy-terms',
     'modal-about'
@@ -795,7 +790,6 @@ function bootApp() {
   try { initMap(); } catch (e) { console.warn('initMap:', e); }
   try { initEventListeners(); } catch (e) { console.warn('initEventListeners:', e); }
   try { initAuxilioNocturnoListeners(); } catch (e) { console.warn('initAuxilioNocturnoListeners:', e); }
-  try { initPosterListeners(); } catch (e) { console.warn('initPosterListeners:', e); }
   try { initNetworkListeners(); } catch (e) { console.warn('initNetworkListeners:', e); }
   try { initPhotoUploadListeners(); } catch (e) { console.warn('initPhotoUploadListeners:', e); }
   try { initServiceWorker(); } catch (e) { console.warn('initServiceWorker:', e); }
@@ -1467,19 +1461,6 @@ function openFichaModal(workerId) {
     `;
   }
 
-  let tagsHtml = '';
-  if (item.palabrasClave && item.palabrasClave.length > 0) {
-    const keywords = Array.isArray(item.palabrasClave)
-      ? item.palabrasClave
-      : item.palabrasClave.split(',').map(s => s.trim());
-    
-    tagsHtml = keywords.map(kw => `
-      <span class="inline-block px-2.5 py-1 rounded-lg text-xs font-mono font-medium bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700">
-        #${escapeHtml(kw)}
-      </span>
-    `).join(' ');
-  }
-
   if (elements.fichaContent) {
     elements.fichaContent.innerHTML = `
       ${photoHtml}
@@ -1556,9 +1537,7 @@ function openFichaModal(workerId) {
         <!-- Descripción Completa -->
         <div class="space-y-1">
           <h4 class="text-xs font-mono font-bold text-zinc-400 uppercase tracking-wider">Descripción del Servicio</h4>
-          <p class="text-xs sm:text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed whitespace-pre-line bg-white dark:bg-zinc-900 rounded-lg p-2 border border-zinc-100 dark:border-zinc-800">
-            ${escapeHtml(item.descripcion)}
-          </p>
+          <p class="text-xs sm:text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed whitespace-pre-line bg-white dark:bg-zinc-900 rounded-lg p-3 border border-zinc-100 dark:border-zinc-800">${escapeHtml(String(item.descripcion || '').trim())}</p>
         </div>
 
         <!-- Galería de Fotos y Trabajos Realizados dentro de la Ficha -->
@@ -1590,14 +1569,6 @@ function openFichaModal(workerId) {
                 </div>
               `).join('')}
             </div>
-          </div>
-        ` : ''}
-
-        <!-- Especialidades / Palabras Clave -->
-        ${tagsHtml ? `
-          <div class="space-y-1">
-            <h4 class="text-xs font-mono font-bold text-zinc-400 uppercase tracking-wider">Especialidades</h4>
-            <div class="flex flex-wrap gap-1.5">${tagsHtml}</div>
           </div>
         ` : ''}
 
@@ -1652,8 +1623,8 @@ function openFichaModal(workerId) {
             </a>
           </div>
 
-          <!-- Acciones secundarias: Guardar Contacto (Opción 3) y Cartel QR (Opción 5) -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+          <!-- Acción secundaria: Guardar Contacto (Opción 3) -->
+          <div class="pt-1">
             <button 
               type="button" 
               onclick="window.downloadVCard('${escapeHtml(item.id)}')" 
@@ -1662,15 +1633,6 @@ function openFichaModal(workerId) {
             >
               <span class="text-sm">📇</span>
               <span>Guardar en contactos (.vcf)</span>
-            </button>
-            <button 
-              type="button" 
-              onclick="window.openPosterModal('${escapeHtml(item.id)}')" 
-              class="w-full py-2.5 px-3 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs font-bold rounded-xl flex items-center justify-center gap-2 transition cursor-pointer border border-zinc-200 dark:border-zinc-700 shadow-sm font-mono"
-              title="Generar e imprimir cartel comunitario con código QR"
-            >
-              <span class="text-sm">🖨️</span>
-              <span>Cartel QR imprimible</span>
             </button>
           </div>
 
@@ -2425,87 +2387,6 @@ function downloadVCard(workerId) {
 }
 
 // ============================================================================
-// GENERADOR DE CARTEL COMUNITARIO CON CÓDIGO QR IMPRIMIBLE (OPCIÓN 5)
-// ============================================================================
-function openPosterModal(workerId) {
-  const item = state.oficios.find(o => String(o.id) === String(workerId));
-  if (!item) return;
-
-  const rawPhone = String(item.telefono || '').replace(/\D/g, '');
-  const displayPhone = rawPhone.length === 10 
-    ? `${rawPhone.substring(0, 3)} ${rawPhone.substring(3, 6)} ${rawPhone.substring(6)}`
-    : rawPhone;
-  const icon = OFICIO_ICONS[item.oficio] || '🛠️';
-
-  const badgeEl = document.getElementById('poster-oficio-badge');
-  const nameEl = document.getElementById('poster-worker-name');
-  const zonaEl = document.getElementById('poster-zona');
-  const phoneEl = document.getElementById('poster-phone');
-  const horarioEl = document.getElementById('poster-horario');
-  const descEl = document.getElementById('poster-descripcion');
-  const urlEl = document.getElementById('poster-url');
-  const qrContainer = document.getElementById('poster-qr-container');
-
-  if (badgeEl) badgeEl.textContent = `${icon} ${item.oficio.toUpperCase()}`;
-  if (nameEl) nameEl.textContent = item.nombre.toUpperCase();
-  if (zonaEl) zonaEl.textContent = `${item.zona} • ${item.sindicatura || 'Los Mochis, Sinaloa'}`;
-  if (phoneEl) phoneEl.textContent = displayPhone || '668 000 0000';
-  if (horarioEl) horarioEl.textContent = item.horario || 'Lunes a Sábado';
-  if (descEl) descEl.textContent = item.descripcion || 'Servicios profesionales y atención directa.';
-  if (urlEl) urlEl.textContent = `oficiosahome.online/?id=${item.id}`;
-
-  if (qrContainer) {
-    qrContainer.innerHTML = '';
-    const shareUrl = `https://oficiosahome.online/?id=${encodeURIComponent(item.id)}`;
-    if (typeof QRCode !== 'undefined') {
-      try {
-        new QRCode(qrContainer, {
-          text: shareUrl,
-          width: 160,
-          height: 160,
-          colorDark: '#0f172a',
-          colorLight: '#ffffff',
-          correctLevel: QRCode.CorrectLevel.H
-        });
-      } catch (err) {
-        console.warn('Error con QRCode:', err);
-      }
-    }
-  }
-
-  const modalPoster = document.getElementById('modal-poster');
-  if (modalPoster) {
-    modalPoster.classList.remove('hidden');
-    document.body.classList.add('overflow-hidden');
-  }
-}
-
-function closePosterModal() {
-  const modalPoster = document.getElementById('modal-poster');
-  if (modalPoster) {
-    modalPoster.classList.add('hidden');
-    syncBodyScrollLock();
-  }
-}
-
-function printPoster() {
-  window.print();
-}
-
-function initPosterListeners() {
-  const btnClose = document.getElementById('btn-close-poster');
-  if (btnClose) {
-    btnClose.addEventListener('click', closePosterModal);
-  }
-  const modalPoster = document.getElementById('modal-poster');
-  if (modalPoster) {
-    modalPoster.addEventListener('click', (e) => {
-      if (e.target === modalPoster) closePosterModal();
-    });
-  }
-}
-
-// ============================================================================
 // MODO AUXILIO RÁPIDO NOCTURNO 24 HORAS (OPCIÓN 6)
 // ============================================================================
 function toggleAuxilioNocturno() {
@@ -2577,9 +2458,6 @@ window.toggleFavorite = toggleFavorite;
 window.isFavorite = isFavorite;
 window.toggleFavoritesFilter = toggleFavoritesFilter;
 window.downloadVCard = downloadVCard;
-window.openPosterModal = openPosterModal;
-window.closePosterModal = closePosterModal;
-window.printPoster = printPoster;
 window.toggleAuxilioNocturno = toggleAuxilioNocturno;
 window.toggleTheme = toggleTheme;
 
@@ -3596,7 +3474,7 @@ window.loadMoreCards = loadMoreCards;
 
 function createCardElement(item) {
   const article = document.createElement('article');
-  article.className = 'bg-white dark:bg-zinc-900 rounded-2xl p-5 border border-zinc-200 dark:border-zinc-800 card-transition hover:border-zinc-400 dark:hover:border-zinc-600 hover:shadow-hover flex flex-col space-y-3.5 relative group transition-all duration-200 w-full';
+  article.className = 'bg-white dark:bg-zinc-900 rounded-2xl p-5 border border-zinc-200 dark:border-zinc-800 card-transition hover:border-zinc-400 dark:hover:border-zinc-600 hover:shadow-hover flex flex-col space-y-3.5 relative group transition-all duration-200 w-full cursor-pointer';
 
   const icon = OFICIO_ICONS[item.oficio] || '🛠️';
   const rawPhone = String(item.telefono || '').replace(/\D/g, '');
@@ -3654,6 +3532,7 @@ function createCardElement(item) {
         <!-- Foto Principal con Clic a Visor Completo -->
         <div 
           class="w-full h-44 sm:h-48 max-h-48 rounded-xl overflow-hidden bg-zinc-950 border border-zinc-200 dark:border-zinc-800 relative group/img cursor-pointer shadow-soft"
+          data-no-ficha="true"
           onclick="window.openLightbox('${escapeHtml(item.id)}', 0)"
           title="Toca para ver ${hasMultiplePhotos ? `las ${photos.length} fotos` : 'la foto'} en tamaño completo"
         >
@@ -3746,7 +3625,7 @@ function createCardElement(item) {
       </div>
 
       <!-- Nombre del Prestador / Taller -->
-      <h3 class="text-base sm:text-lg font-extrabold text-zinc-950 dark:text-white hover:text-zinc-600 dark:hover:text-zinc-300 cursor-pointer transition leading-snug line-clamp-2 font-heading" onclick="window.openFichaModal('${escapeHtml(item.id)}')">
+      <h3 class="text-base sm:text-lg font-extrabold text-zinc-950 dark:text-white group-hover:text-zinc-600 dark:group-hover:text-zinc-300 transition leading-snug line-clamp-2 font-heading">
         ${escapeHtml(item.nombre)}
       </h3>
 
@@ -3924,6 +3803,11 @@ function createCardElement(item) {
 
     </div>
   `;
+
+  article.addEventListener('click', (e) => {
+    if (e.target.closest('a, button, [data-tag], [data-no-ficha]')) return;
+    window.openFichaModal(item.id);
+  });
 
   const tagElements = article.querySelectorAll('[data-tag]');
   tagElements.forEach(tagEl => {
@@ -4292,11 +4176,8 @@ function initEventListeners() {
   // Teclado: Escape (cerrando por jerarquía de capa) y Flechas para navegar por el visor de fotos
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
-      const modalPoster = document.getElementById('modal-poster');
       if (elements.modalLightbox && !elements.modalLightbox.classList.contains('hidden')) {
         closeLightbox();
-      } else if (modalPoster && !modalPoster.classList.contains('hidden')) {
-        closePosterModal();
       } else if (elements.modalQuote && !elements.modalQuote.classList.contains('hidden')) {
         closeWhatsAppQuoteModal();
       } else if (elements.modalFicha && !elements.modalFicha.classList.contains('hidden')) {

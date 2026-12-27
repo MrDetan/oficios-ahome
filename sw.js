@@ -1,11 +1,10 @@
-const CACHE_NAME = 'oficios-ahome-v6.7';
+const CACHE_NAME = 'oficios-ahome-v6.8';
 const STATIC_ASSETS = [
   './',
   './index.html',
   './sobre-nosotros.html',
   './terminos-y-privacidad.html',
   './app.js',
-  './qrcode.min.js',
   './scripts/jelly-radio.js',
   './scripts/option-wheel.js',
   './scripts/reactbits-local.js',
