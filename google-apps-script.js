@@ -16,6 +16,11 @@ const SHEET_NAME_PUBLISHED = 'Oficios';
 const SHEET_NAME_PENDING = 'Ingresos_Pendientes';
 const SHEET_NAME_REJECTED = 'Descartados';
 
+// Notificaciones a Discord (recomendado: guardar DISCORD_WEBHOOK_URL y DISCORD_USER_ID
+// en Configuración del proyecto -> Propiedades de la secuencia de comandos para no exponer el webhook en GitHub)
+const DISCORD_WEBHOOK_URL_FALLBACK = '';
+const DISCORD_USER_ID_FALLBACK = '';
+
 // Encabezados estándar de la base de datos
 const HEADERS = [
   'ID',
@@ -47,6 +52,8 @@ function onOpen() {
     .addSeparator()
     .addItem('⚡ Aprobar TODOS los pendientes', 'aprobarTodosLosPendientes')
     .addSeparator()
+    .addItem('📧 Probar notificación por correo', 'probarNotificacionCorreo')
+    .addItem('🔔 Probar notificación en Discord', 'probarNotificacionDiscord')
     .addItem('⚙️ Configuración inicial de hojas y colores', 'initialSetup')
     .addToUi();
 }
@@ -415,7 +422,17 @@ function doPost(e) {
       estado,
       fecha
     ]);
-    
+
+    notificarCorreoNuevoRegistro({
+      nombre: nombre,
+      oficio: oficio,
+      zona: zona,
+      telefono: rawPhone,
+      descripcion: descripcion,
+      sheetUrl: ss.getUrl()
+    });
+    notificarDiscordNuevoRegistro();
+
     return jsonResponse({
       success: true,
       message: 'Ficha recibida con éxito. Está en estado pendiente de revisión (puede tardar hasta 24 horas en ser aprobada).',
@@ -435,6 +452,81 @@ function doPost(e) {
       error: 'Error interno en Google Apps Script: ' + error.toString()
     }, 500);
   }
+}
+
+function notificarCorreoNuevoRegistro(registro) {
+  try {
+    const props = PropertiesService.getScriptProperties();
+    const email = (props.getProperty('ADMIN_EMAIL') || Session.getEffectiveUser().getEmail() || '').trim();
+    if (!email) return;
+
+    const asunto = '🛠️ Nuevo registro en Oficios Ahome: ' + registro.nombre + ' (' + registro.oficio + ')';
+    const cuerpo = [
+      'Se recibió un nuevo registro pendiente de aprobación en Oficios Ahome:',
+      '',
+      '• Nombre / Taller: ' + registro.nombre,
+      '• Oficio: ' + registro.oficio,
+      '• Zona: ' + registro.zona,
+      '• WhatsApp: https://wa.me/52' + registro.telefono + ' (' + registro.telefono + ')',
+      '• Descripción: ' + registro.descripcion,
+      '',
+      'Abrir Google Sheet para aprobar o rechazar:',
+      registro.sheetUrl
+    ].join('\n');
+
+    MailApp.sendEmail({
+      to: email,
+      subject: asunto,
+      body: cuerpo
+    });
+  } catch (err) {
+    Logger.log('Error al notificar por correo: ' + err);
+  }
+}
+
+function probarNotificacionCorreo() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  notificarCorreoNuevoRegistro({
+    nombre: 'Prueba de Notificación',
+    oficio: 'Plomería',
+    zona: 'Centro',
+    telefono: '6680000001',
+    descripcion: 'Este es un correo de prueba para confirmar que las alertas de nuevos registros funcionan.',
+    sheetUrl: ss.getUrl()
+  });
+  ss.toast('Se envió un correo de prueba a tu cuenta de Google.', '📧 Correo', 4);
+}
+
+function notificarDiscordNuevoRegistro() {
+  try {
+    const props = PropertiesService.getScriptProperties();
+    const webhookUrl = (props.getProperty('DISCORD_WEBHOOK_URL') || DISCORD_WEBHOOK_URL_FALLBACK || '').trim();
+    const userId = (props.getProperty('DISCORD_USER_ID') || DISCORD_USER_ID_FALLBACK || '').trim();
+
+    if (!webhookUrl) return;
+
+    const content = userId ? '<@' + userId + '>' : '@here';
+    const payload = {
+      content: content,
+      allowed_mentions: userId
+        ? { users: [userId] }
+        : { parse: ['everyone'] }
+    };
+
+    UrlFetchApp.fetch(webhookUrl, {
+      method: 'post',
+      contentType: 'application/json',
+      payload: JSON.stringify(payload),
+      muteHttpExceptions: true
+    });
+  } catch (err) {
+    Logger.log('Error al notificar en Discord: ' + err);
+  }
+}
+
+function probarNotificacionDiscord() {
+  notificarDiscordNuevoRegistro();
+  SpreadsheetApp.getActiveSpreadsheet().toast('Se envió una prueba al webhook de Discord.', '🔔 Discord', 4);
 }
 
 function sanitize(str) {
