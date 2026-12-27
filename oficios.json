@@ -3,9 +3,9 @@
     "id": "rm-carpinteria-1",
     "nombre": "RM Carpintería",
     "oficio": "Carpintería",
-    "zona": "Los Ángeles",
+    "zona": "Fraccionamiento Los Ángeles",
     "sindicatura": "Central (Los Mochis)",
-    "cobertura": "Los Ángeles y colonias de Los Mochis",
+    "cobertura": "Fraccionamiento Los Ángeles y colonias de Los Mochis",
     "telefono": "6681584588",
     "foto": "./images/rm_carpinteria_1.jpg",
     "fotos": [
@@ -29,8 +29,8 @@
       "madera"
     ],
     "emergencias": true,
-    "lat": 25.806,
-    "lng": -108.978
+    "lat": 25.7586,
+    "lng": -108.9787
   },
   {
     "id": "ejemplo-plomeria-1",
