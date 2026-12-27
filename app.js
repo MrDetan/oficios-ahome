@@ -3629,36 +3629,12 @@ function createCardElement(item) {
         ${escapeHtml(item.nombre)}
       </h3>
 
-      <!-- Ubicación, Ver en Mapa y Cómo Llegar -->
-      <div class="flex items-center justify-between gap-2 text-xs text-zinc-500 dark:text-zinc-400 font-medium">
-        <div class="flex items-center gap-1.5 truncate">
-          <svg class="w-4 h-4 text-zinc-700 dark:text-zinc-300 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-          <span class="text-zinc-800 dark:text-zinc-200 font-semibold font-mono truncate">${escapeHtml(item.zona || 'Ahome')}</span>
-          ${item.sindicatura ? `<span class="text-zinc-400 hidden sm:inline font-mono">• ${escapeHtml(item.sindicatura)}</span>` : ''}
-          ${distanceBadge}
-        </div>
-
-        <div class="flex items-center gap-1.5 shrink-0">
-          <button 
-            type="button" 
-            class="inline-flex items-center gap-1 text-[11px] font-mono font-bold text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 px-2.5 py-1 rounded-lg transition border border-zinc-200 dark:border-zinc-700 cursor-pointer shadow-sm"
-            onclick="focusWorkerOnMap('${escapeHtml(item.id)}')"
-            title="Ver ubicación en el mapa de Ahome"
-          >
-            <span>📍</span> Mapa
-          </button>
-          
-          <a 
-            href="${dirUrl}"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="inline-flex items-center gap-1 text-[11px] font-mono font-bold text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 px-2.5 py-1 rounded-lg transition border border-zinc-200 dark:border-zinc-700 cursor-pointer shadow-sm"
-            title="Cómo llegar con Google Maps (Ruta paso a paso)"
-            onclick="event.stopPropagation()"
-          >
-            <span>🧭</span> Ruta
-          </a>
-        </div>
+      <!-- Ubicación -->
+      <div class="flex items-center gap-1.5 flex-wrap text-xs text-zinc-500 dark:text-zinc-400 font-medium">
+        <svg class="w-4 h-4 text-zinc-700 dark:text-zinc-300 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        <span class="text-zinc-800 dark:text-zinc-200 font-semibold font-mono">${escapeHtml(item.zona || 'Ahome')}</span>
+        ${item.sindicatura ? `<span class="text-zinc-400 font-mono">• ${escapeHtml(item.sindicatura)}</span>` : ''}
+        ${distanceBadge}
       </div>
 
       <!-- Breve Descripción con tamaño bloqueado a 3 líneas -->
