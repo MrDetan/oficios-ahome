@@ -181,7 +181,6 @@ A civic technology and social impact initiative developed by **[PolyLab](https:/
 
 **PolyLab** is an independent Mexican design, additive manufacturing, and civic software studio based in Los Mochis, Sinaloa. We view our work not as a generic 3D printing shop or souvenir maker, but as a **contemporary design brand** leveraging technology to create solutions combining **art, function, geometry, and aesthetics**.
 
-> *“A place where we create things for worlds that do not yet exist.”*
 **Oficios Ahome** is PolyLab's **civic tech and social responsibility** flagship: we apply the exact same engineering rigor, monochromatic editorial design, and performance optimizations we use in our physical studio to build useful, open digital public goods for our local community.
 
 ---
