@@ -108,6 +108,17 @@
     tailwind.config = {
       darkMode: 'class',
       theme: {
+        borderRadius: {
+          'none': '0px',
+          'sm': '2px',
+          DEFAULT: '4px',
+          'md': '4px',
+          'lg': '5px',
+          'xl': '5px',
+          '2xl': '6px',
+          '3xl': '6px',
+          'full': '9999px',
+        },
         extend: {
           fontFamily: {
             sans: ['"Plus Jakarta Sans"', '"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
@@ -316,7 +327,7 @@
       position: relative;
       width: 100%;
       height: 220px;
-      border-radius: 1.25rem;
+      border-radius: 6px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -330,7 +341,7 @@
     @media (min-width: 640px) {
       .hero-diffused-img-container {
         height: 300px;
-        border-radius: 1.5rem;
+        border-radius: 6px;
       }
     }
     @media (min-width: 1024px) {
@@ -506,7 +517,7 @@
 
     /* Estilo del Popup de Leaflet */
     .leaflet-popup-content-wrapper {
-      border-radius: 1rem;
+      border-radius: 6px;
       padding: 0;
       overflow: hidden;
       box-shadow: 0 18px 36px -4px rgba(0, 0, 0, 0.2), 0 8px 16px -4px rgba(0, 0, 0, 0.08);
@@ -567,6 +578,74 @@
     .dark .leaflet-popup-tip {
       background: #18181B;
     }
+
+    /* Easter Egg Créditos */
+    .hidden { display: none !important; }
+    .easter-egg-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: #000000;
+      color: #ffffff;
+      font-family: Arial, Helvetica, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+    }
+    .easter-egg-content {
+      max-width: 720px;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+    .ee-art {
+      margin: 0 auto 14px;
+      font-family: "Courier New", Consolas, monospace;
+      font-size: clamp(0.95rem, 2.2vw, 1.25rem);
+      line-height: 1.08;
+      color: #ffffff;
+      white-space: pre;
+      user-select: none;
+    }
+    .ee-quote {
+      margin: 0 0 10px;
+      font-size: clamp(1.15rem, 2.5vw, 1.65rem);
+      font-weight: 400;
+      line-height: 1.5;
+    }
+    .ee-author {
+      margin: 0 0 26px;
+      font-size: clamp(1.1rem, 2.2vw, 1.45rem);
+      font-weight: 700;
+    }
+    .ee-role {
+      margin: 0;
+      font-size: clamp(1rem, 2vw, 1.25rem);
+      font-style: italic;
+      color: #d4d4d4;
+    }
+    .ee-warning {
+      margin: 22px 0 0;
+      font-size: clamp(0.88rem, 1.6vw, 1rem);
+      color: #ef4444;
+      font-weight: 700;
+    }
+    .ee-close {
+      position: fixed;
+      bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+      background: transparent;
+      color: #666666;
+      border: 1px solid #2a2a2a;
+      padding: 6px 14px;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .ee-close:hover {
+      color: #ffffff;
+      border-color: #666666;
+    }
   </style>
 </head>
 <body class="bg-zinc-50 dark:bg-[#09090B] text-zinc-900 dark:text-zinc-100 antialiased min-h-screen flex flex-col selection:bg-black selection:text-white dark:selection:bg-white dark:selection:text-black transition-colors duration-200 relative overflow-x-hidden">
@@ -601,7 +680,7 @@
       <!-- Marca & Logo Cívico -->
       <a href="./" class="flex items-center gap-2 sm:gap-3 group focus:outline-none focus:ring-2 focus:ring-black dark:focus:ring-white rounded-xl p-1 -m-1 transition min-w-0 shrink">
         <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <div class="w-8 h-8 sm:w-10 sm:h-10 bg-black text-white dark:bg-white dark:text-black rounded-xl flex items-center justify-center shadow-btn group-hover:scale-105 transition duration-200 p-1.5" title="Oficios Ahome">
+          <div id="oficios-logo-trigger" class="w-8 h-8 sm:w-10 sm:h-10 bg-black text-white dark:bg-white dark:text-black rounded-xl flex items-center justify-center shadow-btn group-hover:scale-105 transition duration-200 p-1.5" title="Oficios Ahome">
             <img src="./icons/logo-light.png" alt="Oficios Ahome" class="w-full h-full object-contain block dark:hidden" width="28" height="28" />
             <img src="./icons/logo-dark.png" alt="Oficios Ahome" class="w-full h-full object-contain hidden dark:block" width="28" height="28" />
           </div>
@@ -819,7 +898,7 @@
               </script>
               
               <!-- Etiqueta Flotante Difusa de Oficio -->
-              <div class="absolute bottom-3 right-3 sm:bottom-6 sm:right-6 px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full bg-black/80 dark:bg-zinc-900/90 backdrop-blur-md border border-white/20 dark:border-zinc-700 text-[10px] sm:text-[11px] font-mono font-bold text-white shadow-lg flex items-center gap-2 pointer-events-none transition group-hover:bg-black/95">
+              <div class="absolute bottom-3 right-3 sm:bottom-6 sm:right-6 px-3.5 py-1.5 sm:px-4 sm:py-2 rounded bg-black/80 dark:bg-zinc-900/90 backdrop-blur-md border border-white/20 dark:border-zinc-700 text-[10px] sm:text-[11px] font-mono font-bold text-white shadow-lg flex items-center gap-2 pointer-events-none transition group-hover:bg-black/95">
                 <span class="w-2 h-2 rounded-full bg-white dark:bg-zinc-200 animate-pulse"></span>
                 <span id="hero-image-label">Mantenimiento & Mecánica</span>
               </div>
@@ -1104,7 +1183,7 @@
           >
             <span>⭐</span>
             <span>Guardados</span>
-            <span id="favorites-count-badge" class="px-1.5 py-0.5 rounded-full bg-zinc-200 dark:bg-zinc-700 text-[10px] font-mono font-bold">0</span>
+            <span id="favorites-count-badge" class="px-1.5 py-0.5 rounded bg-zinc-200 dark:bg-zinc-700 text-[10px] font-mono font-bold">0</span>
           </button>
 
           <!-- Checkbox Emergencias 24h -->
@@ -1148,7 +1227,7 @@
             <h2 class="text-base sm:text-lg font-extrabold text-zinc-950 dark:text-white font-heading">
               Mapa Interactivo de Ahome
             </h2>
-            <span id="map-workers-badge" class="text-xs font-mono font-bold px-2.5 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 border border-zinc-200 dark:border-zinc-700">
+            <span id="map-workers-badge" class="text-xs font-mono font-bold px-2.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 border border-zinc-200 dark:border-zinc-700">
               Pines activos
             </span>
           </div>
@@ -1225,7 +1304,7 @@
         
         <div class="flex flex-col md:flex-row items-center justify-between gap-6 relative z-10">
           <div class="space-y-2.5 text-center md:text-left">
-            <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-zinc-900 text-zinc-200 font-mono font-bold text-xs border border-zinc-800 shadow-sm">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded bg-zinc-900 text-zinc-200 font-mono font-bold text-xs border border-zinc-800 shadow-sm">
               <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
               <span>Canal Directo de WhatsApp • Atención y Soporte Ciudadano</span>
             </div>
@@ -1341,7 +1420,7 @@
     <!-- Barra Superior -->
     <div class="w-full max-w-4xl flex items-center justify-between text-white p-2 sm:p-3 z-30">
       <div class="flex items-center gap-2">
-        <span id="lightbox-counter" class="text-xs font-mono font-bold bg-white/15 px-2.5 py-1 rounded-full">1 / 1</span>
+        <span id="lightbox-counter" class="text-xs font-mono font-bold bg-white/15 px-2.5 py-1 rounded">1 / 1</span>
         <span id="lightbox-title" class="text-xs sm:text-sm font-semibold text-zinc-200 truncate max-w-[200px] sm:max-w-md"></span>
       </div>
       <button id="btn-close-lightbox" type="button" aria-label="Cerrar visor de fotos" class="bg-white/10 hover:bg-white/25 text-white p-2 rounded-full transition cursor-pointer" title="Cerrar visor de fotos">
@@ -1402,7 +1481,7 @@
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
         <div class="flex items-center gap-2 mb-1">
-          <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-zinc-800 text-zinc-200 border border-zinc-700 shadow-sm">
+          <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-[11px] font-mono font-bold bg-zinc-800 text-zinc-200 border border-zinc-700 shadow-sm">
             <span>💬</span> Mensaje Claro para Cotización
           </span>
           <span id="quote-worker-badge" class="text-[11px] font-semibold text-zinc-400"></span>
@@ -1977,5 +2056,25 @@
     }
   </script>
 
+<div id="easter-egg-screen" class="easter-egg-screen hidden" role="dialog" aria-modal="true" aria-label="Créditos">
+  <div class="easter-egg-content">
+    <pre class="ee-art" aria-hidden="true">⠀⠀⠀⠀⠀⠀⠀⠀⢀⣿⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⢈⣾⣿⡇⠀⠀⠀⠀⠀⢀⣼⡇⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⣸⣿⣿⡇⠀⠀⠀⠀⣴⣿⣿⠃⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⢠⣿⣿⣿⣇⠀⠀⢀⣾⣿⣿⣿⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⣴⣿⣿⣿⣿⣿⣿⣷⣿⣿⣿⣿⡟⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⢰⡿⠉⠀⡜⣿⣿⣿⣿⣿⣿⣿⣿⠃⠀⠀⠀⠀⠀
+⠀⠀⠒⠒⠸⣿⣄⢀⣃⣿⣿⡟⠉⠉⠉⢹⣿⡇⠀⠀⠀⠀⠀
+⠀⠀⠚⠉⠀⠈⠻⣿⣿⣿⣿⣿⣿⣿⣿⣿⡟⠁⠘⠠⠁⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠈⠙⠛⠛⠛⠛⠛⠁⠀⠒⠤⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠑⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀</pre>
+    <p class="ee-quote">Je suis cy envoyé de par Dieu, le roy du ciel</p>
+    <p class="ee-author">Ramsses Garcia</p>
+    <p class="ee-role">"Creador de esta cosa"</p>
+    <p class="ee-warning">Cualquier copia no autorizada se hará acreedor de una carota de mi parte.</p>
+  </div>
+  <button type="button" id="btn-close-easter-egg" class="ee-close">Volver (Esc)</button>
+</div>
 </body>
 </html>

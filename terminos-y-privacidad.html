@@ -49,6 +49,17 @@
     tailwind.config = {
       darkMode: 'class',
       theme: {
+        borderRadius: {
+          'none': '0px',
+          'sm': '2px',
+          DEFAULT: '4px',
+          'md': '4px',
+          'lg': '5px',
+          'xl': '5px',
+          '2xl': '6px',
+          '3xl': '6px',
+          'full': '9999px',
+        },
         extend: {
           fontFamily: {
             sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
@@ -866,7 +877,7 @@
 
         <div class="flex flex-col md:flex-row items-center justify-between gap-6 relative z-10">
           <div class="space-y-2 text-center md:text-left">
-            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-800 text-zinc-200 font-mono font-bold text-xs border border-zinc-700">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded bg-zinc-800 text-zinc-200 font-mono font-bold text-xs border border-zinc-700">
               <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
               <span>Canal Directo de WhatsApp • Atención y Bajas Rápidas</span>
             </div>

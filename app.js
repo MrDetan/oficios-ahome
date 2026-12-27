@@ -9,8 +9,8 @@
  * ============================================================================
  */
 
-// Constante configurable para Google Apps Script (Webhook)
-const DEFAULT_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyKZGja4fVGI-pvVEEhD2NGfLtF9mZ9Ox-CM16wlc_SVyAPc3vt5_whSPifrdLHB4_x/exec';
+// Constante configurable para Google Apps Script / Cloudflare Worker Proxy
+const DEFAULT_SCRIPT_URL = 'https://oficios-ahome-api.gmramgarcia.workers.dev';
 
 const STORAGE_KEY_DATA = 'oficios_ahome_data_v6'; // v6 para base de datos limpia y purga de caché
 const STORAGE_KEY_URL = 'oficios_ahome_script_url';
@@ -1033,11 +1033,11 @@ function updateMapMarkers(oficiosList) {
     const popupHtml = `
       <div class="p-3 text-center space-y-2 min-w-[200px] max-w-[240px]">
         <div class="flex items-center justify-center gap-1.5 flex-wrap">
-          <span class="inline-flex items-center gap-1 text-[11px] font-mono font-bold px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700">
+          <span class="inline-flex items-center gap-1 text-[11px] font-mono font-bold px-2 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700">
             <span>${iconText}</span> ${escapeHtml(item.oficio)}
           </span>
-          ${isExample ? '<span class="text-[10px] font-mono font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-700">Ejemplo</span>' : ''}
-          ${isEmergency ? '<span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-full bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800">🚨 24h</span>' : ''}
+          ${isExample ? '<span class="text-[10px] font-mono font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-700">Ejemplo</span>' : ''}
+          ${isEmergency ? '<span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800">🚨 24h</span>' : ''}
         </div>
 
         <div>
@@ -1376,13 +1376,8 @@ function openFichaModal(workerId) {
   state.activeFichaPhotoIndex = 0;
 
   const rawPhone = String(item.telefono || '').replace(/\D/g, '');
-  const displayPhone = rawPhone.length === 10 
-    ? `${rawPhone.substring(0, 3)} ${rawPhone.substring(3, 6)} ${rawPhone.substring(6)}`
-    : rawPhone;
+  const maskedPhone = maskPhone(rawPhone);
 
-  const waMessage = encodeURIComponent(`Hola ${item.nombre}, vi tu ficha en Oficios Ahome y me interesa cotizar un trabajo de ${item.oficio} contigo.`);
-  const waUrl = `https://wa.me/52${rawPhone}?text=${waMessage}`;
-  const telUrl = `tel:${rawPhone}`;
   const icon = OFICIO_ICONS[item.oficio] || '🛠️';
   const photos = getOficioPhotos(item);
   const enlaceTrabajosInfo = getEnlaceTrabajosInfo(item.enlaceTrabajos);
@@ -1504,7 +1499,7 @@ function openFichaModal(workerId) {
             <div>
               <div class="flex items-center gap-2 flex-wrap">
                 <h3 class="text-xl sm:text-2xl font-black text-zinc-950 dark:text-white leading-tight">${escapeHtml(item.nombre)}</h3>
-                ${(item.esEjemplo || String(item.etiqueta || '').toLowerCase() === 'ejemplo') ? '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-mono font-extrabold uppercase tracking-wider bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-700">Ejemplo</span>' : ''}
+                ${(item.esEjemplo || String(item.etiqueta || '').toLowerCase() === 'ejemplo') ? '<span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-extrabold uppercase tracking-wider bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-700">Ejemplo</span>' : ''}
               </div>
               <p class="text-xs text-zinc-500 dark:text-zinc-400 font-mono font-bold mt-0.5">${escapeHtml(item.oficio)}</p>
             </div>
@@ -1612,7 +1607,7 @@ function openFichaModal(workerId) {
               <div>
                 <div class="text-xs font-bold text-zinc-900 dark:text-white flex items-center gap-1.5 flex-wrap font-mono">
                   <span>${escapeHtml(enlaceTrabajosInfo.label)}</span>
-                  <span class="text-[10px] ${enlaceTrabajosInfo.pillBadgeClass || 'bg-zinc-100 text-zinc-800 border-zinc-200'} font-bold px-2 py-0.5 rounded-full border">${escapeHtml(enlaceTrabajosInfo.categoryTag || 'Red Social')}</span>
+                  <span class="text-[10px] ${enlaceTrabajosInfo.pillBadgeClass || 'bg-zinc-100 text-zinc-800 border-zinc-200'} font-bold px-2 py-0.5 rounded border">${escapeHtml(enlaceTrabajosInfo.categoryTag || 'Red Social')}</span>
                 </div>
                 <div class="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">${escapeHtml(enlaceTrabajosInfo.subtitle || 'Conoce más proyectos, fotos y novedades en su perfil.')}</div>
               </div>
@@ -1644,15 +1639,16 @@ function openFichaModal(workerId) {
               <span>Cotizar por WhatsApp</span>
             </button>
 
-            <!-- Llamar -->
-            <a 
-              href="${telUrl}" 
-              class="py-3 px-4 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-900 dark:text-zinc-100 rounded-xl font-bold text-sm flex items-center justify-center gap-2 border border-zinc-200 dark:border-zinc-700 shadow-sm transition active:scale-[0.98]"
+            <!-- Llamar (construido bajo interacción para evitar scraping en DOM) -->
+            <button 
+              type="button" 
+              onclick="window.callWorker('${escapeHtml(item.id)}', event)" 
+              class="py-3 px-4 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-900 dark:text-zinc-100 rounded-xl font-bold text-sm flex items-center justify-center gap-2 border border-zinc-200 dark:border-zinc-700 shadow-sm transition active:scale-[0.98] cursor-pointer"
               title="Hacer llamada telefónica"
             >
               <svg class="w-5 h-5 text-zinc-700 dark:text-zinc-300 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
-              <span>Llamar: ${displayPhone}</span>
-            </a>
+              <span>Llamar: ${maskedPhone}</span>
+            </button>
           </div>
 
           <!-- Acción secundaria: Guardar Contacto (Opción 3) -->
@@ -3516,13 +3512,7 @@ function createCardElement(item) {
 
   const icon = OFICIO_ICONS[item.oficio] || '🛠️';
   const rawPhone = String(item.telefono || '').replace(/\D/g, '');
-  const displayPhone = rawPhone.length === 10 
-    ? `${rawPhone.substring(0, 3)} ${rawPhone.substring(3, 6)} ${rawPhone.substring(6)}`
-    : rawPhone;
-
-  const waMessage = encodeURIComponent(`Hola ${item.nombre}, vi tu contacto en Oficios Ahome y me gustaría cotizar un trabajo contigo.`);
-  const waUrl = `https://wa.me/52${rawPhone}?text=${waMessage}`;
-  const telUrl = `tel:${rawPhone}`;
+  const maskedPhone = maskPhone(rawPhone);
 
   const isFav = isFavorite(item.id);
   const destCoords = (typeof item.lat === 'number' && typeof item.lng === 'number')
@@ -3548,13 +3538,13 @@ function createCardElement(item) {
 
   const isExample = Boolean(item.esEjemplo || String(item.etiqueta || '').toLowerCase() === 'ejemplo');
   const exampleBadge = isExample
-    ? `<span class="inline-flex items-center gap-1 text-[11px] font-mono font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-700 shadow-sm" title="Ficha de ejemplo ilustrativa">
+    ? `<span class="inline-flex items-center gap-1 text-[11px] font-mono font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-700 shadow-sm" title="Ficha de ejemplo ilustrativa">
          Ejemplo
        </span>`
     : '';
 
   const emergencyBadge = item.emergencias
-    ? `<span class="inline-flex items-center gap-1 text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 border border-zinc-700 dark:border-zinc-300 shadow-sm" title="Atiende urgencias fuera de horario">
+    ? `<span class="inline-flex items-center gap-1 text-[11px] font-mono font-bold px-2.5 py-0.5 rounded bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 border border-zinc-700 dark:border-zinc-300 shadow-sm" title="Atiende urgencias fuera de horario">
          <span>🚨</span> Urgencias 24h
        </span>`
     : '';
@@ -3584,12 +3574,12 @@ function createCardElement(item) {
           <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent opacity-80 group-hover/img:opacity-95 transition"></div>
 
           <!-- Badge de cantidad de fotos disponibles -->
-          <span class="absolute top-2.5 left-2.5 text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-black/85 text-white backdrop-blur-sm flex items-center gap-1.5 shadow-md border border-white/20">
+          <span class="absolute top-2.5 left-2.5 text-[11px] font-mono font-bold px-2.5 py-0.5 rounded bg-black/85 text-white backdrop-blur-sm flex items-center gap-1.5 shadow-md border border-white/20">
             <span>📷</span> ${photos.length} ${photos.length === 1 ? 'foto disponible' : 'fotos disponibles'}
           </span>
 
           <!-- Badge de urgencias si aplica -->
-          ${emergencyBadge ? `<span class="absolute top-2.5 right-2.5 text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-black text-white border border-zinc-700 shadow-md">🚨 Urgencias 24h</span>` : ''}
+          ${emergencyBadge ? `<span class="absolute top-2.5 right-2.5 text-[10px] font-mono font-bold px-2.5 py-0.5 rounded bg-black text-white border border-zinc-700 shadow-md">🚨 Urgencias 24h</span>` : ''}
 
           <!-- Botón flotante para ver en visor -->
           <div class="absolute bottom-2.5 right-2.5 bg-black/80 hover:bg-zinc-800 text-white text-[11px] font-semibold px-2.5 py-1 rounded-lg backdrop-blur-sm transition flex items-center gap-1 shadow-sm font-mono border border-white/10">
@@ -3623,7 +3613,7 @@ function createCardElement(item) {
     const distText = item.distanceKm < 1.0 
       ? `🚶 A ${Math.round(item.distanceKm * 1000)} m`
       : `🚗 A ${item.distanceKm.toFixed(1)} km`;
-    distanceBadge = `<span class="inline-flex items-center gap-1 text-[10.5px] font-mono font-bold px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700 shrink-0 shadow-sm" title="Distancia aproximada en línea recta">${distText}</span>`;
+    distanceBadge = `<span class="inline-flex items-center gap-1 text-[10.5px] font-mono font-bold px-2 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700 shrink-0 shadow-sm" title="Distancia aproximada en línea recta">${distText}</span>`;
   }
 
   article.innerHTML = `
@@ -3715,14 +3705,15 @@ function createCardElement(item) {
 
       <!-- Llamada de Urgencia Destacada en Modo Auxilio Nocturno -->
       ${state.auxilioNocturno && item.emergencias ? `
-        <a 
-          href="${telUrl}" 
-          class="w-full py-2.5 px-3 bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 hover:bg-zinc-800 dark:hover:bg-zinc-200 rounded-xl text-xs font-black shadow-md flex items-center justify-center gap-2 transition font-mono"
+        <button 
+          type="button" 
+          onclick="window.callWorker('${escapeHtml(item.id)}', event)" 
+          class="w-full py-2.5 px-3 bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 hover:bg-zinc-800 dark:hover:bg-zinc-200 rounded-xl text-xs font-black shadow-md flex items-center justify-center gap-2 transition font-mono cursor-pointer"
           title="Llamar urgentemente a ${escapeHtml(item.nombre)}"
         >
           <span class="text-base">🚨</span>
-          <span>LLAMAR AHORA (URGENCIA 24H): ${displayPhone}</span>
-        </a>
+          <span>LLAMAR AHORA (URGENCIA 24H)</span>
+        </button>
       ` : ''}
 
       <!-- Botón Único: Ver más detalles (Ficha completa en modal) -->
@@ -3734,7 +3725,7 @@ function createCardElement(item) {
       >
         <svg class="w-4 h-4 text-zinc-700 dark:text-zinc-300 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
         <span>Ver ficha y fotos</span>
-        ${photos.length > 0 ? `<span class="text-[10px] bg-zinc-200 dark:bg-zinc-700 text-zinc-800 dark:text-zinc-200 font-bold px-2 py-0.5 rounded-full ml-1">📸 ${photos.length} ${photos.length === 1 ? 'foto' : 'fotos'}</span>` : ''}
+        ${photos.length > 0 ? `<span class="text-[10px] bg-zinc-200 dark:bg-zinc-700 text-zinc-800 dark:text-zinc-200 font-bold px-2 py-0.5 rounded ml-1">📸 ${photos.length} ${photos.length === 1 ? 'foto' : 'fotos'}</span>` : ''}
       </button>
 
       <!-- Acciones Directas: WhatsApp y Llamar -->
@@ -3753,30 +3744,31 @@ function createCardElement(item) {
           <span>WhatsApp</span>
         </button>
 
-        <!-- Botón Secundario: Llamar -->
-        <a 
-          href="${telUrl}" 
-          class="flex items-center justify-center gap-1.5 py-2.5 px-3 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-900 dark:text-zinc-100 rounded-xl text-xs font-bold border border-zinc-200 dark:border-zinc-700 shadow-sm transition hover:scale-[1.02] active:scale-[0.98]"
+        <!-- Botón Secundario: Llamar (sin exponer tel: en el DOM inicial) -->
+        <button 
+          type="button" 
+          onclick="window.callWorker('${escapeHtml(item.id)}', event)" 
+          class="flex items-center justify-center gap-1.5 py-2.5 px-3 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-900 dark:text-zinc-100 rounded-xl text-xs font-bold border border-zinc-200 dark:border-zinc-700 shadow-sm transition hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
           title="Llamar al teléfono directo"
         >
           <svg class="w-4 h-4 text-zinc-800 dark:text-zinc-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
           <span>Llamar</span>
-        </a>
+        </button>
 
       </div>
 
       <!-- Barra de acciones secundarias -->
       <div class="flex items-center justify-between gap-2 pt-2 border-t border-zinc-100 dark:border-zinc-800 flex-wrap">
         <div class="flex items-center gap-2 text-[11px] text-zinc-500 dark:text-zinc-400">
-          <span class="font-mono font-medium">📞 ${displayPhone}</span>
+          <span class="font-mono font-medium" data-phone-display>📞 ${maskedPhone}</span>
           <button 
             type="button" 
             class="text-zinc-400 hover:text-zinc-950 dark:hover:text-white font-semibold transition py-0.5 px-1 flex items-center gap-1 cursor-pointer"
-            onclick="copyToClipboard('${rawPhone}', '${escapeHtml(item.nombre)}')"
-            title="Copiar número"
+            onclick="window.revealAndCopyPhone('${escapeHtml(item.id)}', this, event)"
+            title="Ver y copiar número"
           >
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
-            <span>Copiar</span>
+            <span>Ver / Copiar</span>
           </button>
         </div>
 
@@ -3851,6 +3843,7 @@ function initEventListeners() {
     let searchDebounceTimer = null;
     elements.searchInput.addEventListener('input', (e) => {
       state.searchQuery = e.target.value;
+      if (checkEasterEggTrigger(state.searchQuery, false)) return;
       if (state.searchQuery) {
         if (elements.btnClearSearch) elements.btnClearSearch.classList.remove('hidden');
       } else {
@@ -3865,6 +3858,7 @@ function initEventListeners() {
     elements.searchInput.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') {
         e.preventDefault();
+        if (checkEasterEggTrigger(elements.searchInput.value, true)) return;
         if (searchDebounceTimer) clearTimeout(searchDebounceTimer);
         applyFilters();
         // En teléfonos y tablets, ocultar el teclado virtual al presionar Enter/Buscar
@@ -4582,6 +4576,50 @@ function closeAboutModal() {
 // ============================================================================
 // UTILIDADES
 // ============================================================================
+function formatPhone(raw) {
+  const digits = String(raw || '').replace(/\D/g, '');
+  return digits.length === 10
+    ? `${digits.substring(0, 3)} ${digits.substring(3, 6)} ${digits.substring(6)}`
+    : digits;
+}
+
+function maskPhone(raw) {
+  const digits = String(raw || '').replace(/\D/g, '');
+  if (digits.length === 10) {
+    return `${digits.substring(0, 3)} ••• ••${digits.substring(8)}`;
+  }
+  return digits ? '••• ••• ••••' : '';
+}
+
+function callWorker(workerId, event) {
+  if (event) event.stopPropagation();
+  const item = state.allData.find(w => w.id === workerId);
+  if (!item) return;
+  const rawPhone = String(item.telefono || '').replace(/\D/g, '');
+  if (!rawPhone) {
+    showToast('Número no disponible', '⚠️');
+    return;
+  }
+  window.location.href = `tel:${rawPhone}`;
+}
+window.callWorker = callWorker;
+
+function revealAndCopyPhone(workerId, btnEl, event) {
+  if (event) event.stopPropagation();
+  const item = state.allData.find(w => w.id === workerId);
+  if (!item) return;
+  const rawPhone = String(item.telefono || '').replace(/\D/g, '');
+  if (!rawPhone) return;
+
+  const container = btnEl ? btnEl.parentElement : null;
+  const displaySpan = container ? container.querySelector('[data-phone-display]') : null;
+  if (displaySpan) {
+    displaySpan.textContent = `📞 ${formatPhone(rawPhone)}`;
+  }
+  copyToClipboard(rawPhone, item.nombre);
+}
+window.revealAndCopyPhone = revealAndCopyPhone;
+
 function copyToClipboard(text, providerName) {
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(text).then(() => {
@@ -4648,6 +4686,87 @@ document.addEventListener('keydown', (e) => {
     }
   }
 });
+
+// ============================================================================
+// EASTER EGG DE CRÉDITOS A PANTALLA COMPLETA
+// ============================================================================
+function normalizeEasterEggText(text) {
+  return String(text || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .trim();
+}
+
+function openEasterEgg() {
+  const screen = document.getElementById('easter-egg-screen');
+  if (!screen) return;
+  screen.classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeEasterEgg() {
+  const screen = document.getElementById('easter-egg-screen');
+  if (!screen || screen.classList.contains('hidden')) return;
+  screen.classList.add('hidden');
+  document.body.style.overflow = '';
+}
+
+function checkEasterEggTrigger(rawText, isEnter) {
+  const normalized = normalizeEasterEggText(rawText);
+  if (!normalized) return false;
+  const exactMatch = /^ramss?es(\s+garcia)?$/.test(normalized);
+  const enterMatch = isEnter && /ramss?es/.test(normalized);
+  if (exactMatch || enterMatch) {
+    openEasterEgg();
+    return true;
+  }
+  return false;
+}
+
+(function initEasterEgg() {
+  const screen = document.getElementById('easter-egg-screen');
+  const closeBtn = document.getElementById('btn-close-easter-egg');
+  const logoTrigger = document.getElementById('oficios-logo-trigger');
+
+  if (closeBtn) {
+    closeBtn.addEventListener('click', closeEasterEgg);
+  }
+
+  if (screen) {
+    screen.addEventListener('click', (e) => {
+      if (e.target === screen) {
+        closeEasterEgg();
+      }
+    });
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      closeEasterEgg();
+    }
+  });
+
+  if (logoTrigger) {
+    let logoClicks = 0;
+    let logoClickTimer = null;
+    logoTrigger.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      logoClicks += 1;
+      if (logoClickTimer) clearTimeout(logoClickTimer);
+      logoClickTimer = setTimeout(() => {
+        logoClicks = 0;
+      }, 1500);
+
+      if (logoClicks >= 5) {
+        logoClicks = 0;
+        clearTimeout(logoClickTimer);
+        openEasterEgg();
+      }
+    });
+  }
+})();
 
 
 

@@ -292,9 +292,14 @@ function doGet(e) {
         }
         const primaryFoto = fotosList.length > 0 ? fotosList[0] : '';
 
+        const rawLat = row[12] ? parseFloat(row[12]) : null;
+        const rawLng = row[13] ? parseFloat(row[13]) : null;
+        // Redondear coordenadas a 3 decimales (~110 m) para proteger el domicilio exacto
+        const safeLat = (rawLat !== null && !isNaN(rawLat)) ? Math.round(rawLat * 1000) / 1000 : null;
+        const safeLng = (rawLng !== null && !isNaN(rawLng)) ? Math.round(rawLng * 1000) / 1000 : null;
+
         data.push({
           id: String(row[0] || 'ahome-' + i),
-          fechaRegistro: row[1] ? new Date(row[1]).toISOString() : new Date().toISOString(),
           nombre: String(row[2] || '').trim(),
           oficio: String(row[3] || '').trim(),
           zona: String(row[4] || '').trim(),
@@ -307,11 +312,25 @@ function doGet(e) {
           palabrasClave: palabrasClave,
           emergencias: String(row[10] || '').toLowerCase() === 'sí' || String(row[10] || '').toLowerCase() === 'true',
           horario: String(row[11] || 'Lunes a Sábado').trim(),
-          lat: row[12] ? parseFloat(row[12]) : null,
-          lng: row[13] ? parseFloat(row[13]) : null,
-          ultimaVerificacion: row[15] ? new Date(row[15]).toISOString() : null
+          lat: safeLat,
+          lng: safeLng
         });
       }
+    }
+
+    // Paginación opcional (?page=1&limit=50) para evitar descargas masivas cuando se usa con proxy
+    const pageParam = e && e.parameter && e.parameter.page ? parseInt(e.parameter.page, 10) : 0;
+    const limitParam = e && e.parameter && e.parameter.limit ? parseInt(e.parameter.limit, 10) : 0;
+    if (pageParam > 0 && limitParam > 0) {
+      const safeLimit = Math.min(Math.max(limitParam, 1), 100);
+      const start = (pageParam - 1) * safeLimit;
+      const paged = data.slice(start, start + safeLimit);
+      return jsonResponse({
+        items: paged,
+        total: data.length,
+        page: pageParam,
+        limit: safeLimit
+      });
     }
     
     return jsonResponse(data);
