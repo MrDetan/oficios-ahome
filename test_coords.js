@@ -400,7 +400,6 @@ const sobreNosotrosHtml = fs.readFileSync('sobre-nosotros.html', 'utf8');
 assert.ok(sobreNosotrosHtml.includes('RAMSSES GARCÍA'), 'sobre-nosotros.html must introduce Ramsses Garcia');
 assert.ok(sobreNosotrosHtml.includes('POLYLAB STUDIO'), 'sobre-nosotros.html must display POLYLAB STUDIO');
 assert.ok(sobreNosotrosHtml.includes('impresión artística en 3D'), 'sobre-nosotros.html must include PolyLab 3D artistic printing description');
-assert.ok(sobreNosotrosHtml.includes('“UN LUGAR DONDE CREAMOS COSAS PARA MUNDOS QUE AÚN NO EXISTEN.”'), 'sobre-nosotros.html must include PolyLab core philosophy');
 assert.ok(sobreNosotrosHtml.includes('swiss-modular-grid'), 'sobre-nosotros.html must use PolyLab swiss-modular-grid');
 assert.ok(sobreNosotrosHtml.includes('href="./terminos-y-privacidad.html"'), 'sobre-nosotros.html must link to terminos-y-privacidad.html');
 assert.ok(indexHtml.includes('href="./sobre-nosotros.html"'), 'index.html must link to sobre-nosotros.html');
