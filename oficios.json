@@ -33,6 +33,33 @@
     "lng": -108.9787
   },
   {
+    "id": "maria-fernanda-maquillaje-1",
+    "nombre": "María Fernanda Durán Lugo",
+    "oficio": "Maquillista y Peinadora Profesional",
+    "zona": "La Cantera",
+    "sindicatura": "Central (Los Mochis)",
+    "cobertura": "La Cantera y servicio a domicilio en Los Mochis",
+    "telefono": "6682208260",
+    "foto": "",
+    "fotos": [],
+    "descripcion": "Emprendedora con más de 10 años de experiencia en maquillaje y peinado profesional. Cada trabajo que realizo lo hago con el amor, dedicación y cariño con el que me gustaría ser atendida. Atención en La Cantera y servicio a domicilio.",
+    "palabrasClave": [
+      "maquillista",
+      "maquillaje",
+      "peinadora",
+      "peinados",
+      "belleza",
+      "eventos",
+      "novias",
+      "xv años",
+      "domicilio",
+      "estetica"
+    ],
+    "emergencias": true,
+    "lat": 25.746,
+    "lng": -108.99
+  },
+  {
     "id": "ejemplo-plomeria-1",
     "nombre": "Plomería Don Mateo (Perfil de Ejemplo)",
     "oficio": "Plomería",
