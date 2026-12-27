@@ -1,0 +1,68 @@
+/** @type {import('tailwindcss').Config} */
+module.exports = {
+  darkMode: 'class',
+  content: [
+    './index.html',
+    './sobre-nosotros.html',
+    './sumar-oficio.html',
+    './terminos-y-privacidad.html',
+    './app.js',
+    './scripts/**/*.js',
+  ],
+  theme: {
+    borderRadius: {
+      'none': '0px',
+      'sm': '2px',
+      DEFAULT: '4px',
+      'md': '4px',
+      'lg': '5px',
+      'xl': '5px',
+      '2xl': '6px',
+      '3xl': '6px',
+      'full': '9999px',
+    },
+    extend: {
+      fontFamily: {
+        sans: ['"Plus Jakarta Sans"', '"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+        heading: ['"Plus Jakarta Sans"', 'sans-serif'],
+        mono: ['"JetBrains Mono"', 'monospace'],
+      },
+      colors: {
+        zinc: {
+          50: '#FAFAFA',
+          100: '#F4F4F5',
+          200: '#E4E4E7',
+          300: '#D4D4D8',
+          400: '#A1A1AA',
+          500: '#71717A',
+          600: '#52525B',
+          700: '#3F3F46',
+          800: '#27272A',
+          900: '#18181B',
+          950: '#09090B',
+        },
+        primary: {
+          DEFAULT: '#09090B',
+          50: '#FAFAFA',
+          100: '#F4F4F5',
+          200: '#E4E4E7',
+          300: '#D4D4D8',
+          400: '#A1A1AA',
+          500: '#71717A',
+          600: '#18181B',
+          700: '#09090B',
+          800: '#000000',
+          900: '#000000',
+          950: '#000000',
+        },
+      },
+      boxShadow: {
+        'soft': '0 4px 20px -2px rgba(0, 0, 0, 0.06), 0 2px 6px -1px rgba(0, 0, 0, 0.03)',
+        'hover': '0 14px 30px -4px rgba(0, 0, 0, 0.16), 0 8px 12px -6px rgba(0, 0, 0, 0.10)',
+        'btn': '0 4px 14px 0 rgba(0, 0, 0, 0.30)',
+        'glow': '0 0 24px rgba(0, 0, 0, 0.20)',
+      },
+    },
+  },
+  plugins: [],
+};

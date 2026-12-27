@@ -798,7 +798,7 @@ function bootApp() {
   try { refreshElements(); } catch (e) { console.warn('refreshElements:', e); }
   try { initTheme(); } catch (e) { console.warn('initTheme:', e); }
   try { initFavorites(); } catch (e) { console.warn('initFavorites:', e); }
-  try { initMap(); } catch (e) { console.warn('initMap:', e); }
+  try { setupLazyMapInit(); } catch (e) { console.warn('setupLazyMapInit:', e); }
   try { initEventListeners(); } catch (e) { console.warn('initEventListeners:', e); }
   try { initAuxilioNocturnoListeners(); } catch (e) { console.warn('initAuxilioNocturnoListeners:', e); }
   try { initNetworkListeners(); } catch (e) { console.warn('initNetworkListeners:', e); }
@@ -1136,10 +1136,50 @@ function formatLivePhoneNumber(val) {
   return `${digits.slice(0, 3)} ${digits.slice(3, 6)} ${digits.slice(6)}`;
 }
 
+function ensureMapInitialized() {
+  if (state.map) return true;
+  if (!document.getElementById('map') || typeof L === 'undefined') return false;
+  try {
+    initMap();
+    if (state.map && Array.isArray(state.filteredOficios)) {
+      renderMapMarkers(state.filteredOficios);
+    }
+    return Boolean(state.map);
+  } catch (e) {
+    console.warn('ensureMapInitialized:', e);
+    return false;
+  }
+}
+
+function setupLazyMapInit() {
+  const mapTarget = document.getElementById('seccion-mapa-central') || document.getElementById('map');
+  if (!mapTarget) return;
+
+  // Inicializar de inmediato si alguien hace clic en los enlaces hacia el mapa
+  document.querySelectorAll('a[href="#seccion-mapa-central"]').forEach((link) => {
+    link.addEventListener('click', () => {
+      ensureMapInitialized();
+    }, { passive: true });
+  });
+
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        observer.disconnect();
+        ensureMapInitialized();
+      }
+    }, { rootMargin: '250px 0px' });
+    observer.observe(mapTarget);
+  } else {
+    ensureMapInitialized();
+  }
+}
+
 function focusWorkerOnMap(workerId, shouldCloseFicha = true) {
   if (shouldCloseFicha) {
     closeFichaModal();
   }
+  ensureMapInitialized();
   const marker = state.markerMap.get(workerId);
   if (marker && state.map) {
     if (!state.isMapVisible) {
@@ -3070,7 +3110,7 @@ async function loadOficiosData() {
 
   checkSharedWorkerParam();
 
-  // Polling en vivo en segundo plano cada 30 segundos si la pestaña está activa (solo re-renderiza si hay cambios reales)
+  // Polling en vivo en segundo plano cada 2 minutos si la pestaña está activa (solo re-renderiza si hay cambios reales)
   if (typeof window !== 'undefined' && !window._liveSheetSyncInterval) {
     window._liveSheetSyncInterval = setInterval(() => {
       if (navigator.onLine && !document.hidden) {
@@ -3094,7 +3134,7 @@ async function loadOficiosData() {
             .catch(() => {});
         }
       }
-    }, 30000);
+    }, 120000);
   }
 }
 

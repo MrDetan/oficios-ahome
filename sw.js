@@ -1,10 +1,11 @@
-const CACHE_NAME = 'oficios-ahome-v6.12';
+const CACHE_NAME = 'oficios-ahome-v6.13';
 const STATIC_ASSETS = [
   './',
   './index.html',
   './sumar-oficio.html',
   './sobre-nosotros.html',
   './terminos-y-privacidad.html',
+  './styles.css',
   './app.js',
   './scripts/jelly-radio.js',
   './scripts/option-wheel.js',
@@ -24,7 +25,7 @@ self.addEventListener('install', (event) => {
   self.skipWaiting();
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
-      console.log('[SW] Precaching core assets for Oficios Ahome (v6.10)');
+      console.log('[SW] Precaching core assets for Oficios Ahome (v6.13)');
       return cache.addAll(STATIC_ASSETS);
     })
   );
