@@ -88,10 +88,6 @@
     var mbMapCount = document.getElementById('mb-map-count');
     var favBadgeSrc = document.getElementById('favorites-count-badge');
     var mbFavCount = document.getElementById('mb-fav-count');
-    var resultsCountSrc = document.getElementById('results-count');
-    var mbResultsText = document.getElementById('mb-results-text');
-    var btnResetSrc = document.getElementById('btn-reset-filters');
-    var mbResetBtn = document.getElementById('mb-reset-btn');
 
     // Bottom Sheet reutilizable para Colonias y Todas (+26) categorías
     var sheetRoot = document.createElement('div');
@@ -111,7 +107,7 @@
     var sheetBody = sheetRoot.querySelector('#mb-sheet-body');
 
     function closeSheet() {
-      sheetRoot.classList.remove('is-open');
+      sheetRoot.classList.remove('is-open', 'is-fullscreen');
     }
 
     sheetRoot.addEventListener('click', function (e) {
@@ -122,31 +118,40 @@
 
     function openCategoriesSheet() {
       if (!selectOficio) return;
-      sheetTitle.textContent = 'Todas las categorías';
+      sheetTitle.textContent = 'Todos los oficios';
       var currentVal = selectOficio.value;
-      var opts = Array.from(selectOficio.options).filter(function (o) { return o.value !== 'todos'; });
+      var opts = Array.from(selectOficio.options);
       var cardsHtml = opts.map(function (opt) {
         var activeCls = opt.value === currentVal ? ' is-active' : '';
-        var cleanText = opt.textContent.replace(/^[^\w\s]+\s*/, '').trim();
-        var iconSvg = typeof window.getOficioIconHtml === 'function'
-          ? window.getOficioIconHtml(opt.value, 18)
-          : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/></svg>';
+        var cleanText = opt.value === 'todos'
+          ? 'Todos'
+          : opt.textContent.replace(/^[^\w\s]+\s*/, '').trim();
+        var iconSvg = opt.value === 'todos'
+          ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>'
+          : (typeof window.getOficioIconHtml === 'function'
+            ? window.getOficioIconHtml(opt.value, 18)
+            : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/></svg>');
         return '<button type="button" class="mb-cat-card' + activeCls + '" data-mb-cat="' + opt.value.replace(/"/g, '&quot;') + '">' + iconSvg + '<span>' + cleanText + '</span></button>';
       }).join('');
       sheetBody.innerHTML = '<div class="mb-cats-grid">' + cardsHtml + '</div>';
       sheetBody.querySelectorAll('[data-mb-cat]').forEach(function (btn) {
         btn.addEventListener('click', function () {
           var val = btn.getAttribute('data-mb-cat');
+          if (checkEmergencias && checkEmergencias.checked && val === 'todos') {
+            checkEmergencias.checked = false;
+            checkEmergencias.dispatchEvent(new Event('change', { bubbles: true }));
+          }
           selectOficio.value = val;
           selectOficio.dispatchEvent(new Event('change', { bubbles: true }));
           closeSheet();
         });
       });
-      sheetRoot.classList.add('is-open');
+      sheetRoot.classList.add('is-open', 'is-fullscreen');
     }
 
     function openZonaSheet() {
       if (!selectZona) return;
+      sheetRoot.classList.remove('is-fullscreen');
       sheetTitle.textContent = 'Colonia o Sindicatura';
       var currentVal = selectZona.value;
       var opts = Array.from(selectZona.options);
@@ -166,7 +171,7 @@
       sheetRoot.classList.add('is-open');
     }
 
-    // Renderizar historias de oficios + botón final "Todas (+26)"
+    // Renderizar historias de oficios (botón "Todos" al principio abre pantalla completa)
     if (strip) {
       var storiesHtml = STORY_ITEMS.map(function (item, idx) {
         var activeClass = idx === 0 ? ' is-active' : '';
@@ -180,15 +185,6 @@
         );
       }).join('');
 
-      var totalCats = selectOficio ? Math.max(selectOficio.options.length - 1, 26) : 26;
-      storiesHtml +=
-        '<button type="button" class="mb-story-btn is-more" data-story-key="__all__">' +
-        '  <span class="mb-story-ring">' +
-        '    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>' +
-        '  </span>' +
-        '  <span class="mb-story-label">Todas (+' + totalCats + ')</span>' +
-        '</button>';
-
       strip.innerHTML = storiesHtml;
 
       strip.addEventListener('click', function (e) {
@@ -196,7 +192,7 @@
         if (!btn) return;
         var key = btn.getAttribute('data-story-key');
 
-        if (key === '__all__') {
+        if (key === 'todos') {
           openCategoriesSheet();
           return;
         }
@@ -379,19 +375,6 @@
       });
     }
 
-    // Sincronizar botón Limpiar filtros + contador de resultados
-    if (mbResetBtn && btnResetSrc) {
-      mbResetBtn.addEventListener('click', function () {
-        btnResetSrc.click();
-        if (mobileSearch) mobileSearch.value = '';
-        if (mobileClear) mobileClear.classList.remove('is-visible');
-        if (btnFav) btnFav.classList.remove('is-active');
-        if (btn24h) btn24h.classList.remove('is-active');
-        if (btnZona) btnZona.classList.remove('is-active');
-        if (zonaLabel) zonaLabel.textContent = 'Todo Ahome';
-      });
-    }
-
     // Píldoras Guardados y Solo 24h
     if (btnFav) {
       btnFav.addEventListener('click', function () {
@@ -424,19 +407,6 @@
         new MutationObserver(function () {
           mbFavCount.textContent = favBadgeSrc.textContent.trim();
         }).observe(favBadgeSrc, { childList: true, characterData: true, subtree: true });
-      }
-      if (resultsCountSrc && mbResultsText) {
-        var syncResultsBar = function () {
-          mbResultsText.textContent = resultsCountSrc.textContent.trim();
-          if (mbResetBtn && btnResetSrc) {
-            mbResetBtn.classList.toggle('is-visible', !btnResetSrc.classList.contains('hidden'));
-          }
-        };
-        syncResultsBar();
-        new MutationObserver(syncResultsBar).observe(resultsCountSrc, { childList: true, characterData: true, subtree: true });
-        if (btnResetSrc) {
-          new MutationObserver(syncResultsBar).observe(btnResetSrc, { attributes: true, attributeFilter: ['class'] });
-        }
       }
     }
   }

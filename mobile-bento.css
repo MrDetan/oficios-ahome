@@ -373,6 +373,14 @@ html.dark {
   animation: mbSlideUp 0.22s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+.mb-sheet-root.is-fullscreen .mb-sheet-panel {
+  height: 100dvh;
+  max-height: 100dvh;
+  border-radius: 0;
+  border-top: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + 1rem) 1rem calc(env(safe-area-inset-bottom, 0px) + 1.25rem);
+}
+
 .mb-sheet-header {
   display: flex;
   align-items: center;
