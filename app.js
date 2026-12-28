@@ -3109,6 +3109,7 @@ async function loadOficiosData() {
   }
 
   checkSharedWorkerParam();
+  injectDynamicSchema(state.oficios);
 
   // Polling en vivo en segundo plano cada 2 minutos si la pestaña está activa (solo re-renderiza si hay cambios reales)
   if (typeof window !== 'undefined' && !window._liveSheetSyncInterval) {
@@ -4710,6 +4711,68 @@ function filterByQuickCategory(categoryName) {
 }
 
 window.filterByQuickCategory = filterByQuickCategory;
+
+function filterByQuickZona(zonaName) {
+  if (!zonaName) return;
+
+  if (elements.selectOficio) {
+    elements.selectOficio.value = 'todos';
+    state.selectedOficio = 'todos';
+  }
+
+  if (elements.searchInput) {
+    elements.searchInput.value = zonaName;
+    state.searchQuery = zonaName;
+    if (elements.btnClearSearch) elements.btnClearSearch.classList.remove('hidden');
+  }
+
+  applyFilters();
+
+  const dirSection = document.getElementById('directorio');
+  if (dirSection) {
+    dirSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  showToast(`Zona: ${zonaName}`, '📍');
+}
+
+window.filterByQuickZona = filterByQuickZona;
+
+function injectDynamicSchema(oficiosList) {
+  if (typeof document === 'undefined' || !Array.isArray(oficiosList)) return;
+  const realItems = oficiosList.filter(item =>
+    item && !item.esEjemplo && String(item.etiqueta || '').toLowerCase() !== 'ejemplo'
+  );
+  if (realItems.length === 0) return;
+
+  const schema = {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: 'Directorio de Oficios en Los Mochis y Ahome',
+    numberOfItems: realItems.length,
+    itemListElement: realItems.slice(0, 50).map((item, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      item: {
+        '@type': 'LocalBusiness',
+        name: item.nombre,
+        description: `${item.oficio} en ${item.zona || 'Ahome'}, Los Mochis, Sinaloa.`,
+        areaServed: `${item.zona || 'Los Mochis'}, Ahome, Sinaloa`,
+        telephone: item.telefono ? `+52-${String(item.telefono).replace(/\D/g, '').slice(-10)}` : undefined,
+        url: `https://oficiosahome.online/?oficio=${encodeURIComponent(item.id || '')}`
+      }
+    }))
+  };
+
+  let scriptEl = document.getElementById('dynamic-oficios-schema');
+  if (!scriptEl) {
+    scriptEl = document.createElement('script');
+    scriptEl.id = 'dynamic-oficios-schema';
+    scriptEl.type = 'application/ld+json';
+    document.head.appendChild(scriptEl);
+  }
+  scriptEl.textContent = JSON.stringify(schema);
+}
 
 function reportOficioIssue(id, nombre) {
   const text = `Hola Ramsses, quiero reportar una novedad o número inactivo en la ficha [${id}] - ${nombre} de Oficios Ahome.`;
