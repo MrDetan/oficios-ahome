@@ -1,0 +1,153 @@
+/**
+ * Staggered Menu (inspirado en ReactBits StaggeredMenu)
+ * Controla el menú móvil/tablet en la esquina superior derecha para todas las páginas.
+ */
+(function () {
+  'use strict';
+
+  function initStaggeredMenu() {
+    var toggleBtn = document.getElementById('sm-toggle-btn');
+    if (!toggleBtn) return;
+
+    var path = (window.location.pathname || '').toLowerCase();
+    var isHome =
+      path === '/' ||
+      path.endsWith('/index.html') ||
+      (!path.endsWith('sobre-nosotros.html') &&
+        !path.endsWith('sumar-oficio.html') &&
+        !path.endsWith('terminos-y-privacidad.html'));
+
+    var prefix = isHome ? '' : './index.html';
+
+    var items = [
+      {
+        label: 'Directorio',
+        emoji: '⚡',
+        href: isHome ? '#directorio' : './index.html#directorio',
+        active: isHome
+      },
+      {
+        label: 'Mapa en Vivo',
+        emoji: '🗺️',
+        href: prefix + '#seccion-mapa-central',
+        active: false
+      },
+      {
+        label: 'Sumar Oficio',
+        emoji: '➕',
+        href: './sumar-oficio.html',
+        active: path.endsWith('sumar-oficio.html')
+      },
+      {
+        label: 'Sobre Nosotros',
+        emoji: '🏛️',
+        href: './sobre-nosotros.html',
+        active: path.endsWith('sobre-nosotros.html')
+      },
+      {
+        label: 'Términos',
+        emoji: '⚖️',
+        href: './terminos-y-privacidad.html',
+        active: path.endsWith('terminos-y-privacidad.html')
+      }
+    ];
+
+    // Construir overlay una sola vez
+    var root = document.createElement('div');
+    root.id = 'sm-overlay-root';
+    root.className = 'sm-overlay-root';
+    root.setAttribute('aria-hidden', 'true');
+
+    var listHtml = items
+      .map(function (item, idx) {
+        var num = String(idx + 1).padStart(2, '0');
+        var activeClass = item.active ? ' is-active' : '';
+        var currentAttr = item.active ? ' aria-current="page"' : '';
+        return (
+          '<li class="sm-panel-itemWrap">' +
+          '  <a href="' + item.href + '" class="sm-panel-item' + activeClass + '"' + currentAttr + ' style="--sm-index:' + idx + '">' +
+          '    <span class="sm-panel-itemLabel"><span>' + item.emoji + '</span><span>' + item.label + '</span></span>' +
+          '    <span class="sm-panel-itemNum">' + num + '</span>' +
+          '  </a>' +
+          '</li>'
+        );
+      })
+      .join('');
+
+    root.innerHTML =
+      '<div class="sm-backdrop" data-sm-close="true"></div>' +
+      '<div class="sm-prelayers" aria-hidden="true">' +
+      '  <div class="sm-prelayer sm-prelayer-1"></div>' +
+      '  <div class="sm-prelayer sm-prelayer-2"></div>' +
+      '</div>' +
+      '<aside id="sm-panel" class="staggered-menu-panel" role="dialog" aria-modal="true" aria-label="Menú de navegación">' +
+      '  <div>' +
+      '    <p class="sm-panel-kicker">Navegación · Oficios Ahome</p>' +
+      '    <nav aria-label="Menú móvil">' +
+      '      <ul class="sm-panel-list">' + listHtml + '</ul>' +
+      '    </nav>' +
+      '  </div>' +
+      '  <div class="sm-panel-footer">' +
+      '    <span class="sm-panel-brand">Oficios Ahome · Los Mochis y Sindicaturas</span>' +
+      '    <span class="sm-panel-sub">Directorio cívico gratuito desarrollado por PolyLab - Ramsses García.</span>' +
+      '  </div>' +
+      '</aside>';
+
+    document.body.appendChild(root);
+
+    var isOpen = false;
+    var previousOverflow = '';
+
+    function setOpen(nextState) {
+      isOpen = Boolean(nextState);
+      toggleBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      toggleBtn.setAttribute('aria-label', isOpen ? 'Cerrar menú' : 'Abrir menú');
+      root.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
+
+      if (isOpen) {
+        previousOverflow = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+        root.classList.add('is-open');
+      } else {
+        root.classList.remove('is-open');
+        document.body.style.overflow = previousOverflow;
+      }
+    }
+
+    toggleBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      setOpen(!isOpen);
+    });
+
+    root.addEventListener('click', function (e) {
+      if (e.target && e.target.closest('[data-sm-close="true"]')) {
+        setOpen(false);
+        return;
+      }
+      var link = e.target && e.target.closest('.sm-panel-item');
+      if (link) {
+        setOpen(false);
+      }
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && isOpen) {
+        setOpen(false);
+        toggleBtn.focus();
+      }
+    });
+
+    // Cerrar automáticamente si se redimensiona a desktop
+    window.addEventListener('resize', function () {
+      if (window.innerWidth >= 1024 && isOpen) {
+        setOpen(false);
+      }
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initStaggeredMenu);
+  } else {
+    initStaggeredMenu();
+  }
+})();

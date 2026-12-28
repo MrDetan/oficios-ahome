@@ -32,6 +32,8 @@
 
   <!-- Tailwind CSS precompilado (Monochrome + Minimalista Suizo) -->
   <link rel="stylesheet" href="./styles.css?v=6.13">
+  <link rel="stylesheet" href="./staggered-menu.css?v=1.0">
+  <script defer src="./staggered-menu.js?v=1.0"></script>
   <script>
     // Inicialización inmediata del tema para evitar destello (FOUC)
     (function() {
@@ -256,37 +258,30 @@
 
       <!-- Acciones de Navegación -->
       <div class="flex items-center gap-2 shrink-0">
-        <!-- Botón Volver -->
+        <!-- Botón Volver (Desktop) -->
         <a 
           href="./index.html" 
-          class="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 sm:py-2.5 text-xs font-extrabold text-white dark:text-zinc-950 btn-gradient-primary shadow-btn rounded-xl transition cursor-pointer hover:scale-[1.02] active:scale-[0.98]"
+          class="hidden lg:inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 sm:py-2.5 text-xs font-extrabold text-white dark:text-zinc-950 btn-gradient-primary shadow-btn rounded-xl transition cursor-pointer hover:scale-[1.02] active:scale-[0.98]"
         >
           <span>← Volver</span>
         </a>
+
+        <!-- Staggered Menu Toggle (Teléfonos y Tablets < lg) -->
+        <button id="sm-toggle-btn" type="button" class="sm-toggle lg:hidden" aria-expanded="false" aria-controls="sm-panel" aria-label="Abrir menú">
+          <span class="sm-toggle-textWrap" aria-hidden="true">
+            <span class="sm-toggle-textInner">
+              <span class="sm-toggle-line">Menú</span>
+              <span class="sm-toggle-line">Cerrar</span>
+            </span>
+          </span>
+          <span class="sm-icon" aria-hidden="true">
+            <span class="sm-icon-line"></span>
+            <span class="sm-icon-line sm-icon-line-v"></span>
+          </span>
+        </button>
       </div>
 
     </div>
-
-    <!-- Barra de Navegación Rápida para Teléfonos (< lg) -->
-    <nav aria-label="Navegación móvil" class="lg:hidden border-t border-zinc-200/70 dark:border-zinc-800/80 bg-zinc-50/90 dark:bg-zinc-900/80 px-3 py-1.5 overflow-x-auto no-scrollbar">
-      <div class="flex items-center justify-start sm:justify-center gap-1.5 min-w-max mx-auto">
-        <a href="./index.html#directorio" class="px-3 py-1.5 rounded-lg text-zinc-700 dark:text-zinc-300 hover:bg-white dark:hover:bg-zinc-800 text-xs font-bold transition whitespace-nowrap">
-          ⚡ Directorio
-        </a>
-        <a href="./index.html#seccion-mapa-central" class="px-3 py-1.5 rounded-lg text-zinc-700 dark:text-zinc-300 hover:bg-white dark:hover:bg-zinc-800 text-xs font-bold transition whitespace-nowrap">
-          🗺️ Mapa en Vivo
-        </a>
-        <a href="./sumar-oficio.html" class="px-3 py-1.5 rounded-lg text-zinc-700 dark:text-zinc-300 hover:bg-white dark:hover:bg-zinc-800 text-xs font-bold transition whitespace-nowrap">
-          ➕ Sumar Oficio
-        </a>
-        <a href="./sobre-nosotros.html" class="px-3 py-1.5 rounded-lg text-zinc-700 dark:text-zinc-300 hover:bg-white dark:hover:bg-zinc-800 text-xs font-bold transition whitespace-nowrap">
-          🏛️ Sobre Nosotros
-        </a>
-        <a href="./terminos-y-privacidad.html" aria-current="page" class="px-3 py-1.5 rounded-lg bg-white dark:bg-zinc-950 text-black dark:text-white border border-zinc-200/80 dark:border-zinc-800 shadow-sm text-xs font-bold transition whitespace-nowrap">
-          ⚖️ Términos
-        </a>
-      </div>
-    </nav>
   </header>
 
   <!-- ========================================================================= -->

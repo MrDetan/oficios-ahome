@@ -38,6 +38,8 @@
 
   <!-- Tailwind CSS precompilado (Monochrome + Minimalista Suizo) -->
   <link rel="stylesheet" href="./styles.css?v=6.13">
+  <link rel="stylesheet" href="./staggered-menu.css?v=1.0">
+  <script defer src="./staggered-menu.js?v=1.0"></script>
   <script>
     // Inicialización inmediata del tema (Sincronizado con el sistema del dispositivo por defecto)
     (function() {
@@ -491,20 +493,25 @@
         <a href="./terminos-y-privacidad.html" class="px-3.5 py-1.5 rounded-lg hover:text-black dark:hover:text-white transition">⚖️ Términos</a>
       </nav>
 
-      <a href="./" class="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs font-bold bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-900 dark:text-zinc-100 border border-zinc-200 dark:border-zinc-700 transition whitespace-nowrap shrink-0">
+      <a href="./" class="hidden lg:inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs font-bold bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-900 dark:text-zinc-100 border border-zinc-200 dark:border-zinc-700 transition whitespace-nowrap shrink-0">
         <span>←</span>
         <span>Volver al directorio</span>
       </a>
-    </div>
 
-    <nav aria-label="Navegación móvil y tablet" class="lg:hidden border-t border-zinc-200/70 dark:border-zinc-800/80 bg-zinc-50/90 dark:bg-zinc-900/80 px-3 py-1.5 overflow-x-auto no-scrollbar">
-      <div class="flex items-center justify-start sm:justify-center gap-1.5 min-w-max mx-auto">
-        <a href="./" class="px-3 py-1.5 rounded-lg text-zinc-700 dark:text-zinc-300 hover:bg-white dark:hover:bg-zinc-800 text-xs font-bold transition whitespace-nowrap">⚡ Directorio</a>
-        <a href="./sumar-oficio.html" aria-current="page" class="px-3 py-1.5 rounded-lg bg-white dark:bg-zinc-950 text-black dark:text-white border border-zinc-200/80 dark:border-zinc-800 shadow-sm text-xs font-bold transition whitespace-nowrap">➕ Sumar Oficio</a>
-        <a href="./sobre-nosotros.html" class="px-3 py-1.5 rounded-lg text-zinc-700 dark:text-zinc-300 hover:bg-white dark:hover:bg-zinc-800 text-xs font-bold transition whitespace-nowrap">🏛️ Sobre Nosotros</a>
-        <a href="./terminos-y-privacidad.html" class="px-3 py-1.5 rounded-lg text-zinc-700 dark:text-zinc-300 hover:bg-white dark:hover:bg-zinc-800 text-xs font-bold transition whitespace-nowrap">⚖️ Términos</a>
-      </div>
-    </nav>
+      <!-- Staggered Menu Toggle (Teléfonos y Tablets < lg) -->
+      <button id="sm-toggle-btn" type="button" class="sm-toggle lg:hidden" aria-expanded="false" aria-controls="sm-panel" aria-label="Abrir menú">
+        <span class="sm-toggle-textWrap" aria-hidden="true">
+          <span class="sm-toggle-textInner">
+            <span class="sm-toggle-line">Menú</span>
+            <span class="sm-toggle-line">Cerrar</span>
+          </span>
+        </span>
+        <span class="sm-icon" aria-hidden="true">
+          <span class="sm-icon-line"></span>
+          <span class="sm-icon-line sm-icon-line-v"></span>
+        </span>
+      </button>
+    </div>
   </header>
 
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 lg:py-10 relative z-10">

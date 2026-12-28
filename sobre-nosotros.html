@@ -32,6 +32,8 @@
 
   <!-- Tailwind CSS precompilado (Monochrome + Minimalista Suizo) -->
   <link rel="stylesheet" href="./styles.css?v=6.13">
+  <link rel="stylesheet" href="./staggered-menu.css?v=1.0">
+  <script defer src="./staggered-menu.js?v=1.0"></script>
   <script>
     // Inicialización inmediata del tema para evitar destello (FOUC)
     (function() {
@@ -269,36 +271,28 @@
 
       <!-- Acciones Derecha -->
       <div class="flex items-center gap-2 shrink-0">
-        <!-- Botón Volver al Directorio -->
-        <a href="./index.html" class="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs font-bold text-white bg-black hover:bg-zinc-800 dark:bg-white dark:text-black dark:hover:bg-zinc-100 shadow-sm transition btn-gradient-primary cursor-pointer">
+        <!-- Botón Volver al Directorio (Desktop) -->
+        <a href="./index.html" class="hidden lg:inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs font-bold text-white bg-black hover:bg-zinc-800 dark:bg-white dark:text-black dark:hover:bg-zinc-100 shadow-sm transition btn-gradient-primary cursor-pointer">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
-          <span class="hidden sm:inline">Volver al Directorio</span>
-          <span class="sm:hidden">Inicio</span>
+          <span>Volver al Directorio</span>
         </a>
+
+        <!-- Staggered Menu Toggle (Teléfonos y Tablets < lg) -->
+        <button id="sm-toggle-btn" type="button" class="sm-toggle lg:hidden" aria-expanded="false" aria-controls="sm-panel" aria-label="Abrir menú">
+          <span class="sm-toggle-textWrap" aria-hidden="true">
+            <span class="sm-toggle-textInner">
+              <span class="sm-toggle-line">Menú</span>
+              <span class="sm-toggle-line">Cerrar</span>
+            </span>
+          </span>
+          <span class="sm-icon" aria-hidden="true">
+            <span class="sm-icon-line"></span>
+            <span class="sm-icon-line sm-icon-line-v"></span>
+          </span>
+        </button>
       </div>
 
     </div>
-
-    <!-- Barra de Navegación Rápida para Teléfonos (< lg) -->
-    <nav aria-label="Navegación móvil" class="lg:hidden border-t border-zinc-200/70 dark:border-zinc-800/80 bg-zinc-50/90 dark:bg-zinc-900/80 px-3 py-1.5 overflow-x-auto no-scrollbar">
-      <div class="flex items-center justify-start sm:justify-center gap-1.5 min-w-max mx-auto">
-        <a href="./index.html#directorio" class="px-3 py-1.5 rounded-lg text-zinc-700 dark:text-zinc-300 hover:bg-white dark:hover:bg-zinc-800 text-xs font-bold transition whitespace-nowrap">
-          ⚡ Directorio
-        </a>
-        <a href="./index.html#seccion-mapa-central" class="px-3 py-1.5 rounded-lg text-zinc-700 dark:text-zinc-300 hover:bg-white dark:hover:bg-zinc-800 text-xs font-bold transition whitespace-nowrap">
-          🗺️ Mapa en Vivo
-        </a>
-        <a href="./sumar-oficio.html" class="px-3 py-1.5 rounded-lg text-zinc-700 dark:text-zinc-300 hover:bg-white dark:hover:bg-zinc-800 text-xs font-bold transition whitespace-nowrap">
-          ➕ Sumar Oficio
-        </a>
-        <a href="./sobre-nosotros.html" aria-current="page" class="px-3 py-1.5 rounded-lg bg-white dark:bg-zinc-950 text-black dark:text-white border border-zinc-200/80 dark:border-zinc-800 shadow-sm text-xs font-bold transition whitespace-nowrap">
-          🏛️ Sobre Nosotros
-        </a>
-        <a href="./terminos-y-privacidad.html" class="px-3 py-1.5 rounded-lg text-zinc-700 dark:text-zinc-300 hover:bg-white dark:hover:bg-zinc-800 text-xs font-bold transition whitespace-nowrap">
-          ⚖️ Términos
-        </a>
-      </div>
-    </nav>
   </header>
 
   <!-- ========================================================================= -->

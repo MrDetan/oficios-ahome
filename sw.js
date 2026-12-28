@@ -1,4 +1,4 @@
-const CACHE_NAME = 'oficios-ahome-v6.13';
+const CACHE_NAME = 'oficios-ahome-v6.14';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -6,6 +6,8 @@ const STATIC_ASSETS = [
   './sobre-nosotros.html',
   './terminos-y-privacidad.html',
   './styles.css',
+  './staggered-menu.css',
+  './staggered-menu.js',
   './app.js',
   './scripts/jelly-radio.js',
   './scripts/option-wheel.js',
