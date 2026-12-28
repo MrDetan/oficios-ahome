@@ -19,34 +19,38 @@
 
     var prefix = isHome ? '' : './index.html';
 
+    var svgWrap = function (paths) {
+      return '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0" aria-hidden="true">' + paths + '</svg>';
+    };
+
     var items = [
       {
         label: 'Directorio',
-        emoji: '⚡',
+        icon: svgWrap('<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>'),
         href: isHome ? '#directorio' : './index.html#directorio',
         active: isHome
       },
       {
         label: 'Mapa en Vivo',
-        emoji: '🗺️',
+        icon: svgWrap('<path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/>'),
         href: prefix + '#seccion-mapa-central',
         active: false
       },
       {
         label: 'Sumar Oficio',
-        emoji: '➕',
+        icon: svgWrap('<path d="M5 12h14"/><path d="M12 5v14"/>'),
         href: './sumar-oficio.html',
         active: path.endsWith('sumar-oficio.html')
       },
       {
         label: 'Sobre Nosotros',
-        emoji: '🏛️',
+        icon: svgWrap('<line x1="3" x2="21" y1="22" y2="22"/><line x1="6" x2="6" y1="18" y2="11"/><line x1="10" x2="10" y1="18" y2="11"/><line x1="14" x2="14" y1="18" y2="11"/><line x1="18" x2="18" y1="18" y2="11"/><polygon points="12 2 20 7 4 7"/>'),
         href: './sobre-nosotros.html',
         active: path.endsWith('sobre-nosotros.html')
       },
       {
         label: 'Términos',
-        emoji: '⚖️',
+        icon: svgWrap('<path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/>'),
         href: './terminos-y-privacidad.html',
         active: path.endsWith('terminos-y-privacidad.html')
       }
@@ -66,7 +70,7 @@
         return (
           '<li class="sm-panel-itemWrap">' +
           '  <a href="' + item.href + '" class="sm-panel-item' + activeClass + '"' + currentAttr + ' style="--sm-index:' + idx + '">' +
-          '    <span class="sm-panel-itemLabel"><span>' + item.emoji + '</span><span>' + item.label + '</span></span>' +
+          '    <span class="sm-panel-itemLabel">' + item.icon + '<span>' + item.label + '</span></span>' +
           '    <span class="sm-panel-itemNum">' + num + '</span>' +
           '  </a>' +
           '</li>'

@@ -168,7 +168,9 @@ const AHOME_ZONA_COORDS = {
   'Solidaridad': [25.8100, -109.0150],
   'Tabachines': [25.7780, -109.0090],
   'Tepeca': [25.7720, -108.9810],
-  'Texas': [25.7890, -109.0040],
+  'Texas': [25.7865, -108.9990],
+  'Colonia Texas': [25.7865, -108.9990],
+  'Gabriel Leyva Solano': [25.7865, -108.9990],
   'Toledo Corro': [25.7750, -108.9840],
   'Urbi Paseo de los Cedros': [25.7660, -109.0280],
   'Urbi Villa del Bosque': [25.8200, -109.0030],
@@ -282,6 +284,21 @@ const OFICIO_ICONS = {
 
 function getOficioIconHtml(oficio, size = 16) {
   const paths = OFICIO_ICONS[oficio] || OFICIO_ICONS['Otros'];
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0" aria-hidden="true">${paths}</svg>`;
+}
+
+const UI_LUCIDE_PATHS = {
+  pin: '<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',
+  siren: '<path d="M7 18v-6a5 5 0 1 1 10 0v6"/><path d="M5 21a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-1a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2Z"/><path d="M21 12h1"/><path d="M18.5 4.5 18 5"/><path d="M2 12h1"/><path d="M12 2v1"/><path d="m4.929 4.929.707.707"/><path d="M12 12v6"/>',
+  star: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
+  search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+  camera: '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>',
+  clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+  compass: '<circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>'
+};
+
+function getUiIconHtml(name, size = 14) {
+  const paths = UI_LUCIDE_PATHS[name] || '';
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0" aria-hidden="true">${paths}</svg>`;
 }
 
@@ -849,8 +866,50 @@ const HERO_RANDOM_IMAGES = [
   { src: './images/hero_oficio_1.jpg', alt: 'Técnico mecánico y mantenimiento en Ahome', label: 'Mantenimiento & Mecánica' },
   { src: './images/hero_oficio_2.jpg', alt: 'Artesano de oficios tradicionales en Sinaloa', label: 'Artesanía & Oficios' },
   { src: './images/hero_oficio_3.jpg', alt: 'Albañiles y construcción en Los Mochis', label: 'Albañilería & Obra' },
-  { src: './images/hero_oficio_4.jpg', alt: 'Carpintería y ebanistería fina en Ahome', label: 'Carpintería & Madera' }
+  { src: './images/hero_oficio_4.jpg', alt: 'Carpintería y ebanistería fina en Ahome', label: 'Carpintería & Madera' },
+  { src: './images/hero_oficio_5.jpg', alt: 'Electricista profesional en Los Mochis', label: 'Electricidad & Instalaciones' },
+  { src: './images/hero_oficio_6.jpg', alt: 'Plomería y reparaciones en Ahome', label: 'Plomería & Destapes' },
+  { src: './images/hero_oficio_7.jpg', alt: 'Herrería y soldadura en Los Mochis', label: 'Herrería & Soldadura' },
+  { src: './images/hero_oficio_8.jpg', alt: 'Carpintero trabajando madera en Ahome', label: 'Carpintería & Ebanistería' },
+  { src: './images/hero_oficio_9.jpg', alt: 'Pintor y acabados residenciales en Ahome', label: 'Pintura & Acabados' }
 ];
+
+let _heroFichaApplied = false;
+
+function updateHeroWithRandomFichaOrStock(oficiosList) {
+  if (_heroFichaApplied) return;
+  const heroImg = document.getElementById('hero-random-image');
+  const heroLabel = document.getElementById('hero-image-label');
+  if (!heroImg || !Array.isArray(oficiosList) || oficiosList.length === 0) return;
+
+  const fichaPool = [];
+  oficiosList.forEach(item => {
+    if (!item || item.esEjemplo || String(item.id || '').startsWith('ejemplo-')) return;
+    const photos = getOficioPhotos(item);
+    if (photos.length > 0 && item.oficio) {
+      photos.forEach(photoUrl => {
+        fichaPool.push({
+          src: photoUrl,
+          alt: `${item.nombre || 'Trabajador'} - ${item.oficio}`,
+          label: item.oficio,
+          isFicha: true
+        });
+      });
+    }
+  });
+
+  if (fichaPool.length === 0) return;
+  _heroFichaApplied = true;
+
+  // Combinar fotos libres del hero con fotos reales de fichas
+  const combinedPool = HERO_RANDOM_IMAGES.concat(fichaPool);
+  const selected = combinedPool[Math.floor(Math.random() * combinedPool.length)];
+  if (!selected || !selected.isFicha) return;
+
+  heroImg.src = selected.src;
+  heroImg.alt = selected.alt;
+  if (heroLabel) heroLabel.textContent = selected.label;
+}
 
 function initRandomHeroImage() {
   const heroImg = document.getElementById('hero-random-image');
@@ -1061,6 +1120,37 @@ function createCustomClusterIcon(cluster) {
   });
 }
 
+function isInsideParqueSinaloa(lat, lng) {
+  return lat >= 25.7720 && lat <= 25.7795 && lng >= -109.0080 && lng <= -108.9950;
+}
+
+function getResolvedWorkerCoords(item) {
+  const zona = item && item.zona ? item.zona : 'Centro';
+  const base = getBaseCoordsForZona(zona);
+  const rawLat = (item && typeof item.lat === 'number' && !isNaN(item.lat)) ? item.lat : null;
+  const rawLng = (item && typeof item.lng === 'number' && !isNaN(item.lng)) ? item.lng : null;
+
+  if (rawLat === null || rawLng === null || rawLat === 0 || rawLng === 0) {
+    return base;
+  }
+
+  // Evitar pines caídos por error en el Parque Sinaloa cuando la colonia declarada está en otro sector
+  if (isInsideParqueSinaloa(rawLat, rawLng)) {
+    return base;
+  }
+
+  // Si hay coordenada conocida para la colonia y el pin guardado está a más de ~1.3 km, priorizar la colonia declarada
+  const isDefaultCenter = Math.abs(base[0] - AHOME_DEFAULT_CENTER[0]) < 0.0001 && Math.abs(base[1] - AHOME_DEFAULT_CENTER[1]) < 0.0001;
+  if (!isDefaultCenter) {
+    const delta = Math.hypot(rawLat - base[0], rawLng - base[1]);
+    if (delta > 0.012) {
+      return base;
+    }
+  }
+
+  return [rawLat, rawLng];
+}
+
 /**
  * Actualiza los marcadores en el mapa según la lista filtrada de oficios.
  * Usa Leaflet.markercluster para compactar pines en grupos limpios.
@@ -1082,14 +1172,9 @@ function updateMapMarkers(oficiosList) {
   const coordUsageCount = new Map();
 
   oficiosList.forEach(item => {
-    let rawLat = (typeof item.lat === 'number' && !isNaN(item.lat)) ? item.lat : null;
-    let rawLng = (typeof item.lng === 'number' && !isNaN(item.lng)) ? item.lng : null;
-
-    if (rawLat === null || rawLng === null) {
-      const base = getBaseCoordsForZona(item.zona || 'Centro');
-      rawLat = base[0];
-      rawLng = base[1];
-    }
+    const [resolvedLat, resolvedLng] = getResolvedWorkerCoords(item);
+    let rawLat = resolvedLat;
+    let rawLng = resolvedLng;
 
     // Clave para detectar pines superpuestos exactamente en el mismo punto
     const coordKey = `${rawLat.toFixed(4)},${rawLng.toFixed(4)}`;
@@ -1131,13 +1216,13 @@ function updateMapMarkers(oficiosList) {
             <span>${iconText}</span> ${escapeHtml(item.oficio)}
           </span>
           ${isExample ? '<span class="text-[10px] font-mono font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-700">Ejemplo</span>' : ''}
-          ${isEmergency ? '<span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800">🚨 24h</span>' : ''}
+          ${isEmergency ? `<span class="inline-flex items-center gap-1 text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800">${getUiIconHtml('siren', 11)} 24h</span>` : ''}
         </div>
 
         <div>
           <h4 class="text-sm font-bold text-zinc-900 dark:text-white leading-snug">${escapeHtml(item.nombre)}</h4>
           <p class="text-[11px] text-zinc-500 dark:text-zinc-400 font-medium flex items-center justify-center gap-1 mt-0.5 font-mono">
-            <span>📍</span> ${escapeHtml(item.zona || 'Ahome')}
+            ${getUiIconHtml('pin', 12)} ${escapeHtml(item.zona || 'Ahome')}
             ${item.sindicatura ? `<span class="text-zinc-400 dark:text-zinc-500">(${escapeHtml(item.sindicatura)})</span>` : ''}
           </p>
         </div>
@@ -1517,9 +1602,7 @@ function openFichaModal(workerId) {
   const enlaceTrabajosInfo = getEnlaceTrabajosInfo(item.enlaceTrabajos);
 
   const isFav = isFavorite(item.id);
-  const destCoords = (typeof item.lat === 'number' && typeof item.lng === 'number')
-    ? [item.lat, item.lng]
-    : getBaseCoordsForZona(item.zona || 'Centro');
+  const destCoords = getResolvedWorkerCoords(item);
   const dirUrl = `https://www.google.com/maps/dir/?api=1&destination=${destCoords[0]},${destCoords[1]}`;
 
   let photoHtml = '';
@@ -1661,7 +1744,7 @@ function openFichaModal(workerId) {
         <div class="bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200/80 dark:border-zinc-700 rounded-xl p-3.5 space-y-2">
           <div class="flex items-start justify-between gap-2.5 text-xs flex-wrap">
             <div class="flex items-start gap-2.5">
-              <span class="text-zinc-700 dark:text-zinc-300 text-base shrink-0">📍</span>
+              <span class="text-zinc-700 dark:text-zinc-300 shrink-0 mt-0.5">${getUiIconHtml('pin', 16)}</span>
               <div>
                 <div class="font-bold text-zinc-900 dark:text-zinc-100 font-mono">${escapeHtml(item.zona || 'Ahome')} ${item.sindicatura ? `<span class="text-zinc-500 dark:text-zinc-400 font-normal">(${escapeHtml(item.sindicatura)})</span>` : ''}</div>
                 <div class="text-zinc-500 dark:text-zinc-400 text-[11px] mt-0.5"><strong>Cobertura:</strong> ${escapeHtml(item.cobertura || `${item.zona} y alrededores`)}</div>
@@ -1676,12 +1759,12 @@ function openFichaModal(workerId) {
               class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-zinc-800 dark:text-zinc-200 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 border border-zinc-300 dark:border-zinc-700 transition shadow-sm cursor-pointer"
               title="Abrir cómo llegar en Google Maps (Ruta paso a paso)"
             >
-              <span>🧭</span> Cómo llegar
+              ${getUiIconHtml('compass', 14)} Cómo llegar
             </a>
           </div>
           ${item.horario ? `
             <div class="flex items-center gap-2 text-xs text-zinc-600 dark:text-zinc-300 pt-2 border-t border-zinc-200/70 dark:border-zinc-700 font-mono">
-              <span class="text-zinc-500 dark:text-zinc-400 shrink-0">⏰</span>
+              <span class="text-zinc-500 dark:text-zinc-400 shrink-0">${getUiIconHtml('clock', 14)}</span>
               <span><strong>Horario:</strong> ${escapeHtml(item.horario)}</span>
             </div>
           ` : ''}
@@ -1690,7 +1773,7 @@ function openFichaModal(workerId) {
         <!-- Banner de Auxilio Nocturno si aplica (Opción 6) -->
         ${state.auxilioNocturno && item.emergencias ? `
           <div class="p-3 bg-rose-500/10 dark:bg-rose-950/60 border border-rose-600/30 dark:border-rose-800/40 rounded-xl text-rose-900 dark:text-rose-200 text-xs font-bold flex items-center gap-2 animate-pulse font-mono">
-            <span class="text-lg">🚨</span>
+            ${getUiIconHtml('siren', 16)}
             <span>Modo Auxilio Nocturno 24h activo. Toca "Llamar" para comunicarte telefónicamente de inmediato.</span>
           </div>
         ` : ''}
@@ -1924,7 +2007,7 @@ function openWhatsAppQuoteModal(workerId) {
   }
   if (elements.quoteWorkerBadge) {
     const icon = getOficioIconHtml(item.oficio, 14);
-    elements.quoteWorkerBadge.innerHTML = `<span class="inline-flex items-center">${icon}</span> ${escapeHtml(item.oficio)} • 📍 ${escapeHtml(item.zona || 'Ahome')}`;
+    elements.quoteWorkerBadge.innerHTML = `<span class="inline-flex items-center">${icon}</span> ${escapeHtml(item.oficio)} • <span class="inline-flex items-center">${getUiIconHtml('pin', 13)}</span> ${escapeHtml(item.zona || 'Ahome')}`;
   }
 
   // Manejo de aviso sin conexión a internet y llamada directa por red celular convencional
@@ -3202,6 +3285,7 @@ async function loadOficiosData() {
 
   checkSharedWorkerParam();
   injectDynamicSchema(state.oficios);
+  updateHeroWithRandomFichaOrStock(state.oficios);
 
   // Polling en vivo en segundo plano cada 2 minutos si la pestaña está activa (solo re-renderiza si hay cambios reales)
   if (typeof window !== 'undefined' && !window._liveSheetSyncInterval) {
@@ -3251,6 +3335,15 @@ function checkSharedWorkerParam() {
   }
 }
 
+const _sessionRandomOrder = new Map();
+
+function getSessionRandomWeight(key) {
+  if (!_sessionRandomOrder.has(key)) {
+    _sessionRandomOrder.set(key, Math.random());
+  }
+  return _sessionRandomOrder.get(key);
+}
+
 function mergeOficios(remoteList, localList) {
   const map = new Map();
   remoteList.forEach(item => {
@@ -3266,7 +3359,17 @@ function mergeOficios(remoteList, localList) {
       }
     }
   });
-  return Array.from(map.values());
+
+  const merged = Array.from(map.values());
+  merged.sort((a, b) => {
+    const aEx = Boolean(a.esEjemplo || String(a.id || '').startsWith('ejemplo-'));
+    const bEx = Boolean(b.esEjemplo || String(b.id || '').startsWith('ejemplo-'));
+    if (aEx !== bEx) return aEx ? 1 : -1;
+    const keyA = a.id || a.telefono;
+    const keyB = b.id || b.telefono;
+    return getSessionRandomWeight(keyA) - getSessionRandomWeight(keyB);
+  });
+  return merged;
 }
 
 // ============================================================================
@@ -3396,7 +3499,8 @@ function renderActiveFilterChips() {
   if (state.onlyFavorites) {
     chips.push({
       type: 'favorites',
-      label: '⭐ Mis Favoritos',
+      iconHtml: getUiIconHtml('star', 13),
+      label: 'Mis Favoritos',
       tooltip: 'Mostrar todos los oficios'
     });
   }
@@ -3404,7 +3508,8 @@ function renderActiveFilterChips() {
   if (state.auxilioNocturno) {
     chips.push({
       type: 'auxilioNocturno',
-      label: '🚨 Modo Auxilio Nocturno 24h',
+      iconHtml: getUiIconHtml('siren', 13),
+      label: 'Modo Auxilio Nocturno 24h',
       tooltip: 'Desactivar modo auxilio nocturno'
     });
   }
@@ -3412,7 +3517,8 @@ function renderActiveFilterChips() {
   if (state.searchQuery && state.searchQuery.trim()) {
     chips.push({
       type: 'search',
-      label: `🔍 "${state.searchQuery.trim()}"`,
+      iconHtml: getUiIconHtml('search', 13),
+      label: `"${state.searchQuery.trim()}"`,
       tooltip: 'Quitar término de búsqueda'
     });
   }
@@ -3429,7 +3535,8 @@ function renderActiveFilterChips() {
   if (state.selectedZona !== 'todas') {
     chips.push({
       type: 'zona',
-      label: `📍 ${state.selectedZona}`,
+      iconHtml: getUiIconHtml('pin', 13),
+      label: state.selectedZona,
       tooltip: 'Mostrar todo el municipio'
     });
   }
@@ -3437,7 +3544,8 @@ function renderActiveFilterChips() {
   if (state.onlyEmergencias && !state.auxilioNocturno) {
     chips.push({
       type: 'emergencias',
-      label: '🚨 Solo urgencias 24h',
+      iconHtml: getUiIconHtml('siren', 13),
+      label: 'Solo urgencias 24h',
       tooltip: 'Mostrar horarios regulares y 24h'
     });
   }
@@ -3647,9 +3755,7 @@ function createCardElement(item) {
   const maskedPhone = maskPhone(rawPhone);
 
   const isFav = isFavorite(item.id);
-  const destCoords = (typeof item.lat === 'number' && typeof item.lng === 'number')
-    ? [item.lat, item.lng]
-    : getBaseCoordsForZona(item.zona || 'Centro');
+  const destCoords = getResolvedWorkerCoords(item);
   const dirUrl = `https://www.google.com/maps/dir/?api=1&destination=${destCoords[0]},${destCoords[1]}`;
 
   const photos = getOficioPhotos(item);
@@ -3677,7 +3783,7 @@ function createCardElement(item) {
 
   const emergencyBadge = item.emergencias
     ? `<span class="inline-flex items-center gap-1 text-[11px] font-mono font-bold px-2.5 py-0.5 rounded bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 border border-zinc-700 dark:border-zinc-300 shadow-sm" title="Atiende urgencias fuera de horario">
-         <span>🚨</span> Urgencias 24h
+         ${getUiIconHtml('siren', 12)} Urgencias 24h
        </span>`
     : '';
 
@@ -3707,15 +3813,15 @@ function createCardElement(item) {
 
           <!-- Badge de cantidad de fotos disponibles -->
           <span class="absolute top-2.5 left-2.5 text-[11px] font-mono font-bold px-2.5 py-0.5 rounded bg-black/85 text-white backdrop-blur-sm flex items-center gap-1.5 shadow-md border border-white/20">
-            <span>📷</span> ${photos.length} ${photos.length === 1 ? 'foto disponible' : 'fotos disponibles'}
+            ${getUiIconHtml('camera', 12)} ${photos.length} ${photos.length === 1 ? 'foto disponible' : 'fotos disponibles'}
           </span>
 
           <!-- Badge de urgencias si aplica -->
-          ${emergencyBadge ? `<span class="absolute top-2.5 right-2.5 text-[10px] font-mono font-bold px-2.5 py-0.5 rounded bg-black text-white border border-zinc-700 shadow-md">🚨 Urgencias 24h</span>` : ''}
+          ${emergencyBadge ? `<span class="absolute top-2.5 right-2.5 inline-flex items-center gap-1 text-[10px] font-mono font-bold px-2.5 py-0.5 rounded bg-black text-white border border-zinc-700 shadow-md">${getUiIconHtml('siren', 11)} Urgencias 24h</span>` : ''}
 
           <!-- Botón flotante para ver en visor -->
           <div class="absolute bottom-2.5 right-2.5 bg-black/80 hover:bg-zinc-800 text-white text-[11px] font-semibold px-2.5 py-1 rounded-lg backdrop-blur-sm transition flex items-center gap-1 shadow-sm font-mono border border-white/10">
-            <span>🔍</span> Ampliar
+            ${getUiIconHtml('search', 12)} Ampliar
           </div>
         </div>
 

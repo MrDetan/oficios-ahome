@@ -657,33 +657,32 @@
         </div>
       </a>
 
-      <!-- Navegación Central (Desktop) -->
+      <!-- Navegación Central / Derecha (Desktop) -->
       <nav class="hidden lg:flex items-center gap-1 bg-zinc-100/80 dark:bg-zinc-800/80 p-1 rounded-xl border border-zinc-200 dark:border-zinc-700 text-xs font-bold text-zinc-600 dark:text-zinc-300">
-        <a href="#directorio" aria-current="page" class="px-3.5 py-1.5 rounded-lg bg-white dark:bg-zinc-950 text-black dark:text-white shadow-sm transition font-semibold">
-          ⚡ Directorio
+        <a href="#directorio" aria-current="page" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-white dark:bg-zinc-950 text-black dark:text-white shadow-sm transition font-semibold">
+          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg>
+          <span>Directorio</span>
         </a>
-        <a href="#seccion-mapa-central" class="px-3.5 py-1.5 rounded-lg hover:text-black dark:hover:text-white transition">
-          🗺️ Mapa en Vivo
+        <a href="#seccion-mapa-central" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg hover:text-black dark:hover:text-white transition">
+          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/></svg>
+          <span>Mapa en Vivo</span>
         </a>
-        <a href="./sumar-oficio.html" class="px-3.5 py-1.5 rounded-lg hover:text-black dark:hover:text-white transition">
-          ➕ Sumar Oficio
+        <a href="./sobre-nosotros.html" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg hover:text-black dark:hover:text-white transition">
+          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" x2="21" y1="22" y2="22"/><line x1="6" x2="6" y1="18" y2="11"/><line x1="10" x2="10" y1="18" y2="11"/><line x1="14" x2="14" y1="18" y2="11"/><line x1="18" x2="18" y1="18" y2="11"/><polygon points="12 2 20 7 4 7"/></svg>
+          <span>Sobre Nosotros</span>
         </a>
-        <a href="./sobre-nosotros.html" class="px-3.5 py-1.5 rounded-lg hover:text-black dark:hover:text-white transition">
-          🏛️ Sobre Nosotros
+        <a href="./terminos-y-privacidad.html" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg hover:text-black dark:hover:text-white transition">
+          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></svg>
+          <span>Términos</span>
         </a>
-        <a href="./terminos-y-privacidad.html" class="px-3.5 py-1.5 rounded-lg hover:text-black dark:hover:text-white transition">
-          ⚖️ Términos
+        <a href="./sumar-oficio.html" id="btn-open-register" class="ml-1 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-extrabold text-white dark:text-black btn-gradient-primary shadow-btn transition cursor-pointer hover:scale-[1.02] active:scale-[0.98] whitespace-nowrap shrink-0">
+          <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+          <span>Sumar mi oficio gratis</span>
         </a>
       </nav>
 
-      <!-- Botón de Acción Principal (Desktop) & Menú Esquina (Móvil/Tablet) -->
-      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <!-- Botón Principal "Sumar Oficio" (Desktop) -->
-        <a href="./sumar-oficio.html" id="btn-open-register" class="hidden lg:inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-4 py-2 sm:py-2.5 rounded-xl text-[11px] sm:text-xs font-extrabold text-white dark:text-black btn-gradient-primary shadow-btn transition cursor-pointer hover:scale-[1.02] active:scale-[0.98] whitespace-nowrap shrink-0">
-          <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
-          <span>Sumar oficio</span>
-        </a>
-
+      <!-- Menú Esquina (Móvil/Tablet) -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0 lg:hidden">
         <!-- Staggered Menu Toggle (Teléfonos y Tablets < lg) -->
         <button id="sm-toggle-btn" type="button" class="sm-toggle lg:hidden" aria-expanded="false" aria-controls="sm-panel" aria-label="Abrir menú">
           <span class="sm-toggle-textWrap" aria-hidden="true">
@@ -792,11 +791,18 @@
                     ['./images/hero_oficio_1.jpg','Técnico mecánico y mantenimiento en Ahome','Mantenimiento & Mecánica'],
                     ['./images/hero_oficio_2.jpg','Artesano de oficios tradicionales en Sinaloa','Artesanía & Oficios'],
                     ['./images/hero_oficio_3.jpg','Albañiles y construcción en Los Mochis','Albañilería & Obra'],
-                    ['./images/hero_oficio_4.jpg','Carpintería y ebanistería fina en Ahome','Carpintería & Madera']
+                    ['./images/hero_oficio_4.jpg','Carpintería y ebanistería fina en Ahome','Carpintería & Madera'],
+                    ['./images/hero_oficio_5.jpg','Electricista profesional en Los Mochis','Electricidad & Instalaciones'],
+                    ['./images/hero_oficio_6.jpg','Plomería y reparaciones en Ahome','Plomería & Destapes'],
+                    ['./images/hero_oficio_7.jpg','Herrería y soldadura en Los Mochis','Herrería & Soldadura'],
+                    ['./images/hero_oficio_8.jpg','Carpintero trabajando madera en Ahome','Carpintería & Ebanistería'],
+                    ['./images/hero_oficio_9.jpg','Pintor y acabados residenciales en Ahome','Pintura & Acabados']
                   ];
                   var pick=imgs[Math.floor(Math.random()*imgs.length)];
                   var el=document.getElementById('hero-random-image');
+                  var lbl=document.getElementById('hero-image-label');
                   if(el){el.src=pick[0];el.alt=pick[1];el.dataset.heroReady='1';el.dataset.heroLabel=pick[2];}
+                  if(lbl){lbl.textContent=pick[2];}
                 })();
               </script>
               
@@ -826,7 +832,7 @@
             </p>
           </div>
           <a href="./sumar-oficio.html" class="shrink-0 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-xs sm:text-sm font-extrabold text-white dark:text-black btn-gradient-primary shadow-btn transition hover:scale-[1.02] active:scale-[0.98] whitespace-nowrap">
-            <span>➕</span>
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
             <span>Sumar mi oficio gratis</span>
           </a>
         </div>
@@ -1100,7 +1106,7 @@
             onclick="window.toggleFavoritesFilter()" 
             class="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 text-xs font-bold border border-zinc-300 dark:border-zinc-700 shadow-sm hover:bg-zinc-200 dark:hover:bg-zinc-700 transition cursor-pointer"
           >
-            <span>⭐</span>
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
             <span>Guardados</span>
             <span id="favorites-count-badge" class="px-1.5 py-0.5 rounded bg-zinc-200 dark:bg-zinc-700 text-[10px] font-mono font-bold">0</span>
           </button>
@@ -1108,7 +1114,8 @@
           <!-- Checkbox Emergencias 24h -->
           <label class="inline-flex items-center gap-2 px-3 py-2 bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl text-xs font-bold text-zinc-700 dark:text-zinc-300 cursor-pointer hover:bg-zinc-100 dark:hover:bg-zinc-700/80 transition select-none">
             <input type="checkbox" id="check-emergencias" class="w-4 h-4 text-black rounded border-zinc-300 focus:ring-black dark:focus:ring-white">
-            <span>🚨 Solo 24h</span>
+            <svg class="w-3.5 h-3.5 shrink-0 text-rose-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18v-6a5 5 0 1 1 10 0v6"/><path d="M5 21a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-1a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2Z"/><path d="M21 12h1"/><path d="M18.5 4.5 18 5"/><path d="M2 12h1"/><path d="M12 2v1"/><path d="m4.929 4.929.707.707"/><path d="M12 12v6"/></svg>
+            <span>Solo 24h</span>
           </label>
 
         </div>
@@ -1140,7 +1147,7 @@
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="space-y-1">
           <div class="flex items-center gap-2">
-            <span class="text-xl">🗺️</span>
+            <svg class="w-5 h-5 shrink-0 text-zinc-900 dark:text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/></svg>
             <h2 class="text-base sm:text-lg font-extrabold text-zinc-950 dark:text-white font-heading">
               Mapa Interactivo de Ahome
             </h2>
