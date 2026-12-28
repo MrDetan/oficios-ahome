@@ -189,13 +189,27 @@ html.dark {
   transform: scale(0.97);
 }
 
+/* Tile Mapa Ahome con trazo vectorial sutil de calles */
 .mb-bento-map {
   background-color: var(--mb-card);
   color: var(--mb-ink);
   border: 1.5px solid var(--mb-border);
-  background-image: radial-gradient(var(--mb-border) 1px, transparent 1px);
-  background-size: 12px 12px;
   text-align: left;
+}
+
+.mb-map-bg-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0.16;
+  color: var(--mb-ink);
+}
+
+.mb-bento-tile > :not(.mb-map-bg-svg) {
+  position: relative;
+  z-index: 1;
 }
 
 .mb-bento-cta {
@@ -244,27 +258,202 @@ html.dark {
   font-weight: 500;
 }
 
-/* Sub-fila rápida Bento (Guardados + Urgencias 24h) */
+/* Sub-fila rápida Bento (Zona + Guardados + Solo 24h) */
 .mb-bento-subrow {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.6rem;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 0.9fr);
+  gap: 0.45rem;
 }
 
 .mb-bento-pill {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.4rem;
-  padding: 0.55rem 0.75rem;
+  gap: 0.32rem;
+  padding: 0.52rem 0.45rem;
   border-radius: 10px;
   background-color: var(--mb-card);
+  color: var(--mb-ink);
+  border: 1px solid var(--mb-border);
+  font-size: 0.7rem;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.mb-bento-pill span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Botón final "Todas (+26)" en historias */
+.mb-story-btn.is-more .mb-story-ring {
+  border-style: dashed;
+  background-color: var(--mb-surface);
+}
+
+/* Barra compacta de estado / resultados en móvil */
+.mb-status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.45rem 0.2rem 0.15rem;
+  border-top: 1px solid var(--mb-border);
+}
+
+.mb-results-text {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--mb-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mb-reset-btn {
+  display: none;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem 0.55rem;
+  border-radius: 8px;
+  background-color: var(--mb-ink);
+  color: var(--mb-bg);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  font-weight: 700;
+  border: 0;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.mb-reset-btn.is-visible {
+  display: inline-flex;
+}
+
+/* Bottom Sheet móvil reutilizable (Colonias y 26 Categorías) */
+.mb-sheet-root {
+  position: fixed;
+  inset: 0;
+  z-index: 10005;
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.mb-sheet-root.is-open {
+  display: flex;
+}
+
+.mb-sheet-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(9, 9, 11, 0.55);
+  backdrop-filter: blur(3px);
+}
+
+.mb-sheet-panel {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-height: 78vh;
+  background-color: var(--mb-card);
+  color: var(--mb-ink);
+  border-top: 1px solid var(--mb-border);
+  border-radius: 20px 20px 0 0;
+  padding: 0.85rem 1rem 1.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  box-shadow: 0 -12px 32px rgba(0, 0, 0, 0.22);
+  animation: mbSlideUp 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.mb-sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--mb-border);
+}
+
+.mb-sheet-title {
+  font-size: 0.9rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.mb-sheet-close {
+  padding: 0.3rem 0.65rem;
+  border-radius: 8px;
+  background-color: var(--mb-surface);
   color: var(--mb-ink);
   border: 1px solid var(--mb-border);
   font-size: 0.75rem;
   font-weight: 700;
   cursor: pointer;
-  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.mb-sheet-body {
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.mb-cats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.mb-cat-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.65rem 0.35rem;
+  border-radius: 12px;
+  background-color: var(--mb-bg);
+  color: var(--mb-ink);
+  border: 1px solid var(--mb-border);
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.15;
+  cursor: pointer;
+}
+
+.mb-cat-card.is-active {
+  background-color: var(--mb-ink);
+  color: var(--mb-bg);
+  border-color: var(--mb-ink);
+}
+
+.mb-zona-opt {
+  width: 100%;
+  text-align: left;
+  padding: 0.6rem 0.75rem;
+  border-radius: 10px;
+  background-color: var(--mb-bg);
+  color: var(--mb-ink);
+  border: 1px solid var(--mb-border);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mb-zona-opt.is-active {
+  background-color: var(--mb-ink);
+  color: var(--mb-bg);
+  border-color: var(--mb-ink);
+  font-weight: 800;
 }
 
 .mb-bento-pill.is-active {
@@ -276,6 +465,12 @@ html.dark {
 /* Barra de cierre cuando el mapa se abre como pestaña/vista completa en móvil */
 .mb-map-closebar {
   display: none;
+}
+
+@media (max-width: 767px) {
+  .footer-desktop-info {
+    display: none !important;
+  }
 }
 
 @media (max-width: 1023px) {

@@ -77,7 +77,10 @@
     var mobileClear = document.getElementById('mb-search-clear');
     var desktopSearch = document.getElementById('search-input');
     var selectOficio = document.getElementById('select-oficio');
+    var selectZona = document.getElementById('select-zona');
     var checkEmergencias = document.getElementById('check-emergencias');
+    var btnZona = document.getElementById('mb-pill-zona');
+    var zonaLabel = document.getElementById('mb-zona-label');
     var btnFav = document.getElementById('mb-pill-fav');
     var btn24h = document.getElementById('mb-pill-24h');
     var btnMapTile = document.getElementById('mb-bento-map-btn');
@@ -85,10 +88,87 @@
     var mbMapCount = document.getElementById('mb-map-count');
     var favBadgeSrc = document.getElementById('favorites-count-badge');
     var mbFavCount = document.getElementById('mb-fav-count');
+    var resultsCountSrc = document.getElementById('results-count');
+    var mbResultsText = document.getElementById('mb-results-text');
+    var btnResetSrc = document.getElementById('btn-reset-filters');
+    var mbResetBtn = document.getElementById('mb-reset-btn');
 
-    // Renderizar historias de oficios
+    // Bottom Sheet reutilizable para Colonias y Todas (+26) categorías
+    var sheetRoot = document.createElement('div');
+    sheetRoot.className = 'mb-sheet-root';
+    sheetRoot.innerHTML =
+      '<div class="mb-sheet-backdrop" data-mb-sheet-close="true"></div>' +
+      '<div class="mb-sheet-panel" role="dialog" aria-modal="true">' +
+      '  <div class="mb-sheet-header">' +
+      '    <span id="mb-sheet-title" class="mb-sheet-title"></span>' +
+      '    <button type="button" class="mb-sheet-close" data-mb-sheet-close="true">Cerrar</button>' +
+      '  </div>' +
+      '  <div id="mb-sheet-body" class="mb-sheet-body"></div>' +
+      '</div>';
+    document.body.appendChild(sheetRoot);
+
+    var sheetTitle = sheetRoot.querySelector('#mb-sheet-title');
+    var sheetBody = sheetRoot.querySelector('#mb-sheet-body');
+
+    function closeSheet() {
+      sheetRoot.classList.remove('is-open');
+    }
+
+    sheetRoot.addEventListener('click', function (e) {
+      if (e.target && e.target.closest('[data-mb-sheet-close="true"]')) {
+        closeSheet();
+      }
+    });
+
+    function openCategoriesSheet() {
+      if (!selectOficio) return;
+      sheetTitle.textContent = 'Todas las categorías';
+      var currentVal = selectOficio.value;
+      var opts = Array.from(selectOficio.options).filter(function (o) { return o.value !== 'todos'; });
+      var cardsHtml = opts.map(function (opt) {
+        var activeCls = opt.value === currentVal ? ' is-active' : '';
+        var cleanText = opt.textContent.replace(/^[^\w\s]+\s*/, '').trim();
+        var iconSvg = typeof window.getOficioIconHtml === 'function'
+          ? window.getOficioIconHtml(opt.value, 18)
+          : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/></svg>';
+        return '<button type="button" class="mb-cat-card' + activeCls + '" data-mb-cat="' + opt.value.replace(/"/g, '&quot;') + '">' + iconSvg + '<span>' + cleanText + '</span></button>';
+      }).join('');
+      sheetBody.innerHTML = '<div class="mb-cats-grid">' + cardsHtml + '</div>';
+      sheetBody.querySelectorAll('[data-mb-cat]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var val = btn.getAttribute('data-mb-cat');
+          selectOficio.value = val;
+          selectOficio.dispatchEvent(new Event('change', { bubbles: true }));
+          closeSheet();
+        });
+      });
+      sheetRoot.classList.add('is-open');
+    }
+
+    function openZonaSheet() {
+      if (!selectZona) return;
+      sheetTitle.textContent = 'Colonia o Sindicatura';
+      var currentVal = selectZona.value;
+      var opts = Array.from(selectZona.options);
+      sheetBody.innerHTML = opts.map(function (opt) {
+        var activeCls = opt.value === currentVal ? ' is-active' : '';
+        var label = opt.value === 'todas' ? 'Todo el Municipio de Ahome' : opt.textContent.trim();
+        return '<button type="button" class="mb-zona-opt' + activeCls + '" data-mb-zona="' + opt.value.replace(/"/g, '&quot;') + '">' + label + '</button>';
+      }).join('');
+      sheetBody.querySelectorAll('[data-mb-zona]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var val = btn.getAttribute('data-mb-zona');
+          selectZona.value = val;
+          selectZona.dispatchEvent(new Event('change', { bubbles: true }));
+          closeSheet();
+        });
+      });
+      sheetRoot.classList.add('is-open');
+    }
+
+    // Renderizar historias de oficios + botón final "Todas (+26)"
     if (strip) {
-      strip.innerHTML = STORY_ITEMS.map(function (item, idx) {
+      var storiesHtml = STORY_ITEMS.map(function (item, idx) {
         var activeClass = idx === 0 ? ' is-active' : '';
         return (
           '<button type="button" class="mb-story-btn' + activeClass + '" data-story-key="' + item.key + '">' +
@@ -100,10 +180,26 @@
         );
       }).join('');
 
+      var totalCats = selectOficio ? Math.max(selectOficio.options.length - 1, 26) : 26;
+      storiesHtml +=
+        '<button type="button" class="mb-story-btn is-more" data-story-key="__all__">' +
+        '  <span class="mb-story-ring">' +
+        '    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>' +
+        '  </span>' +
+        '  <span class="mb-story-label">Todas (+' + totalCats + ')</span>' +
+        '</button>';
+
+      strip.innerHTML = storiesHtml;
+
       strip.addEventListener('click', function (e) {
         var btn = e.target.closest('.mb-story-btn');
         if (!btn) return;
         var key = btn.getAttribute('data-story-key');
+
+        if (key === '__all__') {
+          openCategoriesSheet();
+          return;
+        }
 
         strip.querySelectorAll('.mb-story-btn').forEach(function (b) {
           b.classList.toggle('is-active', b === btn);
@@ -138,6 +234,17 @@
         desktopSearch.dispatchEvent(new Event('input', { bubbles: true }));
         if (mobileClear) {
           mobileClear.classList.toggle('is-visible', mobileSearch.value.trim().length > 0);
+        }
+      });
+
+      mobileSearch.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          if (typeof window.checkEasterEggTrigger === 'function' && window.checkEasterEggTrigger(mobileSearch.value, true)) {
+            mobileSearch.blur();
+            return;
+          }
+          mobileSearch.blur();
         }
       });
 
@@ -258,6 +365,33 @@
       }
     });
 
+    // Píldora rápida de Colonia / Sindicatura
+    if (btnZona) {
+      btnZona.addEventListener('click', openZonaSheet);
+    }
+
+    if (selectZona && btnZona && zonaLabel) {
+      selectZona.addEventListener('change', function () {
+        var val = selectZona.value;
+        var isAll = !val || val === 'todas';
+        zonaLabel.textContent = isAll ? 'Todo Ahome' : val;
+        btnZona.classList.toggle('is-active', !isAll);
+      });
+    }
+
+    // Sincronizar botón Limpiar filtros + contador de resultados
+    if (mbResetBtn && btnResetSrc) {
+      mbResetBtn.addEventListener('click', function () {
+        btnResetSrc.click();
+        if (mobileSearch) mobileSearch.value = '';
+        if (mobileClear) mobileClear.classList.remove('is-visible');
+        if (btnFav) btnFav.classList.remove('is-active');
+        if (btn24h) btn24h.classList.remove('is-active');
+        if (btnZona) btnZona.classList.remove('is-active');
+        if (zonaLabel) zonaLabel.textContent = 'Todo Ahome';
+      });
+    }
+
     // Píldoras Guardados y Solo 24h
     if (btnFav) {
       btnFav.addEventListener('click', function () {
@@ -290,6 +424,19 @@
         new MutationObserver(function () {
           mbFavCount.textContent = favBadgeSrc.textContent.trim();
         }).observe(favBadgeSrc, { childList: true, characterData: true, subtree: true });
+      }
+      if (resultsCountSrc && mbResultsText) {
+        var syncResultsBar = function () {
+          mbResultsText.textContent = resultsCountSrc.textContent.trim();
+          if (mbResetBtn && btnResetSrc) {
+            mbResetBtn.classList.toggle('is-visible', !btnResetSrc.classList.contains('hidden'));
+          }
+        };
+        syncResultsBar();
+        new MutationObserver(syncResultsBar).observe(resultsCountSrc, { childList: true, characterData: true, subtree: true });
+        if (btnResetSrc) {
+          new MutationObserver(syncResultsBar).observe(btnResetSrc, { attributes: true, attributeFilter: ['class'] });
+        }
       }
     }
   }

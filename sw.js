@@ -1,4 +1,4 @@
-const CACHE_NAME = 'oficios-ahome-v6.15';
+const CACHE_NAME = 'oficios-ahome-v6.16';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -10,6 +10,7 @@ const STATIC_ASSETS = [
   './staggered-menu.js',
   './mobile-bento.css',
   './mobile-bento.js',
+  './easter-egg-ascii.js',
   './app.js',
   './scripts/jelly-radio.js',
   './scripts/option-wheel.js',

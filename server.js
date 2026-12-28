@@ -1,4 +1,5 @@
 const http = require('http');
+const https = require('https');
 const fs = require('fs');
 const path = require('path');
 
@@ -31,6 +32,27 @@ const server = http.createServer((req, res) => {
   } catch (e) {
     reqPath = '/';
   }
+  if (reqPath === '/api/oficios') {
+    https.get('https://oficios-ahome-api.gmramgarcia.workers.dev', {
+      headers: { 'Origin': 'https://oficiosahome.online' }
+    }, (apiRes) => {
+      let body = '';
+      apiRes.on('data', chunk => { body += chunk; });
+      apiRes.on('end', () => {
+        res.writeHead(apiRes.statusCode || 200, {
+          'Content-Type': 'application/json; charset=UTF-8',
+          'Access-Control-Allow-Origin': '*',
+          'Cache-Control': 'no-cache'
+        });
+        res.end(body);
+      });
+    }).on('error', (err) => {
+      res.writeHead(502, { 'Content-Type': 'application/json; charset=UTF-8' });
+      res.end(JSON.stringify({ success: false, error: err.message }));
+    });
+    return;
+  }
+
   if (reqPath === '/' || reqPath === '') {
     reqPath = '/index.html';
   }

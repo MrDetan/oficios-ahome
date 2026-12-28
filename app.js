@@ -286,6 +286,7 @@ function getOficioIconHtml(oficio, size = 16) {
   const paths = OFICIO_ICONS[oficio] || OFICIO_ICONS['Otros'];
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0" aria-hidden="true">${paths}</svg>`;
 }
+window.getOficioIconHtml = getOficioIconHtml;
 
 const UI_LUCIDE_PATHS = {
   pin: '<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',
@@ -3212,9 +3213,21 @@ async function syncDatabaseToOfflineCache(data) {
   }
 }
 
+function getActiveApiUrl() {
+  const custom = safeStorageGet(STORAGE_KEY_URL);
+  if (custom) return custom;
+  if (typeof window !== 'undefined' && window.location) {
+    const host = window.location.hostname || '';
+    if (host === 'localhost' || host === '127.0.0.1' || host.startsWith('192.168.') || host.startsWith('10.')) {
+      return './api/oficios';
+    }
+  }
+  return DEFAULT_SCRIPT_URL;
+}
+
 async function loadOficiosData() {
   const cached = safeStorageGet(STORAGE_KEY_DATA);
-  const webhookUrl = safeStorageGet(STORAGE_KEY_URL) || DEFAULT_SCRIPT_URL;
+  const webhookUrl = getActiveApiUrl();
 
   // 1. Mostrar caché local si existe
   if (cached) {
@@ -4081,7 +4094,6 @@ function initEventListeners() {
     let searchDebounceTimer = null;
     elements.searchInput.addEventListener('input', (e) => {
       state.searchQuery = e.target.value;
-      if (checkEasterEggTrigger(state.searchQuery, false)) return;
       if (state.searchQuery) {
         if (elements.btnClearSearch) elements.btnClearSearch.classList.remove('hidden');
       } else {
@@ -4981,6 +4993,9 @@ function openEasterEgg() {
   if (!screen) return;
   screen.classList.remove('hidden');
   document.body.style.overflow = 'hidden';
+  if (typeof window.startEasterEggAscii === 'function') {
+    window.startEasterEggAscii();
+  }
 }
 
 function closeEasterEgg() {
@@ -4988,24 +5003,26 @@ function closeEasterEgg() {
   if (!screen || screen.classList.contains('hidden')) return;
   screen.classList.add('hidden');
   document.body.style.overflow = '';
+  if (typeof window.stopEasterEggAscii === 'function') {
+    window.stopEasterEggAscii();
+  }
 }
 
 function checkEasterEggTrigger(rawText, isEnter) {
+  if (!isEnter) return false;
   const normalized = normalizeEasterEggText(rawText);
   if (!normalized) return false;
-  const exactMatch = /^ramss?es(\s+garcia)?$/.test(normalized);
-  const enterMatch = isEnter && /ramss?es/.test(normalized);
-  if (exactMatch || enterMatch) {
+  if (/^(ram|ramss?es(\s+garcia)?)$/.test(normalized)) {
     openEasterEgg();
     return true;
   }
   return false;
 }
+window.checkEasterEggTrigger = checkEasterEggTrigger;
 
 (function initEasterEgg() {
   const screen = document.getElementById('easter-egg-screen');
   const closeBtn = document.getElementById('btn-close-easter-egg');
-  const logoTrigger = document.getElementById('oficios-logo-trigger');
 
   if (closeBtn) {
     closeBtn.addEventListener('click', closeEasterEgg);
@@ -5024,26 +5041,6 @@ function checkEasterEggTrigger(rawText, isEnter) {
       closeEasterEgg();
     }
   });
-
-  if (logoTrigger) {
-    let logoClicks = 0;
-    let logoClickTimer = null;
-    logoTrigger.addEventListener('click', (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      logoClicks += 1;
-      if (logoClickTimer) clearTimeout(logoClickTimer);
-      logoClickTimer = setTimeout(() => {
-        logoClicks = 0;
-      }, 1500);
-
-      if (logoClicks >= 5) {
-        logoClicks = 0;
-        clearTimeout(logoClickTimer);
-        openEasterEgg();
-      }
-    });
-  }
 })();
 
 
