@@ -55,8 +55,129 @@ function onOpen() {
     .addSeparator()
     .addItem('📧 Probar notificación por correo', 'probarNotificacionCorreo')
     .addItem('🔔 Probar notificación en Discord', 'probarNotificacionDiscord')
+    .addItem('🔄 Reparar encabezados de las hojas', 'sincronizarEncabezados')
+    .addItem('📥 Importar oficios actuales de la web', 'sincronizarDesdeOficiosJson')
     .addItem('⚙️ Configuración inicial de hojas y colores', 'initialSetup')
     .addToUi();
+}
+
+/**
+ * Sincroniza la fila 1 de encabezados en todas las hojas para que coincida con HEADERS
+ * (útil cuando se agregaron columnas nuevas como Enlace Trabajos o Consentimiento_LFPDPPP).
+ */
+function sincronizarEncabezados() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const configs = [
+    { name: SHEET_NAME_PUBLISHED, bg: '#09090b' },
+    { name: SHEET_NAME_PENDING, bg: '#b45309' },
+    { name: SHEET_NAME_REJECTED, bg: '#7f1d1d' }
+  ];
+
+  configs.forEach(cfg => {
+    const sheet = ss.getSheetByName(cfg.name);
+    if (!sheet) return;
+    const range = sheet.getRange(1, 1, 1, HEADERS.length);
+    range.setValues([HEADERS]);
+    range.setBackground(cfg.bg);
+    range.setFontColor('#ffffff');
+    range.setFontWeight('bold');
+    sheet.setFrozenRows(1);
+  });
+
+  ss.toast('Encabezados de las hojas actualizados correctamente.', '🔄 Encabezados OK', 5);
+}
+
+/**
+ * Importa los oficios actuales de oficios.json (sitio web / GitHub) hacia la hoja 'Oficios'
+ * evitando duplicados por ID o teléfono y omitiendo perfiles de ejemplo.
+ */
+function sincronizarDesdeOficiosJson() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sheetPub = ss.getSheetByName(SHEET_NAME_PUBLISHED);
+  if (!sheetPub) {
+    sheetPub = ss.insertSheet(SHEET_NAME_PUBLISHED);
+    sheetPub.appendRow(HEADERS);
+  }
+
+  const urls = [
+    'https://oficiosahome.online/oficios.json?t=' + Date.now(),
+    'https://raw.githubusercontent.com/MrDetan/oficios-ahome/main/oficios.json?t=' + Date.now()
+  ];
+
+  let remoteItems = null;
+  for (let u = 0; u < urls.length; u++) {
+    try {
+      const res = UrlFetchApp.fetch(urls[u], { muteHttpExceptions: true });
+      if (res.getResponseCode() === 200) {
+        const parsed = JSON.parse(res.getContentText());
+        if (Array.isArray(parsed)) {
+          remoteItems = parsed;
+          break;
+        }
+      }
+    } catch (e) { }
+  }
+
+  if (!remoteItems) {
+    SpreadsheetApp.getUi().alert('No se pudo descargar oficios.json desde la web ni desde GitHub.');
+    return;
+  }
+
+  // Indexar existentes por ID y teléfono para no duplicar
+  const existingRows = sheetPub.getDataRange().getValues();
+  const existingIds = new Set();
+  const existingPhones = new Set();
+  for (let i = 1; i < existingRows.length; i++) {
+    const rowId = String(existingRows[i][0] || '').trim();
+    const rowPhone = String(existingRows[i][5] || '').replace(/\D/g, '').slice(-10);
+    if (rowId) existingIds.add(rowId);
+    if (rowPhone) existingPhones.add(rowPhone);
+  }
+
+  const now = new Date().toISOString();
+  let added = 0;
+
+  remoteItems.forEach(item => {
+    if (!item || item.esEjemplo || String(item.id || '').indexOf('ejemplo-') === 0) return;
+
+    const id = String(item.id || ('ahome-' + Date.now())).trim();
+    const phone = String(item.telefono || '').replace(/\D/g, '').slice(-10);
+    if (!item.nombre || !phone) return;
+    if (existingIds.has(id) || existingPhones.has(phone)) return;
+
+    const fotos = Array.isArray(item.fotos) && item.fotos.length > 0
+      ? item.fotos.join('||')
+      : String(item.foto || '');
+    const palabras = Array.isArray(item.palabrasClave)
+      ? item.palabrasClave.join(', ')
+      : String(item.palabrasClave || '');
+
+    sheetPub.appendRow([
+      id,
+      now,
+      String(item.nombre || '').trim(),
+      String(item.oficio || '').trim(),
+      String(item.zona || '').trim(),
+      phone,
+      fotos,
+      String(item.enlaceTrabajos || '').trim(),
+      String(item.descripcion || '').trim(),
+      palabras,
+      item.emergencias ? 'Sí' : 'No',
+      String(item.horario || 'Lunes a Sábado').trim(),
+      item.lat !== undefined && item.lat !== null ? item.lat : '',
+      item.lng !== undefined && item.lng !== null ? item.lng : '',
+      'Activo',
+      now,
+      'Importado desde oficios.json'
+    ]);
+
+    existingIds.add(id);
+    existingPhones.add(phone);
+    added++;
+  });
+
+  ss.toast(`Sincronización completa: ${added} oficio(s) nuevo(s) agregado(s) a "${SHEET_NAME_PUBLISHED}".`, '📥 Base Actualizada', 6);
 }
 
 /**
@@ -64,7 +185,7 @@ function onOpen() {
  */
 function initialSetup() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  
+
   // 1. Hoja de Publicados (Oficios Oficiales)
   let sheetPub = ss.getSheetByName(SHEET_NAME_PUBLISHED);
   if (!sheetPub) {
@@ -77,7 +198,7 @@ function initialSetup() {
     headerRange.setFontColor('#ffffff');
     headerRange.setFontWeight('bold');
     sheetPub.setFrozenRows(1);
-    
+
     // Registro de ejemplo
     sheetPub.appendRow([
       'ahome-000-juan',
@@ -138,38 +259,38 @@ function aprobarOficioSeleccionado() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const sheetPend = ss.getSheetByName(SHEET_NAME_PENDING);
   const sheetPub = ss.getSheetByName(SHEET_NAME_PUBLISHED);
-  
+
   if (!sheetPend || !sheetPub) {
     SpreadsheetApp.getUi().alert('Error: Asegúrate de haber ejecutado la configuración inicial de hojas.');
     return;
   }
-  
+
   const activeSheet = ss.getActiveSheet();
   if (activeSheet.getName() !== SHEET_NAME_PENDING) {
     SpreadsheetApp.getUi().alert(`Por favor colócate en la hoja "${SHEET_NAME_PENDING}" y selecciona la fila del oficio que deseas aprobar.`);
     return;
   }
-  
+
   const row = activeSheet.getActiveCell().getRow();
   if (row <= 1) {
     SpreadsheetApp.getUi().alert('Selecciona una fila con datos de un oficio pendiente (fila 2 en adelante).');
     return;
   }
-  
+
   const rowData = sheetPend.getRange(row, 1, 1, HEADERS.length).getValues()[0];
   const nombre = rowData[2] || 'Oficio';
   const oficio = rowData[3] || '';
-  
+
   // Cambiar estado a 'Activo' y actualizar fecha de verificación
   rowData[14] = 'Activo'; // Columna Estado
   rowData[15] = new Date().toISOString(); // Columna Ultima_Verificacion
-  
+
   // Añadir a hoja de publicados
   sheetPub.appendRow(rowData);
-  
+
   // Eliminar de pendientes
   sheetPend.deleteRow(row);
-  
+
   ss.toast(`Oficio "${nombre}" (${oficio}) ha sido APROBADO y publicado en el directorio oficial.`, '✅ Aprobado con Éxito', 5);
 }
 
@@ -180,33 +301,33 @@ function rechazarOficioSeleccionado() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const sheetPend = ss.getSheetByName(SHEET_NAME_PENDING);
   let sheetRej = ss.getSheetByName(SHEET_NAME_REJECTED);
-  
+
   if (!sheetRej) {
     sheetRej = ss.insertSheet(SHEET_NAME_REJECTED);
     sheetRej.appendRow(HEADERS);
   }
-  
+
   const activeSheet = ss.getActiveSheet();
   if (activeSheet.getName() !== SHEET_NAME_PENDING) {
     SpreadsheetApp.getUi().alert(`Por favor colócate en la hoja "${SHEET_NAME_PENDING}" y selecciona la fila del oficio que deseas rechazar.`);
     return;
   }
-  
+
   const row = activeSheet.getActiveCell().getRow();
   if (row <= 1) {
     SpreadsheetApp.getUi().alert('Selecciona una fila con datos válidos.');
     return;
   }
-  
+
   const rowData = sheetPend.getRange(row, 1, 1, HEADERS.length).getValues()[0];
   const nombre = rowData[2] || 'Oficio';
-  
+
   rowData[14] = 'Rechazado';
   rowData[15] = new Date().toISOString();
-  
+
   sheetRej.appendRow(rowData);
   sheetPend.deleteRow(row);
-  
+
   ss.toast(`Oficio "${nombre}" movido a la hoja de Descartados.`, '❌ Oficio Descartado', 5);
 }
 
@@ -217,32 +338,32 @@ function aprobarTodosLosPendientes() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const sheetPend = ss.getSheetByName(SHEET_NAME_PENDING);
   const sheetPub = ss.getSheetByName(SHEET_NAME_PUBLISHED);
-  
+
   if (!sheetPend || !sheetPub) return;
-  
+
   const lastRow = sheetPend.getLastRow();
   if (lastRow <= 1) {
     SpreadsheetApp.getUi().alert('No hay oficios pendientes de revisar en este momento.');
     return;
   }
-  
+
   const ui = SpreadsheetApp.getUi();
   const response = ui.alert('Confirmación', `¿Deseas aprobar y publicar todos los ${lastRow - 1} oficios pendientes de una sola vez?`, ui.ButtonSet.YES_NO);
-  
+
   if (response !== ui.Button.YES) return;
-  
+
   const rows = sheetPend.getRange(2, 1, lastRow - 1, HEADERS.length).getValues();
   const now = new Date().toISOString();
-  
+
   rows.forEach(r => {
     r[14] = 'Activo';
     r[15] = now;
     sheetPub.appendRow(r);
   });
-  
+
   // Limpiar hoja de pendientes manteniendo encabezados
   sheetPend.deleteRows(2, lastRow - 1);
-  
+
   ss.toast(`Se han aprobado ${rows.length} oficios pendientes.`, '⚡ Aprobación Masiva Completada', 5);
 }
 
@@ -253,39 +374,43 @@ function doGet(e) {
   try {
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     let sheet = ss.getSheetByName(SHEET_NAME_PUBLISHED);
-    
+
     if (!sheet) {
       sheet = ss.getSheetByName('Oficios') || ss.getSheets()[0];
     }
-    
+
     if (!sheet) {
       return jsonResponse({ success: false, error: 'Hoja de oficios no encontrada. Ejecuta initialSetup primero.' }, 404);
     }
-    
+
     const rows = sheet.getDataRange().getValues();
     if (rows.length <= 1) {
       return jsonResponse([]);
     }
-    
+
     const data = [];
     for (let i = 1; i < rows.length; i++) {
       const row = rows[i];
-      const estado = String(row[14] || row[13] || row[12] || 'Activo').trim().toLowerCase();
-      
-      // Filtrar estrictamente: Solo entregar oficios activos o aprobados
-      if (estado === 'activo' || estado === 'aprobado' || estado === '') {
+      const nombre = String(row[2] || '').trim();
+      const telefono = String(row[5] || '').replace(/\D/g, '').slice(-10);
+      if (!nombre && !telefono) continue;
+
+      const estado = String(row[14] !== undefined && row[14] !== null ? row[14] : '').trim().toLowerCase();
+
+      // Filtrar estrictamente: Solo entregar oficios activos o aprobados (en hoja Oficios, vacío = activo)
+      if (estado === 'activo' || estado === 'activa' || estado === 'aprobado' || estado === 'aprobada' || estado === 'sí' || estado === 'si' || estado === '') {
         const palabrasRaw = String(row[9] || '');
         const palabrasClave = palabrasRaw
           ? palabrasRaw.split(',').map(s => s.trim().toLowerCase()).filter(Boolean)
           : [];
-        
+
         const rawFotoField = String(row[6] || '').trim();
         let fotosList = [];
         if (rawFotoField.startsWith('[')) {
           try {
             const parsed = JSON.parse(rawFotoField);
             if (Array.isArray(parsed)) fotosList = parsed.map(s => String(s || '').trim()).filter(Boolean);
-          } catch (e) {}
+          } catch (e) { }
         } else if (rawFotoField.indexOf('||') !== -1) {
           fotosList = rawFotoField.split('||').map(s => s.trim()).filter(Boolean);
         } else if (rawFotoField) {
@@ -301,11 +426,11 @@ function doGet(e) {
 
         data.push({
           id: String(row[0] || 'ahome-' + i),
-          nombre: String(row[2] || '').trim(),
+          nombre: nombre,
           oficio: String(row[3] || '').trim(),
           zona: String(row[4] || '').trim(),
           cobertura: String(row[4] || 'Ahome y sindicaturas').trim(),
-          telefono: String(row[5] || '').replace(/\D/g, '').slice(-10),
+          telefono: telefono,
           foto: primaryFoto,
           fotos: fotosList,
           enlaceTrabajos: String(row[7] || '').trim(),
@@ -333,7 +458,7 @@ function doGet(e) {
         limit: safeLimit
       });
     }
-    
+
     return jsonResponse(data);
   } catch (err) {
     return jsonResponse({ success: false, error: err.toString() }, 500);
@@ -347,7 +472,7 @@ function doGet(e) {
 function doPost(e) {
   try {
     const ss = SpreadsheetApp.getActiveSpreadsheet();
-    
+
     let body = {};
     if (e.postData && e.postData.contents) {
       try {
@@ -366,7 +491,7 @@ function doPost(e) {
         message: 'Solicitud recibida para validación comunitaria.'
       });
     }
-    
+
     const nombre = sanitize(body.nombre);
     const oficio = sanitize(body.oficio);
     const zona = sanitize(body.zona);
@@ -395,14 +520,14 @@ function doPost(e) {
       }, 400);
     }
     const consentimientoRegistro = 'Aceptado (v' + versionLegal + ') - ' + new Date().toISOString();
-    
+
     if (!nombre || !oficio || !zona || !rawPhone || !descripcion) {
       return jsonResponse({
         success: false,
         error: 'Faltan campos obligatorios (nombre, oficio, zona, teléfono, descripción).'
       }, 400);
     }
-    
+
     // 2. Validación estricta de teléfono mexicano a 10 dígitos
     if (!/^[1-9][0-9]{9}$/.test(rawPhone)) {
       return jsonResponse({
@@ -410,10 +535,10 @@ function doPost(e) {
         error: 'El teléfono debe contener exactamente 10 dígitos numéricos válidos (ej. 6681234567).'
       }, 400);
     }
-    
+
     const id = 'ahome-' + Date.now();
     const fecha = new Date().toISOString();
-    
+
     // Trazabilidad de origen y escudo contra clones
     const origenSolicitud = String(body.sitioOrigen || (e.parameter && e.parameter.sitioOrigen) || '').trim().toLowerCase();
     let estado = 'Pendiente de revisión'; // En espera de que el administrador lo apruebe
@@ -433,7 +558,7 @@ function doPost(e) {
       headerRange.setFontWeight('bold');
       sheet.setFrozenRows(1);
     }
-    
+
     sheet.appendRow([
       id,
       fecha,
@@ -454,15 +579,16 @@ function doPost(e) {
       consentimientoRegistro
     ]);
 
-    notificarCorreoNuevoRegistro({
+    const registroInfo = {
       nombre: nombre,
       oficio: oficio,
       zona: zona,
       telefono: rawPhone,
       descripcion: descripcion,
       sheetUrl: ss.getUrl()
-    });
-    notificarDiscordNuevoRegistro();
+    };
+    notificarCorreoNuevoRegistro(registroInfo);
+    notificarDiscordNuevoRegistro(registroInfo);
 
     return jsonResponse({
       success: true,
@@ -476,7 +602,7 @@ function doPost(e) {
         estado: 'Pendiente de revisión'
       }
     });
-    
+
   } catch (error) {
     return jsonResponse({
       success: false,
@@ -489,7 +615,9 @@ function notificarCorreoNuevoRegistro(registro) {
   try {
     const props = PropertiesService.getScriptProperties();
     const email = (props.getProperty('ADMIN_EMAIL') || Session.getEffectiveUser().getEmail() || '').trim();
-    if (!email) return;
+    if (!email) {
+      return { ok: false, error: 'Falta configurar ADMIN_EMAIL en Propiedades del script.' };
+    }
 
     const asunto = '🛠️ Nuevo registro en Oficios Ahome: ' + registro.nombre + ' (' + registro.oficio + ')';
     const cuerpo = [
@@ -510,14 +638,16 @@ function notificarCorreoNuevoRegistro(registro) {
       subject: asunto,
       body: cuerpo
     });
+    return { ok: true, email: email };
   } catch (err) {
     Logger.log('Error al notificar por correo: ' + err);
+    return { ok: false, error: err.toString() };
   }
 }
 
 function probarNotificacionCorreo() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  notificarCorreoNuevoRegistro({
+  const res = notificarCorreoNuevoRegistro({
     nombre: 'Prueba de Notificación',
     oficio: 'Plomería',
     zona: 'Centro',
@@ -525,39 +655,80 @@ function probarNotificacionCorreo() {
     descripcion: 'Este es un correo de prueba para confirmar que las alertas de nuevos registros funcionan.',
     sheetUrl: ss.getUrl()
   });
-  ss.toast('Se envió un correo de prueba a tu cuenta de Google.', '📧 Correo', 4);
+  if (res && res.ok) {
+    ss.toast('Correo de prueba enviado a ' + res.email, '📧 Correo OK', 5);
+  } else {
+    SpreadsheetApp.getUi().alert('No se pudo enviar el correo:\n' + (res ? res.error : 'Error desconocido'));
+  }
 }
 
-function notificarDiscordNuevoRegistro() {
+function notificarDiscordNuevoRegistro(registro) {
   try {
     const props = PropertiesService.getScriptProperties();
     const webhookUrl = (props.getProperty('DISCORD_WEBHOOK_URL') || DISCORD_WEBHOOK_URL_FALLBACK || '').trim();
     const userId = (props.getProperty('DISCORD_USER_ID') || DISCORD_USER_ID_FALLBACK || '').trim();
 
-    if (!webhookUrl) return;
+    if (!webhookUrl) {
+      return { ok: false, error: 'Falta configurar DISCORD_WEBHOOK_URL en Propiedades del script.' };
+    }
 
-    const content = userId ? '<@' + userId + '>' : '@here';
-    const payload = {
-      content: content,
-      allowed_mentions: userId
-        ? { users: [userId] }
-        : { parse: ['everyone'] }
+    const mention = userId ? '<@' + userId + '> ' : '@here ';
+    const info = registro || {
+      nombre: 'Nuevo registro',
+      sheetUrl: ''
     };
 
-    UrlFetchApp.fetch(webhookUrl, {
+    const payload = {
+      content: mention + '🛠️ **Nuevo registro pendiente en Oficios Ahome**',
+      allowed_mentions: userId
+        ? { users: [userId] }
+        : { parse: ['everyone'] },
+      embeds: [{
+        title: info.nombre + ' (' + info.oficio + ')',
+        color: 592139,
+        fields: [
+          { name: 'Zona', value: info.zona || 'Sin especificar', inline: true },
+          { name: 'WhatsApp', value: info.telefono ? 'https://wa.me/52' + info.telefono : 'N/A', inline: true },
+          { name: 'Descripción', value: (info.descripcion || 'Sin descripción').substring(0, 300), inline: false }
+        ],
+        url: info.sheetUrl || undefined
+      }]
+    };
+
+    const res = UrlFetchApp.fetch(webhookUrl, {
       method: 'post',
       contentType: 'application/json',
       payload: JSON.stringify(payload),
       muteHttpExceptions: true
     });
+    const code = res.getResponseCode();
+    if (code >= 200 && code < 300) {
+      return { ok: true };
+    }
+    const errText = 'HTTP ' + code + ': ' + res.getContentText();
+    Logger.log('Error Discord: ' + errText);
+    return { ok: false, error: errText };
   } catch (err) {
     Logger.log('Error al notificar en Discord: ' + err);
+    return { ok: false, error: err.toString() };
   }
 }
 
 function probarNotificacionDiscord() {
-  notificarDiscordNuevoRegistro();
-  SpreadsheetApp.getActiveSpreadsheet().toast('Se envió una prueba al webhook de Discord.', '🔔 Discord', 4);
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const res = notificarDiscordNuevoRegistro({
+    nombre: 'Prueba de Notificación',
+    oficio: 'Plomería',
+    zona: 'Centro (Los Mochis)',
+    telefono: '6680000001',
+    descripcion: 'Mensaje de prueba desde Google Sheets para verificar el webhook de Discord.',
+    sheetUrl: ss.getUrl()
+  });
+  if (res && res.ok) {
+    ss.toast('Se envió la prueba al webhook de Discord.', '🔔 Discord OK', 5);
+  } else {
+    SpreadsheetApp.getUi().alert('No se pudo enviar a Discord:\n' + (res ? res.error : 'Error desconocido'));
+  }
 }
 
 function sanitize(str) {

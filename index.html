@@ -770,49 +770,6 @@
             </div>
           </div>
 
-          <!-- =================================================================== -->
-          <!-- PÍLDORAS DE ACCESO RÁPIDO A CATEGORÍAS POPULARES                     -->
-          <!-- =================================================================== -->
-          <div class="pt-1 w-full max-w-full min-w-0">
-            <div class="text-[11px] font-mono font-bold text-zinc-400 uppercase tracking-wider mb-2">Especialidades populares:</div>
-            <div class="flex sm:flex-wrap items-center justify-start gap-2 w-full max-w-2xl overflow-x-auto no-scrollbar pb-1">
-              
-              <button type="button" onclick="window.filterByQuickCategory('Electricidad')" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-xl bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 text-xs font-bold border border-zinc-200 dark:border-zinc-800 hover:border-black dark:hover:border-white hover:text-black dark:hover:text-white shadow-sm hover:shadow-soft transition cursor-pointer">
-                <span>⚡</span> Electricista
-              </button>
-
-              <button type="button" onclick="window.filterByQuickCategory('Plomería')" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-xl bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 text-xs font-bold border border-zinc-200 dark:border-zinc-800 hover:border-black dark:hover:border-white hover:text-black dark:hover:text-white shadow-sm hover:shadow-soft transition cursor-pointer">
-                <span>🔧</span> Plomero
-              </button>
-
-              <button type="button" onclick="window.filterByQuickCategory('Reparación de electrodomésticos')" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-xl bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 text-xs font-bold border border-zinc-200 dark:border-zinc-800 hover:border-black dark:hover:border-white hover:text-black dark:hover:text-white shadow-sm hover:shadow-soft transition cursor-pointer">
-                <span>❄️</span> Climas & Minisplits
-              </button>
-
-              <button type="button" onclick="window.filterByQuickCategory('Herrería')" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-xl bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 text-xs font-bold border border-zinc-200 dark:border-zinc-800 hover:border-black dark:hover:border-white hover:text-black dark:hover:text-white shadow-sm hover:shadow-soft transition cursor-pointer">
-                <span>🛠️</span> Herrero
-              </button>
-
-              <button type="button" onclick="window.filterByQuickCategory('Cerrajería')" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-xl bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 text-xs font-bold border border-zinc-200 dark:border-zinc-800 hover:border-black dark:hover:border-white hover:text-black dark:hover:text-white shadow-sm hover:shadow-soft transition cursor-pointer">
-                <span>🔑</span> Cerrajero
-              </button>
-
-              <button type="button" onclick="window.filterByQuickCategory('Albañilería')" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-xl bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 text-xs font-bold border border-zinc-200 dark:border-zinc-800 hover:border-black dark:hover:border-white hover:text-black dark:hover:text-white shadow-sm hover:shadow-soft transition cursor-pointer">
-                <span>🧱</span> Albañil
-              </button>
-
-              <button type="button" onclick="window.filterByQuickCategory('Mecánica ligera')" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-xl bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 text-xs font-bold border border-zinc-200 dark:border-zinc-800 hover:border-black dark:hover:border-white hover:text-black dark:hover:text-white shadow-sm hover:shadow-soft transition cursor-pointer">
-                <span>🚗</span> Mecánico
-              </button>
-
-              <!-- Botón Urgencias 24h Blanco y Negro -->
-              <button type="button" onclick="window.toggleAuxilioNocturno()" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-950 text-xs font-extrabold border border-black dark:border-white shadow-sm hover:opacity-90 transition cursor-pointer">
-                <span>🚨</span> Urgencias 24h
-              </button>
-
-            </div>
-          </div>
-
         </div>
 
         <!-- Columna Derecha: Imagen Hero Difuminada Aleatoria de Oficios (Extremo Derecho) -->
@@ -890,7 +847,7 @@
   <!-- ========================================================================= -->
   <!-- CONTENEDOR PRINCIPAL DE LA APLICACIÓN (DIRECTORIO & MAPA)                 -->
   <!-- ========================================================================= -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-6 space-y-6 relative z-10">
+  <main class="flex-1 w-full max-w-full mx-auto px-2 sm:px-6 lg:px-8 py-6 space-y-6 relative z-10">
 
     <!-- Banner de Auxilio Nocturno 24 Horas -->
     <div id="auxilio-nocturno-banner" class="hidden bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 rounded-2xl p-4 sm:p-5 text-rose-900 dark:text-rose-200 shadow-soft space-y-2">
@@ -913,9 +870,9 @@
     </div>
 
     <!-- ======================================================================= -->
-    <!-- BARRA DE CONTROL DE EXPLORACIÓN: FILTROS AVANZADOS Y VISTAS             -->
+    <!-- BARRA DE CONTROL DE EXPLORACIÓN + MAPA COMUNITARIO CENTRAL (UNIFICADO)  -->
     <!-- ======================================================================= -->
-    <section id="directorio" class="scroll-mt-28 lg:scroll-mt-20 bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 p-4 sm:p-5 shadow-soft space-y-4">
+    <section id="directorio" class="scroll-mt-28 lg:scroll-mt-20 w-full bg-white dark:bg-zinc-900 rounded-3xl border border-zinc-200 dark:border-zinc-800 p-4 sm:p-6 shadow-soft space-y-5 overflow-hidden">
       
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         
@@ -937,7 +894,23 @@
               <option value="Jardinería">🌿 Jardinería y Fumigación</option>
               <option value="Pintura">🎨 Pintura e Impermeabilización</option>
               <option value="Mecánica ligera">🚗 Mecánica Ligera y Frenos</option>
-              <option value="Otros">✨ Otros Oficios (Carpintería, Vidriería)</option>
+              <option value="Carpintería">🪚 Carpintería y Muebles</option>
+              <option value="Vidriería y Aluminio">🪟 Vidriería y Aluminio</option>
+              <option value="Tablaroca y Plafones">🪨 Tablaroca y Plafones</option>
+              <option value="Vitropiso y Azulejo">🧱 Vitropiso y Azulejo</option>
+              <option value="Tapicería">🛋️ Tapicería de Salas y Auto</option>
+              <option value="Reparación de Celulares y PC">💻 Celulares, PC y Cámaras</option>
+              <option value="Paneles Solares y Calentadores">☀️ Paneles y Calentadores Solares</option>
+              <option value="Antenas, Redes y Portones">📡 Antenas, Redes y Portones</option>
+              <option value="Hojalatería y Detallado">🚙 Hojalatería, Pintura y Lavado</option>
+              <option value="Fletes y Mudanzas">🚚 Fletes y Mudanzas</option>
+              <option value="Llantero y Auxilio Vial">🛞 Llantero y Auxilio Vial</option>
+              <option value="Belleza y Barbería">💄 Belleza, Maquillaje y Barbería</option>
+              <option value="Limpieza y Lavado de Muebles">🧹 Limpieza y Lavado de Muebles</option>
+              <option value="Veterinaria y Estética Canina">🐾 Veterinaria y Estética Canina</option>
+              <option value="Eventos y Banquetes">🎉 Eventos y Banquetes</option>
+              <option value="Miscelánea">🏪 Miscelánea y Abarrotes</option>
+              <option value="Otros">✨ Otros y Miscelánea</option>
             </select>
             <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2.5 text-zinc-500">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
@@ -1158,15 +1131,13 @@
         <div id="active-filter-chips" class="flex flex-wrap items-center gap-1.5"></div>
       </div>
 
-    </section>
-
-    <!-- ======================================================================= -->
-    <!-- MAPA COMUNITARIO CENTRAL DE OFICIOS EN AHOME (LEAFLET)                  -->
-    <!-- ======================================================================= -->
-    <section id="seccion-mapa-central" class="scroll-mt-28 lg:scroll-mt-20 bg-white dark:bg-zinc-900 rounded-3xl p-5 sm:p-6 border border-zinc-200 dark:border-zinc-800 shadow-soft space-y-4">
+      <!-- ===================================================================== -->
+      <!-- MAPA COMUNITARIO CENTRAL DE OFICIOS EN AHOME (LEAFLET)                -->
+      <!-- ===================================================================== -->
+      <div id="seccion-mapa-central" class="scroll-mt-28 lg:scroll-mt-20 pt-4 border-t border-zinc-100 dark:border-zinc-800 space-y-4">
       
       <!-- Encabezado del Mapa -->
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-zinc-100 dark:border-zinc-800">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="space-y-1">
           <div class="flex items-center gap-2">
             <span class="text-xl">🗺️</span>
@@ -1196,23 +1167,24 @@
         </div>
       </div>
 
-      <!-- Contenedor del Mapa Leaflet -->
-      <div id="map-wrapper" class="relative">
-        <div id="map" class="w-full h-[300px] sm:h-[380px] lg:h-[440px] rounded-2xl border border-zinc-200 dark:border-zinc-800 z-10 shadow-inner"></div>
-        <div id="map-empty-overlay" class="hidden absolute inset-0 bg-black/75 backdrop-blur-sm rounded-2xl flex items-center justify-center z-20 text-white text-xs font-semibold p-4 text-center">
+      <!-- Contenedor del Mapa Leaflet (Full-bleed horizontal) -->
+      <div id="map-wrapper" class="relative" style="margin-left: -1.5rem; margin-right: -1.5rem; margin-bottom: -1.5rem;">
+        <div id="map" class="w-full border-t border-zinc-200 dark:border-zinc-800 z-10" style="height: clamp(350px, 52vh, 580px);"></div>
+        <div id="map-empty-overlay" class="hidden absolute inset-0 bg-black/75 backdrop-blur-sm flex items-center justify-center z-20 text-white text-xs font-semibold p-4 text-center">
           No hay trabajadores que coincidan con los filtros seleccionados en el mapa.
         </div>
       </div>
 
+      </div>
     </section>
 
     <!-- ======================================================================= -->
     <!-- DIRECTORIO DE TARJETAS DE OFICIOS (GRID RESPONSIVO)                     -->
     <!-- ======================================================================= -->
-    <section aria-label="Directorio de trabajadores y talleres" class="space-y-4">
+    <section aria-label="Directorio de trabajadores y talleres" class="w-full space-y-4">
       
       <!-- Contenedor Grid Dinámico -->
-      <div id="cards-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 items-start">
+      <div id="cards-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 items-start">
         <!-- Renderizado dinámico desde app.js -->
       </div>
 

@@ -249,20 +249,41 @@ const state = {
   theme: 'light'
 };
 
-// Íconos por categoría de oficio
+// Iconos SVG de Lucide por categoría de oficio (24x24, stroke 2px, currentColor)
 const OFICIO_ICONS = {
-  'Herrería': '🛠️',
-  'Plomería': '🔧',
-  'Electricidad': '⚡',
-  'Reparación de electrodomésticos': '❄️',
-  'Cerrajería': '🔑',
-  'Costura y Modistería': '🧵',
-  'Albañilería': '🧱',
-  'Jardinería': '🌿',
-  'Pintura': '🎨',
-  'Mecánica ligera': '🚗',
-  'Otros': '✨'
+  'Herrería': '<path d="m15 12-8.5 8.5c-.83.83-2.17.83-3 0 0 0 0 0 0 0a2.12 2.12 0 0 1 0-3L12 9"/><path d="M17.64 15 22 10.64"/><path d="m20.91 11.7-1.25-1.25c-.6-.6-.93-1.4-.93-2.25v-.86L16.01 4.6a5.56 5.56 0 0 0-3.94-1.64H9l.92.82A6.18 6.18 0 0 1 12 8.4v1.56l2 2h2.47l2.26 1.91"/>',
+  'Plomería': '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
+  'Electricidad': '<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>',
+  'Reparación de electrodomésticos': '<line x1="2" x2="22" y1="12" y2="12"/><line x1="12" x2="12" y1="2" y2="22"/><path d="m20 16-4-4 4-4"/><path d="m4 8 4 4-4 4"/><path d="m16 4-4 4-4-4"/><path d="m8 20 4-4 4 4"/>',
+  'Cerrajería': '<path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4"/><path d="m21 2-9.6 9.6"/><circle cx="7.5" cy="15.5" r="5.5"/>',
+  'Costura y Modistería': '<circle cx="6" cy="6" r="3"/><path d="M8.12 8.12 12 12"/><path d="M20 4 8.12 15.88"/><circle cx="6" cy="18" r="3"/><path d="M14.8 14.8 20 20"/>',
+  'Albañilería': '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M12 9v6"/><path d="M16 15v6"/><path d="M16 3v6"/><path d="M3 15h18"/><path d="M3 9h18"/><path d="M8 15v6"/><path d="M8 3v6"/>',
+  'Jardinería': '<path d="M10 10v.2A3 3 0 0 1 8.9 16H5a3 3 0 0 1-1-5.8V10a3 3 0 0 1 6 0Z"/><path d="M7 16v6"/><path d="M13 19v3"/><path d="M12 19h8.3a1 1 0 0 0 .7-1.7L18 14h.3a1 1 0 0 0 .7-1.7L16 9h.2a1 1 0 0 0 .8-1.7L13 3l-1.4 1.5"/>',
+  'Pintura': '<path d="m14.622 17.897-10.68-2.913"/><path d="M18.376 2.622a1 1 0 1 1 3.002 3.002L17.36 9.643a.5.5 0 0 0 0 .707l.944.944a2.41 2.41 0 0 1 0 3.408l-.944.944a.5.5 0 0 1-.707 0L8.354 7.348a.5.5 0 0 1 0-.707l.944-.944a2.41 2.41 0 0 1 3.408 0l.944.944a.5.5 0 0 0 .707 0z"/><path d="M9 8c-1.804 2.71-3.97 3.46-6.583 3.948a.507.507 0 0 0-.302.819l7.32 8.883a1 1 0 0 0 1.185.204C12.735 20.405 16 16.792 16 15"/>',
+  'Mecánica ligera': '<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/>',
+  'Carpintería': '<path d="m15 12-8.5 8.5c-.83.83-2.17.83-3 0 0 0 0 0 0 0a2.12 2.12 0 0 1 0-3L12 9"/><path d="M17.64 15 22 10.64"/><path d="m20.91 11.7-1.25-1.25c-.6-.6-.93-1.4-.93-2.25v-.86L16.01 4.6a5.56 5.56 0 0 0-3.94-1.64H9l.92.82A6.18 6.18 0 0 1 12 8.4v1.56l2 2h2.47l2.26 1.91"/>',
+  'Vidriería y Aluminio': '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 12h18"/><path d="M12 3v18"/>',
+  'Tablaroca y Plafones': '<path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>',
+  'Vitropiso y Azulejo': '<rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>',
+  'Tapicería': '<path d="M19 9V6a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v3"/><path d="M3 16a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5a2 2 0 0 0-4 0v2H7v-2a2 2 0 0 0-4 0Z"/><path d="M5 18v2"/><path d="M19 18v2"/>',
+  'Reparación de Celulares y PC': '<path d="M20 16V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9m16 0H4m16 0 1.28 2.55a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45L4 16"/>',
+  'Paneles Solares y Calentadores': '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
+  'Antenas, Redes y Portones': '<path d="M12 20h.01"/><path d="M2 8.82a15 15 0 0 1 20 0"/><path d="M5 12.859a10 10 0 0 1 14 0"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/>',
+  'Hojalatería y Detallado': '<path d="m21 8-2 2-1.5-3.7A2 2 0 0 0 15.646 5H8.4a2 2 0 0 0-1.903 1.257L5 10 3 8"/><path d="M7 14h.01"/><path d="M17 14h.01"/><rect width="18" height="8" x="3" y="10" rx="2"/><path d="M5 18v2"/><path d="M19 18v2"/>',
+  'Fletes y Mudanzas': '<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>',
+  'Llantero y Auxilio Vial': '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="2"/>',
+  'Belleza y Barbería': '<path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/><path d="M4 17v2"/><path d="M5 18H3"/>',
+  'Limpieza y Lavado de Muebles': '<path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/>',
+  'Veterinaria y Estética Canina': '<circle cx="11" cy="4" r="2"/><circle cx="18" cy="8" r="2"/><circle cx="20" cy="16" r="2"/><path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z"/>',
+  'Eventos y Banquetes': '<path d="M5.8 11.3 2 22l10.7-3.79"/><path d="M4 3h.01"/><path d="M22 8h.01"/><path d="M15 2h.01"/><path d="M22 20h.01"/><path d="m22 2-2.24.75a2.9 2.9 0 0 0-1.96 3.12c.1.86-.57 1.63-1.45 1.63h-.38c-.86 0-1.6.6-1.76 1.44L14 10"/><path d="m22 13-.82-.33c-.86-.34-1.82.2-1.98 1.11c-.11.7-.72 1.22-1.43 1.22H17"/><path d="m11 2 .33.82c.34.86-.2 1.82-1.11 1.98C9.52 4.9 9 5.52 9 6.23V7"/><path d="M11 13c1.93 1.93 2.83 4.17 2 5-.83.83-3.07-.07-5-2-1.93-1.93-2.83-4.17-2-5 .83-.83 3.07.07 5 2Z"/>',
+  'Miscelánea': '<path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/><path d="M22 7v3a2 2 0 0 1-2 2a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12a2 2 0 0 1-2-2V7"/>',
+  'Otros': '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>'
 };
+
+function getOficioIconHtml(oficio, size = 16) {
+  const paths = OFICIO_ICONS[oficio] || OFICIO_ICONS['Otros'];
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0" aria-hidden="true">${paths}</svg>`;
+}
 
 // Sugerencias rápidas por oficio para cotización en 1 clic
 const OFICIO_SUGGESTIONS = {
@@ -276,6 +297,22 @@ const OFICIO_SUGGESTIONS = {
   'Jardinería': ['Poda de árboles', 'Corte y limpieza de pasto', 'Fumigación de jardín', 'Mantenimiento de áreas verdes'],
   'Pintura': ['Pintar fachada', 'Impermeabilización de techo', 'Pintura interior de casa', 'Sellado de paredes'],
   'Mecánica ligera': ['Cambio de balatas', 'Afinación y cambio de aceite', 'Revisión de frenos', 'Diagnóstico general'],
+  'Carpintería': ['Cocina integral', 'Clóset a medida', 'Reparación de puerta de madera', 'Barnizado de muebles'],
+  'Vidriería y Aluminio': ['Cancel de baño', 'Ventana de aluminio', 'Cambio de vidrio roto', 'Mosquitero a medida'],
+  'Tablaroca y Plafones': ['Muro divisorio de tablaroca', 'Plafón con luz indirecta', 'Reparación de humedad en techo'],
+  'Vitropiso y Azulejo': ['Colocación de vitropiso', 'Remodelación de baño con azulejo', 'Nivelación de piso'],
+  'Tapicería': ['Retapizar sala', 'Tapizado de sillas de comedor', 'Vestiduras de asiento'],
+  'Reparación de Celulares y PC': ['Cambio de pantalla', 'Formateo y limpieza de PC', 'Instalación de cámaras CCTV'],
+  'Paneles Solares y Calentadores': ['Instalación de boiler solar', 'Limpieza de paneles solares', 'Mantenimiento solar'],
+  'Antenas, Redes y Portones': ['Automatización de portón', 'Instalación de Wi-Fi / repetidor', 'Cerca eléctrica'],
+  'Hojalatería y Detallado': ['Pulido y encerado', 'Reparación de golpe / fascia', 'Lavado detallado a domicilio'],
+  'Fletes y Mudanzas': ['Flete local en Los Mochis', 'Mudanza completa', 'Acarreo de muebles o material'],
+  'Llantero y Auxilio Vial': ['Desponchado a domicilio', 'Paso de corriente', 'Cambio de llanta de refacción'],
+  'Belleza y Barbería': ['Maquillaje y peinado a domicilio', 'Corte de cabello / barba', 'Aplicación de uñas'],
+  'Limpieza y Lavado de Muebles': ['Lavado de sala', 'Lavado de colchón', 'Limpieza profunda de casa / tinaco'],
+  'Veterinaria y Estética Canina': ['Baño y corte canino a domicilio', 'Consulta veterinaria', 'Vacunación'],
+  'Eventos y Banquetes': ['Taquiza para evento', 'Renta de mesas y sillas', 'Sonido / DJ para fiesta'],
+  'Miscelánea': ['Pedido de abarrotes', 'Copias e impresiones', 'Recargas y pagos de servicios'],
   'Otros': ['Cotización de trabajo', 'Instalación a domicilio', 'Mantenimiento preventivo']
 };
 
@@ -362,13 +399,72 @@ const OFICIO_REGIONALISMS = {
     'radiador', 'anticongelante', 'calentamiento de carro', 'escaner', 'obd2', 'check engine',
     'auxilio vial', 'paso de corriente', 'desponchado', 'cambio de llanta'
   ],
-  'Otros': [
+  'Carpintería': [
     'carpintero', 'carpinteria', 'madera', 'mueble', 'muebles', 'puerta de madera', 'closet',
     'closets', 'cocina integral', 'gabinete', 'repisa', 'mesa', 'silla', 'comedor', 'barniz',
-    'duela', 'triplay', 'mdf', 'alacena', 'vidriero', 'vidrieria', 'vidrio', 'vidrios', 'cristal',
-    'cristales', 'cristal templado', 'aluminio', 'aluminiero', 'canceleria', 'cancel', 'canceles',
-    'cancel de bano', 'ventana', 'ventanas', 'mosquitero', 'mosquiteros', 'espejo', 'espejos',
-    'tapicero', 'tapiceria', 'tapizado', 'sala', 'sillones', 'asiento de carro'
+    'duela', 'triplay', 'mdf', 'alacena'
+  ],
+  'Vidriería y Aluminio': [
+    'vidriero', 'vidrieria', 'vidrio', 'vidrios', 'cristal', 'cristales', 'cristal templado',
+    'aluminio', 'aluminiero', 'canceleria', 'cancel', 'canceles', 'cancel de bano',
+    'ventana', 'ventanas', 'mosquitero', 'mosquiteros', 'espejo', 'espejos'
+  ],
+  'Tablaroca y Plafones': [
+    'tablaroca', 'tablaroquero', 'plafon', 'plafones', 'durock', 'cielo falso', 'muro falso',
+    'moldura', 'cajillo', 'aislante termico', 'drywall'
+  ],
+  'Vitropiso y Azulejo': [
+    'vitropiso', 'azulejo', 'azulejos', 'loseta', 'porcelanato', 'pegapiso', 'interceramic',
+    'piso', 'pisos', 'boquilla', 'zoclo'
+  ],
+  'Tapicería': [
+    'tapicero', 'tapiceria', 'tapizado', 'sala', 'sillones', 'cabecera', 'asiento', 'vestiduras'
+  ],
+  'Reparación de Celulares y PC': [
+    'celular', 'celulares', 'telefono', 'iphone', 'samsung', 'pantalla', 'centro de carga',
+    'computadora', 'laptop', 'pc', 'formateo', 'camaras', 'cctv', 'impresora', 'tecnico en sistemas'
+  ],
+  'Paneles Solares y Calentadores': [
+    'panel solar', 'paneles solares', 'energia solar', 'inversor', 'calentador solar',
+    'boiler solar', 'celda solar', 'limpieza de paneles'
+  ],
+  'Antenas, Redes y Portones': [
+    'antena', 'wifi', 'red', 'redes', 'internet', 'repetidor', 'cerca electrica',
+    'motor de porton', 'porton electrico', 'automatizacion', 'interfon'
+  ],
+  'Hojalatería y Detallado': [
+    'hojalateria', 'hojalatero', 'pintura automotriz', 'detallado', 'pulido', 'encerado',
+    'autolavado', 'lavado de autos', 'fascia', 'golpe'
+  ],
+  'Fletes y Mudanzas': [
+    'flete', 'fletes', 'mudanza', 'mudanzas', 'acarreo', 'carga', 'pickup', 'camioneta de carga'
+  ],
+  'Llantero y Auxilio Vial': [
+    'llantero', 'llanta', 'ponchadura', 'desponchado', 'vulcanizadora', 'auxilio vial',
+    'paso de corriente', 'grua', 'bateria descargada'
+  ],
+  'Belleza y Barbería': [
+    'maquillaje', 'maquillista', 'peinado', 'peinadora', 'unas', 'gelish', 'acrilico',
+    'barberia', 'barbero', 'corte de cabello', 'estilista', 'tinte', 'pestanas'
+  ],
+  'Limpieza y Lavado de Muebles': [
+    'limpieza', 'lavado de salas', 'lavado de colchones', 'alfombras', 'tinaco',
+    'lavado de tinacos', 'desinfeccion', 'aseo'
+  ],
+  'Veterinaria y Estética Canina': [
+    'veterinario', 'veterinaria', 'estetica canina', 'bano de perros', 'perro', 'gato',
+    'vacunas', 'desparasitacion', 'mascota', 'mascotas'
+  ],
+  'Eventos y Banquetes': [
+    'eventos', 'banquete', 'banquetes', 'taquiza', 'mesas', 'sillas', 'carpa', 'toldo',
+    'sonido', 'dj', 'fotografia', 'inflable', 'decoracion'
+  ],
+  'Miscelánea': [
+    'miscelanea', 'micelanea', 'abarrotes', 'tiendita', 'tienda', 'papeleria', 'copias',
+    'impresiones', 'recargas', 'dulceria', 'regalos', 'envolturas', 'despensa'
+  ],
+  'Otros': [
+    'clases', 'asesorias', 'impresiones', 'abarrotes', 'miscelanea', 'micelanea', 'servicios varios', 'oficio'
   ]
 };
 
@@ -863,17 +959,12 @@ function initMap() {
   }
 
   try {
-    // Delimitación geográfica estricta del Municipio de Ahome (Bounding Box)
-    const ahomeBounds = L.latLngBounds([25.30, -109.45], [26.35, -108.80]);
-
-    // Inicializar mapa centrado en Los Mochis / Ahome
+    // Inicializar mapa centrado en Los Mochis / Ahome con movimiento libre
     state.map = L.map('map', {
       center: AHOME_DEFAULT_CENTER,
       zoom: AHOME_DEFAULT_ZOOM,
-      minZoom: 10,
-      maxZoom: 16,
-      maxBounds: ahomeBounds,
-      maxBoundsViscosity: 0.8,
+      minZoom: 3,
+      maxZoom: 19,
       zoomControl: true,
       scrollWheelZoom: false
     });
@@ -881,10 +972,11 @@ function initMap() {
     state.map.on('focus', () => { state.map.scrollWheelZoom.enable(); });
     state.map.on('blur', () => { state.map.scrollWheelZoom.disable(); });
 
-    // Capa OpenStreetMap libre optimizada
+    // Capa OpenStreetMap libre sin API key con soporte Retina/HiDPI
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      minZoom: 10,
-      maxZoom: 16,
+      minZoom: 3,
+      maxZoom: 19,
+      detectRetina: true,
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a> contributors • Oficios Ahome'
     }).addTo(state.map);
 
@@ -1014,7 +1106,7 @@ function updateMapMarkers(oficiosList) {
       renderLng += (microRadius / Math.cos((rawLat * Math.PI) / 180)) * Math.cos(angle);
     }
 
-    const iconText = OFICIO_ICONS[item.oficio] || '🛠️';
+    const iconText = getOficioIconHtml(item.oficio, 17);
     const isEmergency = item.emergencias;
     const isExample = Boolean(item.esEjemplo || String(item.etiqueta || '').toLowerCase() === 'ejemplo');
     const photos = getOficioPhotos(item);
@@ -1420,7 +1512,7 @@ function openFichaModal(workerId) {
   const rawPhone = String(item.telefono || '').replace(/\D/g, '');
   const maskedPhone = maskPhone(rawPhone);
 
-  const icon = OFICIO_ICONS[item.oficio] || '🛠️';
+  const icon = getOficioIconHtml(item.oficio, 14);
   const photos = getOficioPhotos(item);
   const enlaceTrabajosInfo = getEnlaceTrabajosInfo(item.enlaceTrabajos);
 
@@ -1831,8 +1923,8 @@ function openWhatsAppQuoteModal(workerId) {
     elements.quoteWorkerName.textContent = `Cotizar con ${item.nombre}`;
   }
   if (elements.quoteWorkerBadge) {
-    const icon = OFICIO_ICONS[item.oficio] || '🛠️';
-    elements.quoteWorkerBadge.innerHTML = `<span>${icon}</span> ${escapeHtml(item.oficio)} • 📍 ${escapeHtml(item.zona || 'Ahome')}`;
+    const icon = getOficioIconHtml(item.oficio, 14);
+    elements.quoteWorkerBadge.innerHTML = `<span class="inline-flex items-center">${icon}</span> ${escapeHtml(item.oficio)} • 📍 ${escapeHtml(item.zona || 'Ahome')}`;
   }
 
   // Manejo de aviso sin conexión a internet y llamada directa por red celular convencional
@@ -3094,7 +3186,7 @@ async function loadOficiosData() {
   // 3. Si hay webhook configurado y conexión a internet, consultar Google Sheets y fusionar con oficios base/ejemplo
   if (navigator.onLine && webhookUrl) {
     try {
-      const response = await fetch(webhookUrl, { method: 'GET' });
+      const response = await fetch(webhookUrl, { method: 'GET', cache: 'no-store' });
       if (response.ok) {
         const liveData = await response.json();
         if (Array.isArray(liveData)) {
@@ -3326,10 +3418,10 @@ function renderActiveFilterChips() {
   }
   
   if (state.selectedOficio !== 'todos') {
-    const icon = OFICIO_ICONS[state.selectedOficio] || '🛠️';
     chips.push({
       type: 'oficio',
-      label: `${icon} ${state.selectedOficio}`,
+      iconHtml: getOficioIconHtml(state.selectedOficio, 13),
+      label: state.selectedOficio,
       tooltip: 'Mostrar todos los oficios'
     });
   }
@@ -3357,7 +3449,7 @@ function renderActiveFilterChips() {
     elements.activeFiltersBar.classList.remove('hidden');
     elements.activeFilterChips.innerHTML = chips.map(chip => `
       <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-white border border-zinc-200 dark:border-zinc-700 text-xs font-semibold shadow-sm">
-        <span>${escapeHtml(chip.label)}</span>
+        ${chip.iconHtml ? chip.iconHtml : ''}<span>${escapeHtml(chip.label)}</span>
         <button 
           type="button" 
           onclick="window.clearSingleFilter('${chip.type}')" 
@@ -3550,7 +3642,7 @@ function createCardElement(item) {
   const article = document.createElement('article');
   article.className = 'bg-white dark:bg-zinc-900 rounded-2xl p-5 border border-zinc-200 dark:border-zinc-800 card-transition hover:border-zinc-400 dark:hover:border-zinc-600 hover:shadow-hover flex flex-col space-y-3.5 relative group w-full cursor-pointer';
 
-  const icon = OFICIO_ICONS[item.oficio] || '🛠️';
+  const icon = getOficioIconHtml(item.oficio, 14);
   const rawPhone = String(item.telefono || '').replace(/\D/g, '');
   const maskedPhone = maskPhone(rawPhone);
 
@@ -4487,19 +4579,31 @@ async function handleRegisterSubmit(e) {
   // 1. Intentar enviar a Google Apps Script Webhook (Hoja 'Ingresos_Pendientes')
   const webhookUrl = safeStorageGet(STORAGE_KEY_URL) || DEFAULT_SCRIPT_URL;
   let sentToWebhook = false;
+  let webhookErrorMsg = '';
 
   if (webhookUrl && navigator.onLine) {
+    const isDirectAppsScript = webhookUrl.indexOf('script.google.com') !== -1;
     try {
-      await fetch(webhookUrl, {
+      const res = await fetch(webhookUrl, {
         method: 'POST',
-        mode: 'no-cors',
+        mode: isDirectAppsScript ? 'no-cors' : 'cors',
         headers: {
           'Content-Type': 'text/plain;charset=UTF-8'
         },
         body: JSON.stringify(nuevoOficio)
       });
-      sentToWebhook = true;
-      console.log('[Webhook] Oficio enviado a Google Sheets (Ingresos_Pendientes) exitosamente.');
+
+      if (isDirectAppsScript) {
+        sentToWebhook = true;
+      } else {
+        const resData = await res.json().catch(() => null);
+        if (res.ok && (!resData || resData.success !== false)) {
+          sentToWebhook = true;
+        } else {
+          webhookErrorMsg = (resData && resData.error) ? resData.error : `Error HTTP ${res.status}`;
+          console.warn('[Webhook] Rechazado por el servidor:', webhookErrorMsg);
+        }
+      }
     } catch (err) {
       console.warn('[Webhook] Error al enviar a Google Sheets:', err);
     }
@@ -4510,7 +4614,7 @@ async function handleRegisterSubmit(e) {
   elements.submitText.textContent = 'Enviar oficio para revisión gratis';
 
   if (!sentToWebhook) {
-    showToast('No pudimos enviar tu registro por un error de red. Intenta de nuevo o regístrate por WhatsApp al 668 395 6301.', '⚠️', 7000);
+    showToast(webhookErrorMsg || 'No pudimos enviar tu registro por un error de red. Intenta de nuevo o regístrate por WhatsApp al 668 395 6301.', '⚠️', 7000);
     return;
   }
 
@@ -4674,43 +4778,6 @@ function copyToClipboard(text, providerName) {
     prompt('Copia el número telefónico:', text);
   }
 }
-
-function filterByQuickCategory(categoryName) {
-  if (!categoryName) return;
-  
-  if (elements.selectOficio) {
-    let matched = false;
-    for (let opt of elements.selectOficio.options) {
-      if (opt.value.toLowerCase() === categoryName.toLowerCase()) {
-        elements.selectOficio.value = opt.value;
-        state.selectedOficio = opt.value;
-        matched = true;
-        break;
-      }
-    }
-    if (!matched) {
-      state.selectedOficio = categoryName;
-    }
-  }
-
-  // Limpiar búsqueda por texto libre si se elige categoría fija
-  if (elements.searchInput) {
-    elements.searchInput.value = '';
-    state.searchQuery = '';
-    if (elements.btnClearSearch) elements.btnClearSearch.classList.add('hidden');
-  }
-
-  applyFilters();
-
-  const dirSection = document.getElementById('directorio');
-  if (dirSection) {
-    dirSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
-
-  showToast(`Filtrando por: ${categoryName}`, '⚡');
-}
-
-window.filterByQuickCategory = filterByQuickCategory;
 
 function filterByQuickZona(zonaName) {
   if (!zonaName) return;
