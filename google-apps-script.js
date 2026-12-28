@@ -38,7 +38,8 @@ const HEADERS = [
   'Latitud',
   'Longitud',
   'Estado',
-  'Ultima_Verificacion'
+  'Ultima_Verificacion',
+  'Consentimiento_LFPDPPP'
 ];
 
 /**
@@ -384,6 +385,16 @@ function doPost(e) {
     const horario = sanitize(body.horario || 'Lunes a Sábado');
     const lat = body.lat ? parseFloat(body.lat) : '';
     const lng = body.lng ? parseFloat(body.lng) : '';
+    const aceptoTerminos = (body.aceptoTerminos === true || body.aceptoTerminos === 'true' || body.aceptoTerminos === 'on');
+    const versionLegal = sanitize(body.versionLegal || '2026-12-27');
+
+    if (!aceptoTerminos) {
+      return jsonResponse({
+        success: false,
+        error: 'Es obligatorio confirmar mayoría de edad y aceptar los Términos y Aviso de Privacidad (LFPDPPP).'
+      }, 400);
+    }
+    const consentimientoRegistro = 'Aceptado (v' + versionLegal + ') - ' + new Date().toISOString();
     
     if (!nombre || !oficio || !zona || !rawPhone || !descripcion) {
       return jsonResponse({
@@ -439,7 +450,8 @@ function doPost(e) {
       lat,
       lng,
       estado,
-      fecha
+      fecha,
+      consentimientoRegistro
     ]);
 
     notificarCorreoNuevoRegistro({

@@ -3570,7 +3570,7 @@ function createCardElement(item) {
     
     tagsHtml = keywords.slice(0, 3).map(kw => `
       <span class="inline-block px-2.5 py-0.5 rounded-lg text-[11px] font-mono font-medium bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700 hover:text-zinc-950 dark:hover:text-white border border-zinc-200 dark:border-zinc-700 cursor-pointer transition" data-tag="${escapeHtml(kw)}">
-        #${escapeHtml(kw)}
+        ${escapeHtml(kw)}
       </span>
     `).join(' ');
   }
@@ -4473,7 +4473,10 @@ async function handleRegisterSubmit(e) {
     lat: Number(finalLat.toFixed(6)),
     lng: Number(finalLng.toFixed(6)),
     fechaRegistro: new Date().toISOString(),
-    sitioOrigen: window.location.origin
+    sitioOrigen: window.location.origin,
+    aceptoTerminos: true,
+    aceptoCompromiso: true,
+    versionLegal: '2026-12-27'
   };
 
   elements.btnSubmitRegister.disabled = true;
