@@ -1,0 +1,338 @@
+/* ============================================================================
+   Bento Grid Móvil + Historias de Oficios (Exclusivo Teléfonos y Tablets < 1024px)
+   Monochrome Minimalista Suizo · Oficios Ahome
+   ============================================================================ */
+
+:root {
+  --mb-bg: #fafafa;
+  --mb-card: #ffffff;
+  --mb-ink: #09090b;
+  --mb-muted: #71717a;
+  --mb-border: #e4e4e7;
+  --mb-surface: #f4f4f5;
+}
+
+html.dark {
+  --mb-bg: #09090b;
+  --mb-card: #18181b;
+  --mb-ink: #fafafa;
+  --mb-muted: #a1a1aa;
+  --mb-border: #27272a;
+  --mb-surface: #27272a;
+}
+
+.mb-hub {
+  width: 100%;
+  padding: 0.85rem 0.75rem 0.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+/* Buscador compacto móvil */
+.mb-search-box {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  background-color: var(--mb-card);
+  border: 1.5px solid var(--mb-border);
+  border-radius: 12px;
+  padding: 0.55rem 0.75rem;
+  box-shadow: 0 4px 16px -4px rgba(0, 0, 0, 0.06);
+  transition: border-color 0.2s ease;
+}
+
+.mb-search-box:focus-within {
+  border-color: var(--mb-ink);
+}
+
+.mb-search-input {
+  width: 100%;
+  background: transparent;
+  border: 0;
+  outline: none;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--mb-ink);
+}
+
+.mb-search-input::placeholder {
+  color: var(--mb-muted);
+}
+
+.mb-search-clear {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 0.2rem;
+  color: var(--mb-muted);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.mb-search-clear.is-visible {
+  display: inline-flex;
+}
+
+/* Tira de Historias de Oficios */
+.mb-stories-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.mb-section-kicker {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--mb-muted);
+  padding: 0 0.15rem;
+}
+
+.mb-stories-strip {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  overflow-x: auto;
+  padding: 0.2rem 0.15rem 0.35rem;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  scroll-snap-type: x proximity;
+}
+
+.mb-stories-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.mb-story-btn {
+  flex: 0 0 auto;
+  width: 64px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  scroll-snap-align: start;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mb-story-ring {
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--mb-card);
+  color: var(--mb-ink);
+  border: 1.5px solid var(--mb-border);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  transition: transform 0.18s ease, background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.mb-story-btn:active .mb-story-ring {
+  transform: scale(0.93);
+}
+
+.mb-story-btn.is-active .mb-story-ring {
+  background-color: var(--mb-ink);
+  color: var(--mb-bg);
+  border-color: var(--mb-ink);
+  box-shadow: 0 0 0 2px var(--mb-bg), 0 0 0 4px var(--mb-ink);
+}
+
+.mb-story-label {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  color: var(--mb-muted);
+  line-height: 1.15;
+  text-align: center;
+  max-width: 64px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mb-story-btn.is-active .mb-story-label {
+  color: var(--mb-ink);
+  font-weight: 800;
+}
+
+/* Módulo Bento 2x1 */
+.mb-bento-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+.mb-bento-tile {
+  position: relative;
+  border-radius: 14px;
+  padding: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 102px;
+  text-decoration: none;
+  overflow: hidden;
+  transition: transform 0.16s ease;
+  cursor: pointer;
+}
+
+.mb-bento-tile:active {
+  transform: scale(0.97);
+}
+
+.mb-bento-map {
+  background-color: var(--mb-card);
+  color: var(--mb-ink);
+  border: 1.5px solid var(--mb-border);
+  background-image: radial-gradient(var(--mb-border) 1px, transparent 1px);
+  background-size: 12px 12px;
+  text-align: left;
+}
+
+.mb-bento-cta {
+  background-color: var(--mb-ink);
+  color: var(--mb-bg);
+  border: 1.5px solid var(--mb-ink);
+  box-shadow: 0 6px 18px -4px rgba(0, 0, 0, 0.25);
+}
+
+.mb-bento-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+
+.mb-bento-badge {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.625rem;
+  font-weight: 700;
+  padding: 0.15rem 0.45rem;
+  border-radius: 6px;
+  background-color: var(--mb-surface);
+  color: var(--mb-ink);
+  border: 1px solid var(--mb-border);
+}
+
+.mb-bento-cta .mb-bento-badge {
+  background-color: rgba(128, 128, 128, 0.2);
+  color: var(--mb-bg);
+  border-color: rgba(128, 128, 128, 0.35);
+}
+
+.mb-bento-title {
+  font-size: 0.875rem;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  margin-top: 0.45rem;
+}
+
+.mb-bento-sub {
+  font-size: 0.6875rem;
+  opacity: 0.75;
+  margin-top: 0.15rem;
+  font-weight: 500;
+}
+
+/* Sub-fila rápida Bento (Guardados + Urgencias 24h) */
+.mb-bento-subrow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+.mb-bento-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: 10px;
+  background-color: var(--mb-card);
+  color: var(--mb-ink);
+  border: 1px solid var(--mb-border);
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.mb-bento-pill.is-active {
+  background-color: var(--mb-ink);
+  color: var(--mb-bg);
+  border-color: var(--mb-ink);
+}
+
+/* Barra de cierre cuando el mapa se abre como pestaña/vista completa en móvil */
+.mb-map-closebar {
+  display: none;
+}
+
+@media (max-width: 1023px) {
+  #directorio:not(.mb-map-open) {
+    display: none !important;
+  }
+
+  #directorio.mb-map-open {
+    position: fixed;
+    inset: 0;
+    z-index: 9998;
+    border-radius: 0 !important;
+    margin: 0 !important;
+    overflow-y: auto;
+    padding-top: 0.75rem !important;
+    animation: mbSlideUp 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  #directorio.mb-map-open .mb-map-closebar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-bottom: 0.75rem;
+    margin-bottom: 0.25rem;
+    border-bottom: 1px solid var(--mb-border);
+  }
+}
+
+.mb-map-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.85rem;
+  border-radius: 10px;
+  background-color: var(--mb-ink);
+  color: var(--mb-bg);
+  font-size: 0.75rem;
+  font-weight: 800;
+  border: 0;
+  cursor: pointer;
+}
+
+@keyframes mbSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (min-width: 1024px) {
+  .mb-hub,
+  .mb-map-closebar {
+    display: none !important;
+  }
+}
