@@ -1551,14 +1551,6 @@ function switchFichaModalPhoto(workerId, index) {
         topThumb.className = 'w-16 h-12 rounded-lg overflow-hidden shrink-0 border border-white/30 opacity-70 hover:opacity-100 relative transition cursor-pointer shadow-sm';
       }
     }
-    const galThumb = document.getElementById(`ficha-gal-thumb-${i}`);
-    if (galThumb) {
-      if (i === newIndex) {
-        galThumb.className = 'h-28 rounded-xl overflow-hidden bg-zinc-900 border-2 border-zinc-900 dark:border-white ring-2 ring-zinc-900/30 dark:ring-white/30 transition cursor-pointer relative group/gal shadow-md scale-[1.02]';
-      } else {
-        galThumb.className = 'h-28 rounded-xl overflow-hidden bg-zinc-900 border-2 border-zinc-200 dark:border-zinc-700 hover:border-zinc-900 dark:hover:border-white transition cursor-pointer relative group/gal shadow-sm opacity-80 hover:opacity-100';
-      }
-    }
   });
 }
 
@@ -1576,8 +1568,14 @@ function prevFichaModalPhoto(workerId) {
   switchFichaModalPhoto(targetWorkerId, current - 1);
 }
 
+function openCurrentFichaLightbox() {
+  if (!state.activeFichaWorkerId) return;
+  openLightbox(state.activeFichaWorkerId, state.activeFichaPhotoIndex || 0);
+}
+
 window.switchFichaModalPhoto = switchFichaModalPhoto;
 window.nextFichaModalPhoto = nextFichaModalPhoto;
+window.openCurrentFichaLightbox = openCurrentFichaLightbox;
 window.prevFichaModalPhoto = prevFichaModalPhoto;
 
 // ============================================================================
@@ -1616,9 +1614,9 @@ function openFichaModal(workerId) {
             id="ficha-modal-main-img" 
             src="${escapeHtml(photos[0])}" 
             alt="${escapeHtml(item.nombre)}" 
-            class="w-full h-full object-cover transition-opacity duration-200 cursor-pointer select-none"
-            onclick="window.nextFichaModalPhoto('${escapeHtml(item.id)}')"
-            title="Toca para ver siguiente foto"
+            class="w-full h-full object-cover transition-opacity duration-200 cursor-zoom-in select-none"
+            onclick="window.openCurrentFichaLightbox()"
+            title="Toca para ampliar la foto"
           >
           <div class="absolute inset-0 bg-gradient-to-t from-zinc-950/85 via-zinc-950/15 to-black/30 pointer-events-none"></div>
 
@@ -1784,38 +1782,6 @@ function openFichaModal(workerId) {
           <h4 class="text-xs font-mono font-bold text-zinc-400 uppercase tracking-wider">Descripción del Servicio</h4>
           <p class="text-xs sm:text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed whitespace-pre-line bg-white dark:bg-zinc-900 rounded-lg p-3 border border-zinc-100 dark:border-zinc-800">${escapeHtml(String(item.descripcion || '').trim())}</p>
         </div>
-
-        <!-- Galería de Fotos y Trabajos Realizados dentro de la Ficha -->
-        ${photos.length > 1 ? `
-          <div class="p-4 bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200/90 dark:border-zinc-700 rounded-2xl space-y-2.5">
-            <div class="flex items-center justify-between">
-              <h4 class="text-xs font-black text-zinc-900 dark:text-white uppercase tracking-wider flex items-center gap-1.5 font-mono">
-                <span>🖼️</span> Galería de trabajos (${photos.length} fotos)
-              </h4>
-              <span class="text-[11px] text-zinc-500 dark:text-zinc-400 font-mono">Toca cualquier foto para ampliarla</span>
-            </div>
-            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-              ${photos.map((p, idx) => `
-                <div 
-                  id="ficha-gal-thumb-${idx}"
-                  onclick="window.switchFichaModalPhoto('${escapeHtml(item.id)}', ${idx})" 
-                  class="h-28 rounded-xl overflow-hidden bg-zinc-900 border-2 ${idx === 0 ? 'border-zinc-900 dark:border-white ring-2 ring-zinc-900/30 dark:ring-white/30' : 'border-zinc-200 dark:border-zinc-700 hover:border-zinc-900 dark:hover:border-white'} transition cursor-pointer relative group/gal shadow-sm"
-                  title="Toca para ver foto ${idx + 1}"
-                >
-                  <img src="${escapeHtml(p)}" alt="Trabajo ${idx + 1}" class="w-full h-full object-cover group-hover/gal:scale-108 transition duration-200">
-                  <div class="absolute inset-0 bg-black/0 group-hover/gal:bg-black/25 transition flex items-center justify-center">
-                    <span class="opacity-0 group-hover/gal:opacity-100 bg-black/75 text-white text-[10px] font-bold px-2 py-0.5 rounded-md backdrop-blur-sm transition">
-                      Ver foto
-                    </span>
-                  </div>
-                  <span class="absolute bottom-1.5 left-1.5 bg-black/60 text-white text-[9px] font-mono px-1.5 py-0.5 rounded backdrop-blur-sm">
-                    Foto ${idx + 1}
-                  </span>
-                </div>
-              `).join('')}
-            </div>
-          </div>
-        ` : ''}
 
         <!-- Redes Sociales / Presencia Digital si está disponible -->
         ${enlaceTrabajosInfo ? `
@@ -2674,8 +2640,14 @@ function initAuxilioNocturnoListeners() {
 window.getOficioPhotos = getOficioPhotos;
 window.openFichaModal = openFichaModal;
 window.closeFichaModal = closeFichaModal;
+function openCurrentFichaLightbox() {
+  if (!state.activeFichaWorkerId) return;
+  openLightbox(state.activeFichaWorkerId, state.activeFichaPhotoIndex || 0);
+}
+
 window.switchFichaModalPhoto = switchFichaModalPhoto;
 window.nextFichaModalPhoto = nextFichaModalPhoto;
+window.openCurrentFichaLightbox = openCurrentFichaLightbox;
 window.prevFichaModalPhoto = prevFichaModalPhoto;
 window.openLightbox = openLightbox;
 window.closeLightbox = closeLightbox;
