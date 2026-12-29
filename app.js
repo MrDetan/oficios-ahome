@@ -168,9 +168,9 @@ const AHOME_ZONA_COORDS = {
   'Solidaridad': [25.8100, -109.0150],
   'Tabachines': [25.7780, -109.0090],
   'Tepeca': [25.7720, -108.9810],
-  'Texas': [25.7865, -108.9990],
-  'Colonia Texas': [25.7865, -108.9990],
-  'Gabriel Leyva Solano': [25.7865, -108.9990],
+  'Texas': [25.7762, -109.0066],
+  'Colonia Texas': [25.7762, -109.0066],
+  'Gabriel Leyva Solano': [25.7762, -109.0066],
   'Toledo Corro': [25.7750, -108.9840],
   'Urbi Paseo de los Cedros': [25.7660, -109.0280],
   'Urbi Villa del Bosque': [25.8200, -109.0030],
@@ -1122,7 +1122,7 @@ function createCustomClusterIcon(cluster) {
 }
 
 function isInsideParqueSinaloa(lat, lng) {
-  return lat >= 25.7720 && lat <= 25.7795 && lng >= -109.0080 && lng <= -108.9950;
+  return lat >= 25.7720 && lat <= 25.7795 && lng >= -109.0015 && lng <= -108.9950;
 }
 
 function getResolvedWorkerCoords(item) {
