@@ -3414,9 +3414,25 @@ function applyFilters() {
       if (!item.emergencias) return false;
     }
 
-    // Filtro por Oficio
+    // Filtro por Oficio (con soporte para categorías agrupadas y registros previos)
     if (selectedOficio !== 'todos') {
-      if (item.oficio !== selectedOficio) return false;
+      const CATEGORY_ALIASES = {
+        'Albañilería': ['Tablaroca y Plafones', 'Vitropiso y Azulejo'],
+        'Carpintería': ['Tapicería'],
+        'Electricidad': ['Paneles Solares y Calentadores'],
+        'Herrería': ['Vidriería y Aluminio', 'Cerrajería'],
+        'Reparación de Celulares y PC': ['Antenas, Redes y Portones'],
+        'Mecánica ligera': ['Hojalatería y Detallado'],
+        'Belleza y Barbería': ['Maquillista y Peinadora Profesional'],
+        'Costura y Modistería': ['Bisutería', 'Elaboración de collares'],
+        'Eventos y Banquetes': ['Miscelánea'],
+        'Jardinería': ['Limpieza y Lavado de Muebles', 'Veterinaria y Estética Canina']
+      };
+      const itemOficio = String(item.oficio || '');
+      const aliases = CATEGORY_ALIASES[selectedOficio] || [];
+      const matchesExact = itemOficio === selectedOficio;
+      const matchesAlias = aliases.some(a => itemOficio === a || itemOficio.toLowerCase().includes(a.toLowerCase()));
+      if (!matchesExact && !matchesAlias) return false;
     }
 
     // Filtro por Zona / Sindicatura / Ejido

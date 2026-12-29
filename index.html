@@ -969,33 +969,30 @@
             <label for="select-oficio" class="sr-only">Filtrar por oficio</label>
             <select id="select-oficio" class="w-full py-2.5 pl-3.5 pr-8 text-xs sm:text-sm bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl text-zinc-800 dark:text-zinc-200 font-bold focus:ring-2 focus:ring-black dark:focus:ring-white outline-none transition appearance-none cursor-pointer">
               <option value="todos">🛠️ Todas las categorías</option>
-              <option value="Albañilería">🧱 Albañilería y Acabados</option>
-              <option value="Antenas, Redes y Portones">📡 Antenas, Redes y Portones</option>
-              <option value="Belleza y Barbería">💄 Belleza, Maquillaje y Barbería</option>
-              <option value="Carpintería">🪚 Carpintería y Muebles</option>
-              <option value="Reparación de Celulares y PC">💻 Celulares, PC y Cámaras</option>
-              <option value="Cerrajería">🔑 Cerrajería Residencial y Auto</option>
-              <option value="Costura y Modistería">🧵 Costura y Modistería</option>
-              <option value="Electricidad">⚡ Electricidad e Instalaciones</option>
-              <option value="Eventos y Banquetes">🎉 Eventos y Banquetes</option>
-              <option value="Fletes y Mudanzas">🚚 Fletes y Mudanzas</option>
-              <option value="Herrería">🛠️ Herrería y Balcones</option>
-              <option value="Hojalatería y Detallado">🚙 Hojalatería, Pintura y Lavado</option>
-              <option value="Jardinería">🌿 Jardinería y Fumigación</option>
-              <option value="Limpieza y Lavado de Muebles">🧹 Limpieza y Lavado de Muebles</option>
-              <option value="Llantero y Auxilio Vial">🛞 Llantero y Auxilio Vial</option>
-              <option value="Mecánica ligera">🚗 Mecánica Ligera y Frenos</option>
-              <option value="Reparación de electrodomésticos">❄️ Minisplits y Electrodomésticos</option>
-              <option value="Miscelánea">🏪 Miscelánea y Abarrotes</option>
-              <option value="Otros">✨ Otros y Miscelánea</option>
-              <option value="Paneles Solares y Calentadores">☀️ Paneles y Calentadores Solares</option>
-              <option value="Pintura">🎨 Pintura e Impermeabilización</option>
-              <option value="Plomería">🔧 Plomería y Destapes</option>
-              <option value="Tablaroca y Plafones">🪨 Tablaroca y Plafones</option>
-              <option value="Tapicería">🛋️ Tapicería de Salas y Auto</option>
-              <option value="Veterinaria y Estética Canina">🐾 Veterinaria y Estética Canina</option>
-              <option value="Vidriería y Aluminio">🪟 Vidriería y Aluminio</option>
-              <option value="Vitropiso y Azulejo">🧱 Vitropiso y Azulejo</option>
+              <optgroup label="🏠 Hogar y Construcción">
+                <option value="Albañilería">🧱 Albañilería, Tablaroca y Pisos</option>
+                <option value="Carpintería">🪚 Carpintería y Tapicería</option>
+                <option value="Electricidad">⚡ Electricidad y Energía Solar</option>
+                <option value="Herrería">🛠️ Herrería, Vidrio y Cerrajería</option>
+                <option value="Pintura">🎨 Pintura e Impermeabilización</option>
+                <option value="Plomería">🔧 Plomería y Destapes</option>
+              </optgroup>
+              <optgroup label="❄️ Climas y Tecnología">
+                <option value="Reparación de Celulares y PC">💻 Celulares, PC, Redes y Cámaras</option>
+                <option value="Reparación de electrodomésticos">❄️ Climas, Minisplits y Electrodomésticos</option>
+              </optgroup>
+              <optgroup label="🚗 Automotriz y Traslados">
+                <option value="Fletes y Mudanzas">🚚 Fletes y Mudanzas</option>
+                <option value="Llantero y Auxilio Vial">🛞 Llantero y Auxilio Vial</option>
+                <option value="Mecánica ligera">🚗 Mecánica, Hojalatería y Lavado</option>
+              </optgroup>
+              <optgroup label="✨ Servicios y Comercio">
+                <option value="Belleza y Barbería">💄 Belleza, Maquillaje y Barbería</option>
+                <option value="Costura y Modistería">🧵 Costura, Bisutería y Artesanías</option>
+                <option value="Eventos y Banquetes">🎉 Eventos, Banquetes y Miscelánea</option>
+                <option value="Jardinería">🌿 Jardinería, Limpieza y Mascotas</option>
+                <option value="Otros">✨ Otros Oficios y Servicios</option>
+              </optgroup>
             </select>
             <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2.5 text-zinc-500">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
