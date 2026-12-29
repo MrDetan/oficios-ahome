@@ -102,7 +102,6 @@
   <link rel="stylesheet" href="./mobile-bento.css?v=1.0">
   <script defer src="./staggered-menu.js?v=1.0"></script>
   <script defer src="./mobile-bento.js?v=1.0"></script>
-  <script defer src="./easter-egg-ascii.js?v=1.0"></script>
   <script>
     // Inicialización inmediata del tema (Sincronizado con el sistema del dispositivo por defecto)
     (function() {
@@ -563,18 +562,17 @@
       flex-direction: column;
       align-items: center;
     }
-    .ee-art {
-      margin: 0 auto 10px;
-      font-family: "JetBrains Mono", "Courier New", Consolas, monospace;
-      font-size: clamp(2px, min(0.58vw, 0.41vh), 4.6px);
-      line-height: 0.94;
-      letter-spacing: 0.01em;
-      color: #f4f4f5;
-      white-space: pre;
-      text-align: left;
-      display: inline-block;
-      text-shadow: 0 0 8px rgba(255, 255, 255, 0.16);
+    .ee-art-img {
+      margin: 0 auto 12px;
+      display: block;
+      max-height: min(62vh, 540px);
+      max-width: min(92vw, 480px);
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      mix-blend-mode: screen;
       user-select: none;
+      pointer-events: none;
     }
     .ee-quote {
       margin: 0 0 6px;
@@ -2056,7 +2054,7 @@
 
 <div id="easter-egg-screen" class="easter-egg-screen hidden" role="dialog" aria-modal="true" aria-label="Créditos">
   <div class="easter-egg-content">
-    <pre id="ee-ascii-art" class="ee-art" aria-hidden="true"></pre>
+    <img src="./images/easter-egg-juana.jpg" alt="Juana de Arco con Pendón" class="ee-art-img" loading="lazy" />
     <p class="ee-quote">Je suis cy envoyé de par Dieu, le roy du ciel</p>
     <p class="ee-author">Ramsses Garcia</p>
     <p class="ee-role">"Creador de esta cosa"</p>

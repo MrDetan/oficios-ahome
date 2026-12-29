@@ -4981,9 +4981,6 @@ function openEasterEgg() {
   if (!screen) return;
   screen.classList.remove('hidden');
   document.body.style.overflow = 'hidden';
-  if (typeof window.startEasterEggAscii === 'function') {
-    window.startEasterEggAscii();
-  }
 }
 
 function closeEasterEgg() {
@@ -4991,9 +4988,6 @@ function closeEasterEgg() {
   if (!screen || screen.classList.contains('hidden')) return;
   screen.classList.add('hidden');
   document.body.style.overflow = '';
-  if (typeof window.stopEasterEggAscii === 'function') {
-    window.stopEasterEggAscii();
-  }
 }
 
 function checkEasterEggTrigger(rawText, isEnter) {
