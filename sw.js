@@ -1,4 +1,4 @@
-const CACHE_NAME = 'oficios-ahome-v6.16';
+const CACHE_NAME = 'oficios-ahome-v6.17';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -10,7 +10,6 @@ const STATIC_ASSETS = [
   './staggered-menu.js',
   './mobile-bento.css',
   './mobile-bento.js',
-  './easter-egg-ascii.js',
   './app.js',
   './scripts/jelly-radio.js',
   './scripts/option-wheel.js',
@@ -22,7 +21,8 @@ const STATIC_ASSETS = [
   './icons/apple-touch-icon.png',
   './icons/logo-dark.png',
   './icons/logo-light.png',
-  './images/polylab-logo.png'
+  './images/polylab-logo.png',
+  './images/easter-egg-juana.jpg'
 ];
 
 // Install event - precache core static assets and activate immediately
@@ -99,8 +99,12 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // No cachear endpoints dinámicos de Google Apps Script (datos en vivo)
-  if (url.hostname === 'script.google.com' || url.hostname.endsWith('.googleusercontent.com')) {
+  // No cachear endpoints dinámicos de Google Apps Script ni Cloudflare Workers (datos en vivo)
+  if (
+    url.hostname === 'script.google.com' ||
+    url.hostname.endsWith('.googleusercontent.com') ||
+    url.hostname.endsWith('.workers.dev')
+  ) {
     return;
   }
 
