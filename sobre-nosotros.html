@@ -274,14 +274,8 @@
         </a>
       </nav>
 
-      <!-- Acciones Derecha -->
-      <div class="flex items-center gap-2 shrink-0">
-        <!-- Botón Volver al Directorio (Desktop) -->
-        <a href="./index.html" class="hidden lg:inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs font-bold text-white bg-black hover:bg-zinc-800 dark:bg-white dark:text-black dark:hover:bg-zinc-100 shadow-sm transition btn-gradient-primary cursor-pointer">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
-          <span>Volver al Directorio</span>
-        </a>
-
+      <!-- Acciones Derecha (Móvil/Tablet) -->
+      <div class="flex items-center gap-2 shrink-0 lg:hidden">
         <!-- Staggered Menu Toggle (Teléfonos y Tablets < lg) -->
         <button id="sm-toggle-btn" type="button" class="sm-toggle lg:hidden" aria-expanded="false" aria-controls="sm-panel" aria-label="Abrir menú">
           <span class="sm-toggle-textWrap" aria-hidden="true">
