@@ -673,26 +673,12 @@ function notificarDiscordNuevoRegistro(registro) {
     }
 
     const mention = userId ? '<@' + userId + '> ' : '@here ';
-    const info = registro || {
-      nombre: 'Nuevo registro',
-      sheetUrl: ''
-    };
 
     const payload = {
       content: mention + '🛠️ **Nuevo registro pendiente en Oficios Ahome**',
       allowed_mentions: userId
         ? { users: [userId] }
-        : { parse: ['everyone'] },
-      embeds: [{
-        title: info.nombre + ' (' + info.oficio + ')',
-        color: 592139,
-        fields: [
-          { name: 'Zona', value: info.zona || 'Sin especificar', inline: true },
-          { name: 'WhatsApp', value: info.telefono ? 'https://wa.me/52' + info.telefono : 'N/A', inline: true },
-          { name: 'Descripción', value: (info.descripcion || 'Sin descripción').substring(0, 300), inline: false }
-        ],
-        url: info.sheetUrl || undefined
-      }]
+        : { parse: ['everyone'] }
     };
 
     const res = UrlFetchApp.fetch(webhookUrl, {
