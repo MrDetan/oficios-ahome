@@ -414,7 +414,7 @@ function mostrarDialogoWhatsApp(id, nombre, oficio, telefono, tipoInicial) {
   const fichaUrl = safeId ? ('https://oficiosahome.online/?id=' + encodeURIComponent(safeId)) : 'https://oficiosahome.online/';
 
   const templates = {
-    aprobado: '¡Hola ' + safeNombre + '! 👋 Tu oficio (' + safeOficio + ') ya fue aprobado y publicado en el directorio comunitario de Oficios Ahome. Puedes ver y compartir tu ficha aquí: ' + fichaUrl,
+    aprobado: '¡Hola ' + safeNombre + '! 👋 Tu oficio (' + safeOficio + ') ya fue aprobado y publicado en el directorio comunitario de Oficios Ahome. Puedes ver tu ficha aquí: ' + fichaUrl + '\n\nSi nos ayudas compartiendo la página (https://oficiosahome.online) con tus contactos, vecinos o en tus redes, nos ayudas muchísimo a llegar a todo Ahome y que más personas encuentren tu trabajo. ¡Gracias! 🙌',
     faltan_datos: '¡Hola ' + safeNombre + '! 👋 Recibimos tu registro en Oficios Ahome (' + safeOficio + '). Para poder publicarlo en el mapa, ¿nos podrías compartir por aquí 2 o 3 fotos de tus trabajos o confirmar tu colonia? ¡Gracias!',
     seguimiento: '¡Hola ' + safeNombre + '! 👋 Te escribimos de Oficios Ahome para confirmar que tu ficha (' + safeOficio + ') sigue activa en el mapa. Si necesitas actualizar algún dato o darla de baja, avísanos por aquí.'
   };
