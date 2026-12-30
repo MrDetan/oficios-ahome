@@ -50,6 +50,7 @@ function onOpen() {
   ui.createMenu('🛠️ Oficios Ahome')
     .addItem('✅ Aprobar oficio seleccionado (Fila activa)', 'aprobarOficioSeleccionado')
     .addItem('❌ Rechazar / Descartar oficio seleccionado', 'rechazarOficioSeleccionado')
+    .addItem('💬 Enviar WhatsApp (Fila seleccionada)', 'enviarWhatsAppSeleccionado')
     .addSeparator()
     .addItem('⚡ Aprobar TODOS los pendientes', 'aprobarTodosLosPendientes')
     .addSeparator()
@@ -278,8 +279,10 @@ function aprobarOficioSeleccionado() {
   }
 
   const rowData = sheetPend.getRange(row, 1, 1, HEADERS.length).getValues()[0];
+  const id = rowData[0] || '';
   const nombre = rowData[2] || 'Oficio';
   const oficio = rowData[3] || '';
+  const telefono = String(rowData[5] || '').replace(/\D/g, '').slice(-10);
 
   // Cambiar estado a 'Activo' y actualizar fecha de verificación
   rowData[14] = 'Activo'; // Columna Estado
@@ -292,6 +295,10 @@ function aprobarOficioSeleccionado() {
   sheetPend.deleteRow(row);
 
   ss.toast(`Oficio "${nombre}" (${oficio}) ha sido APROBADO y publicado en el directorio oficial.`, '✅ Aprobado con Éxito', 5);
+
+  if (/^[1-9][0-9]{9}$/.test(telefono)) {
+    mostrarDialogoWhatsApp(id, nombre, oficio, telefono, 'aprobado');
+  }
 }
 
 /**
@@ -365,6 +372,96 @@ function aprobarTodosLosPendientes() {
   sheetPend.deleteRows(2, lastRow - 1);
 
   ss.toast(`Se han aprobado ${rows.length} oficios pendientes.`, '⚡ Aprobación Masiva Completada', 5);
+}
+
+/**
+ * Abre un diálogo con 1 clic para enviar WhatsApp al registro de la fila activa
+ * (funciona en 'Ingresos_Pendientes', 'Oficios' o 'Descartados').
+ */
+function enviarWhatsAppSeleccionado() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sheet = ss.getActiveSheet();
+  const row = sheet.getActiveCell().getRow();
+
+  if (row <= 1) {
+    SpreadsheetApp.getUi().alert('Selecciona una fila con datos de un oficio (fila 2 en adelante).');
+    return;
+  }
+
+  const rowData = sheet.getRange(row, 1, 1, HEADERS.length).getValues()[0];
+  const id = rowData[0] || '';
+  const nombre = rowData[2] || 'Amigo';
+  const oficio = rowData[3] || 'Oficio';
+  const telefono = String(rowData[5] || '').replace(/\D/g, '').slice(-10);
+
+  if (!/^[1-9][0-9]{9}$/.test(telefono)) {
+    SpreadsheetApp.getUi().alert('La fila seleccionada no tiene un teléfono válido de 10 dígitos en la columna F.');
+    return;
+  }
+
+  const tipoDefault = sheet.getName() === SHEET_NAME_PUBLISHED ? 'aprobado' : 'faltan_datos';
+  mostrarDialogoWhatsApp(id, nombre, oficio, telefono, tipoDefault);
+}
+
+/**
+ * Muestra un modal en Google Sheets con plantillas editables y botón directo a wa.me.
+ */
+function mostrarDialogoWhatsApp(id, nombre, oficio, telefono, tipoInicial) {
+  const safeId = String(id || '');
+  const safeNombre = String(nombre || 'Amigo');
+  const safeOficio = String(oficio || 'Oficio');
+  const safeTel = String(telefono || '').replace(/\D/g, '').slice(-10);
+  const fichaUrl = safeId ? ('https://oficiosahome.online/?id=' + encodeURIComponent(safeId)) : 'https://oficiosahome.online/';
+
+  const templates = {
+    aprobado: '¡Hola ' + safeNombre + '! 👋 Tu oficio (' + safeOficio + ') ya fue aprobado y publicado en el directorio comunitario de Oficios Ahome. Puedes ver y compartir tu ficha aquí: ' + fichaUrl,
+    faltan_datos: '¡Hola ' + safeNombre + '! 👋 Recibimos tu registro en Oficios Ahome (' + safeOficio + '). Para poder publicarlo en el mapa, ¿nos podrías compartir por aquí 2 o 3 fotos de tus trabajos o confirmar tu colonia? ¡Gracias!',
+    seguimiento: '¡Hola ' + safeNombre + '! 👋 Te escribimos de Oficios Ahome para confirmar que tu ficha (' + safeOficio + ') sigue activa en el mapa. Si necesitas actualizar algún dato o darla de baja, avísanos por aquí.'
+  };
+
+  const escapeHtml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const initialMsg = templates[tipoInicial] || templates.aprobado;
+
+  const html = `
+    <div style="font-family: Arial, sans-serif; padding: 8px 4px; color: #18181b;">
+      <div style="font-size: 13px; margin-bottom: 10px;">
+        <strong>Destinatario:</strong> ${escapeHtml(safeNombre)}<br>
+        <strong>WhatsApp:</strong> +52 ${escapeHtml(safeTel)}
+      </div>
+
+      <label style="display:block; font-size:12px; font-weight:bold; margin-bottom:4px;">Plantilla rápida:</label>
+      <select id="tpl" onchange="cambiarPlantilla()" style="width:100%; padding:7px; border:1px solid #d4d4d8; border-radius:8px; margin-bottom:10px; font-size:12px;">
+        <option value="aprobado" ${tipoInicial === 'aprobado' ? 'selected' : ''}>✅ Oficio aprobado y publicado</option>
+        <option value="faltan_datos" ${tipoInicial === 'faltan_datos' ? 'selected' : ''}>📷 Pedir fotos o aclarar datos</option>
+        <option value="seguimiento" ${tipoInicial === 'seguimiento' ? 'selected' : ''}>🔄 Seguimiento / verificar ficha activa</option>
+      </select>
+
+      <label style="display:block; font-size:12px; font-weight:bold; margin-bottom:4px;">Mensaje (puedes editarlo):</label>
+      <textarea id="msg" rows="5" oninput="actualizarLink()" style="width:100%; box-sizing:border-box; padding:8px; border:1px solid #d4d4d8; border-radius:8px; font-size:12px; resize:vertical;">${escapeHtml(initialMsg)}</textarea>
+
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
+        <button type="button" onclick="google.script.host.close()" style="padding:8px 14px; border:1px solid #d4d4d8; background:#fff; border-radius:8px; cursor:pointer; font-size:12px; font-weight:bold;">Cerrar</button>
+        <a id="wa-link" href="#" target="_blank" rel="noopener noreferrer" onclick="setTimeout(() => google.script.host.close(), 300)" style="padding:8px 16px; background:#16a34a; color:#fff; text-decoration:none; border-radius:8px; font-size:12px; font-weight:bold;">💬 Abrir WhatsApp y enviar</a>
+      </div>
+    </div>
+    <script>
+      const TEMPLATES = ${JSON.stringify(templates)};
+      const TEL = ${JSON.stringify(safeTel)};
+      function cambiarPlantilla() {
+        const val = document.getElementById('tpl').value;
+        document.getElementById('msg').value = TEMPLATES[val] || '';
+        actualizarLink();
+      }
+      function actualizarLink() {
+        const text = document.getElementById('msg').value || '';
+        document.getElementById('wa-link').href = 'https://wa.me/52' + TEL + '?text=' + encodeURIComponent(text);
+      }
+      actualizarLink();
+    </script>
+  `;
+
+  const output = HtmlService.createHtmlOutput(html).setWidth(440).setHeight(310);
+  SpreadsheetApp.getUi().showModalDialog(output, '💬 Enviar mensaje por WhatsApp');
 }
 
 /**
